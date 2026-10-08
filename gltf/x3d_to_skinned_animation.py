@@ -26,7 +26,7 @@ Features Expanded:
 import struct
 import xml.etree.ElementTree as ET
 import numpy as np
-import json, os, shlex, urllib.request, math, mimetypes, base64, re
+import json, os, shlex, urllib.request, urllib.parse, math, mimetypes, base64, re, gzip
 from pygltflib import *
 
 # Attempt to load Pillow for X3D Text rendering
@@ -537,30 +537,272 @@ def process_mesh_primitives(geom_nodes, gltf, bin_blob, def_map, mat_list, base_
 
     return mesh_idx
 
+
+# ---------------------------------------------------------------------------
+# Conversion context, per-file scopes, and "unhandled node" bookkeeping
+# ---------------------------------------------------------------------------
+#
+# Every X3D file that contributes to the output (the main file plus each
+# Inline that loads) gets its own Scope:
+#   * its own DEF/USE namespace   (X3D scoping rules: Inline names are private)
+#   * its own base directory      (relative urls/textures resolve against it)
+#   * its own ROUTE graph         (animations inside an Inline stay inside it)
+#   * a DEF prefix such as "CharA/" so glTF node names / DEF keys never collide
+#
+# Each HAnimHumanoid gets its own SkinGroup so that two inlined characters
+# (which typically both contain "HumanoidRoot", "l_elbow", ... and skinCoord
+# index 0..N) produce two independent glTF skins instead of one merged one.
+
+MAX_INLINE_DEPTH = 16
+
+STRUCTURAL_TAGS = {'Transform', 'Group', 'HAnimJoint', 'HAnimSegment', 'HAnimHumanoid', 'HAnimSite'}
+
+# Behaviour nodes that are skipped on purpose (kept from the original converter).
+IGNORED_BEHAVIOUR_TAGS = {'BooleanFilter', 'BooleanSequencer', 'NavigationInfo',
+                          'ProximitySensor', 'TimeTrigger', 'TouchSensor'}
+
+# Tags this converter actually understands. Anything else that is encountered
+# is listed in the "unhandled X3D nodes" report printed after each conversion.
+HANDLED_TAGS = STRUCTURAL_TAGS | {
+    'X3D', 'head', 'meta', 'Scene',
+    'Shape', 'Appearance', 'Material', 'ImageTexture',
+    'IndexedFaceSet', 'IndexedTriangleSet', 'TriangleSet', 'Box', 'Text', 'FontStyle',
+    'Coordinate', 'TextureCoordinate', 'Normal',
+    'Viewpoint', 'Inline', 'InlineGeometry',
+    'DirectionalLight', 'PointLight',
+    'TimeSensor', 'PositionInterpolator', 'OrientationInterpolator',
+    'ROUTE', 'IMPORT', 'EXPORT',
+}
+
+# Children of a <Shape> that the mesh/text/material code consumes.
+SHAPE_CONSUMED_TAGS = {
+    'Appearance', 'Material', 'ImageTexture', 'FontStyle',
+    'IndexedFaceSet', 'IndexedTriangleSet', 'TriangleSet', 'Box', 'Text',
+    'Coordinate', 'TextureCoordinate', 'Normal',
+}
+
+UNHANDLED_REASONS = {
+    'Switch':             'children traversed, but whichChoice is ignored (every choice is exported)',
+    'LOD':                'children traversed, but level selection is ignored (every level is exported)',
+    'Anchor':             'children traversed, hyperlink ignored',
+    'Billboard':          'children traversed, billboard behaviour ignored',
+    'Collision':          'children traversed, collision behaviour ignored',
+    'StaticGroup':        'children traversed',
+    'ProtoDeclare':       'PROTO definition body is traversed as if it were live content; instances are NOT expanded',
+    'ProtoBody':          'PROTO body is traversed as if it were live content',
+    'ProtoInterface':     'PROTO interface ignored',
+    'ProtoInstance':      'PROTO instance not expanded',
+    'ExternProtoDeclare': 'EXTERNPROTO not resolved',
+}
+DEFAULT_UNHANDLED_REASON = 'no converter for this node type (children are still traversed)'
+
+UNSUPPORTED_INLINE_EXT = {'.x3dv', '.wrl', '.x3dvz', '.wrz', '.x3dj', '.json', '.x3db', '.gltf', '.glb'}
+
+
+class Scope:
+    """One X3D file: the main file, or the content of one loaded Inline."""
+    def __init__(self, root, content, base, prefix, filename):
+        self.root = root                # <X3D> element of this file
+        self.content = content          # element to traverse (Scene, or the #fragment node)
+        self.base = base                # directory (or URL) that relative references resolve against
+        self.prefix = prefix            # '' for main, 'CharA/' (nested: 'CharA/Hat/') for inlines
+        self.filename = filename
+        self.def_map = {el.get('DEF'): el for el in root.iter() if el.get('DEF')}
+        self.inline_children = {}       # Inline DEF -> child Scope (used to resolve IMPORT)
+
+
+class SkinGroup:
+    """Everything needed to build ONE glTF skin for ONE HAnimHumanoid."""
+    def __init__(self, name, scope, skincoord_name):
+        self.name = name
+        self.scope = scope
+        self.skincoord_name = skincoord_name   # DEF/USE name of the humanoid's skinCoord node
+        self.inner_idx = None                  # glTF node whose frame the skin coordinates live in
+        self.joint_skinning = {}               # scoped joint DEF -> [(coordIndex, weight), ...]
+        self.meshes = []                       # (mesh_idx, prim_local_idx, original_coord_indices)
+
+
+class ConvertCtx:
+    def __init__(self, gltf, bin_blob):
+        self.gltf = gltf
+        self.bin_blob = bin_blob
+        self.mat_list = []
+        self.def_to_node_idx = {}      # scoped DEF -> glTF node index
+        self.node_to_center = {}       # glTF node index -> joint/transform center
+        self.scopes = []
+        self.skin_groups = []
+        self.orphan_shapes = []        # shapes outside any humanoid that may still use a humanoid's skinCoord
+        self.mesh_to_node = {}
+        self.inlines = []              # one record per Inline node encountered
+        self.unhandled = {}            # tag -> {'count', 'reasons', 'examples'}
+        self.load_stack = []           # files currently being loaded (cycle guard)
+        self.used_prefixes = set()
+
+    def note_unhandled(self, tag, reason, scope, xml_node=None, example=None):
+        rec = self.unhandled.setdefault(tag, {'count': 0, 'reasons': [], 'examples': []})
+        rec['count'] += 1
+        if reason not in rec['reasons']:
+            rec['reasons'].append(reason)
+        if example is None and xml_node is not None:
+            example = f"{scope.filename}::{xml_node.get('DEF') or xml_node.get('USE') or '(unnamed)'}"
+        if example and example not in rec['examples'] and len(rec['examples']) < 3:
+            rec['examples'].append(example)
+
+    def note_use(self, tag, scope, xml_node):
+        if xml_node.get('containerField') in ('joints', 'segments', 'sites'):
+            reason = 'USE reference in an HAnimHumanoid joints/segments/sites list (expected; original is converted via its DEF)'
+        else:
+            reason = 'USE reference is NOT instanced (nothing is duplicated)'
+        self.note_unhandled(f"{tag} (USE)", reason, scope, xml_node)
+
+
+# ---------------------------------------------------------------------------
+# Inline loading
+# ---------------------------------------------------------------------------
+
+def _is_remote(s):
+    return re.match(r'https?://', s, re.I) is not None
+
+def _resolve_ref(base, ref):
+    ref = ref.strip().replace('\\', '/')
+    if _is_remote(ref): return ref
+    if ref.lower().startswith('file:'):
+        ref = re.sub(r'^file:(//)?', '', ref, flags=re.I)
+        if re.match(r'^/[A-Za-z]:', ref): ref = ref[1:]
+    ref = urllib.parse.unquote(ref)
+    if _is_remote(base): return urllib.parse.urljoin(base, ref)
+    return os.path.normpath(os.path.join(base, ref))
+
+def _base_of(target):
+    return target.rsplit('/', 1)[0] + '/' if _is_remote(target) else os.path.dirname(target)
+
+def _read_x3d_bytes(target):
+    if _is_remote(target):
+        req = urllib.request.Request(target, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=15) as r: data = r.read()
+    else:
+        with open(target, 'rb') as f: data = f.read()
+    if data[:2] == b'\x1f\x8b': data = gzip.decompress(data)      # .x3dz
+    return data
+
+def _load_inline_target(urls, scope, ctx):
+    """Try every url of the MFString in order (per X3D spec). Returns (result_dict or None, tried_list)."""
+    tried = []
+    for url in urls:
+        file_part, _, frag = url.partition('#')
+        file_part = file_part.strip()
+        if not file_part:
+            tried.append((url, 'no file part')); continue
+        target = _resolve_ref(scope.base, file_part)
+        ext = os.path.splitext(target.split('?')[0])[1].lower()
+        if ext in UNSUPPORTED_INLINE_EXT:
+            tried.append((url, f'unsupported format {ext} (only XML .x3d / .x3dz)')); continue
+        if not _is_remote(target) and not os.path.isfile(target):
+            tried.append((url, 'file not found')); continue
+        if target in ctx.load_stack:
+            tried.append((url, 'cyclic Inline (file is already being loaded)')); continue
+        try:
+            ext_root = ET.fromstring(_read_x3d_bytes(target))
+        except Exception as e:
+            tried.append((url, f'{type(e).__name__}: {e}')); continue
+        strip_namespaces(ext_root)
+        if frag:
+            content = next((e for e in ext_root.iter() if e.get('DEF') == frag), None)
+            if content is None:
+                tried.append((url, f'#{frag} not found in file')); continue
+        else:
+            content = ext_root.find('Scene')
+            if content is None: content = ext_root
+        return {'root': ext_root, 'content': content, 'target': target, 'frag': frag}, tried
+    return None, tried
+
+def _handle_inline(xml_node, parent_idx, ctx, scope):
+    gltf = ctx.gltf
+    src = xml_node
+    use = xml_node.get('USE')
+    if use:                                   # <Inline USE='X'/> -> load X's url again as a fresh instance
+        src = scope.def_map.get(use)
+    def_name = src.get('DEF') if src is not None else None
+    label = def_name or use or f"Inline{len(ctx.inlines) + 1}"
+    urls = parse_mfstring(src.get('url', '')) if src is not None else []
+
+    rec = {'name': f"{scope.prefix}{use} [USE]" if use else f"{scope.prefix}{label}", 'in_file': scope.filename, 'urls': urls,
+           'status': None, 'detail': '', 'file': None, 'nodes': 0, 'meshes': 0}
+    ctx.inlines.append(rec)
+
+    def finish(status, detail=''):
+        rec['status'], rec['detail'] = status, detail
+        extra = f"  [+{rec['nodes']} nodes, +{rec['meshes']} meshes]" if status == 'LOADED' else ''
+        shown = ' | '.join(urls) if urls else '(none)'
+        print(f"  INLINE {rec['name']:<28} {status:<8} url={shown}{(' -> ' + rec['file']) if rec['file'] else ''}{extra}"
+              f"{(' : ' + detail) if detail else ''}")
+
+    if src is None or src.tag not in ('Inline', 'InlineGeometry'):
+        return finish('FAILED', f'USE="{use}" does not resolve to an Inline')
+    if src.get('load', 'true').strip().lower() in ('false', '0'):
+        return finish('SKIPPED', 'load="false"')
+    if not urls:
+        return finish('FAILED', 'empty url field')
+    if len(ctx.load_stack) >= MAX_INLINE_DEPTH:
+        return finish('FAILED', f'Inline nesting deeper than {MAX_INLINE_DEPTH}')
+
+    res, tried = _load_inline_target(urls, scope, ctx)
+    if res is None:
+        return finish('FAILED', '; '.join(f"{u!r}: {why}" for u, why in tried))
+
+    full_prefix, n = f"{scope.prefix}{label}/", 2
+    while full_prefix in ctx.used_prefixes:        # same Inline instanced twice (USE) -> distinct namespace
+        full_prefix = f"{scope.prefix}{label}#{n}/"; n += 1
+    ctx.used_prefixes.add(full_prefix)
+
+    child = Scope(res['root'], res['content'], _base_of(res['target']), full_prefix,
+                  os.path.basename(res['target'].split('?')[0]))
+    ctx.scopes.append(child)
+    scope.inline_children.setdefault(def_name or use or label, child)
+    rec['file'] = res['target']
+
+    # wrapper node: groups everything that came from this Inline and records where it came from
+    wrapper_idx = len(gltf.nodes)
+    gltf.nodes.append(Node(name=f"Inline_{full_prefix.rstrip('/')}", children=[],
+                           extras={"x3d_inline_url": urls, "x3d_inline_file": res['target']}))
+    if parent_idx is not None:
+        p = gltf.nodes[parent_idx]
+        if p.children is None: p.children = []
+        p.children.append(wrapper_idx)
+
+    n0, m0 = len(gltf.nodes), len(gltf.meshes)
+    ctx.load_stack.append(res['target'])
+    try:
+        traverse_x3d_node(child.content, wrapper_idx, ctx, child, None)
+    finally:
+        ctx.load_stack.pop()
+    rec['nodes'], rec['meshes'] = len(gltf.nodes) - n0, len(gltf.meshes) - m0
+    finish('LOADED')
+
+
 # ---------------------------------------------------------------------------
 # DOM Traversal & Dual-Node Pattern
 # ---------------------------------------------------------------------------
 
-def traverse_x3d_node(xml_node, parent_gltf_node_idx, gltf, bin_blob, def_map, mat_list, def_to_node_idx, node_to_center, base_path, joint_skinning, temp_skin_info):
-    structural_tags = {'Transform', 'Group', 'HAnimJoint', 'HAnimSegment', 'HAnimHumanoid', 'HAnimSite'}
-    logic_tags = {'BooleanFilter', 'BooleanSequencer', 'NavigationInfo', 'ProximitySensor', 'TimeTrigger', 'TouchSensor'}
+def traverse_x3d_node(xml_node, parent_idx, ctx, scope, skin_group=None):
+    gltf = ctx.gltf
+    tag = xml_node.tag
 
-    if xml_node.tag in logic_tags: return
+    def attach(child_idx):
+        if parent_idx is not None:
+            p = gltf.nodes[parent_idx]
+            if p.children is None: p.children = []
+            p.children.append(child_idx)
 
-    if xml_node.tag in ('Inline', 'InlineGeometry'):
-        urls = parse_mfstring(xml_node.get('url', ''))
-        url = urls[0] if urls else ''
-        file_url, frag = (url.split('#', 1) if '#' in url else (url, None))
-        local = os.path.join(base_path, file_url)
-        if os.path.exists(local):
-            try:
-                ext = ET.parse(local).getroot()
-                strip_namespaces(ext)
-                traverse_x3d_node(ext.find(f".//*[@DEF='{frag}']") if frag else ext, parent_gltf_node_idx, gltf, bin_blob, def_map, mat_list, def_to_node_idx, node_to_center, base_path, joint_skinning, temp_skin_info)
-            except: pass
+    if tag in IGNORED_BEHAVIOUR_TAGS:
+        ctx.note_unhandled(tag, 'behaviour node, skipped on purpose', scope, xml_node)
         return
 
-    if xml_node.tag == 'Viewpoint':
+    if tag in ('Inline', 'InlineGeometry'):
+        _handle_inline(xml_node, parent_idx, ctx, scope)
+        return
+
+    if tag == 'Viewpoint':
         cam_idx = len(gltf.cameras)
         gltf.cameras.append(Camera(
             type="perspective",
@@ -568,97 +810,141 @@ def traverse_x3d_node(xml_node, parent_gltf_node_idx, gltf, bin_blob, def_map, m
         ))
         node_idx = len(gltf.nodes)
         gltf.nodes.append(Node(
-            name=xml_node.get('DEF', f"Viewpoint_{cam_idx}"),
+            name=scope.prefix + xml_node.get('DEF', f"Viewpoint_{cam_idx}"),
             translation=parse_array(xml_node.get('position', '0 0 10')),
             rotation=axis_angle_to_quat(*parse_array(xml_node.get('orientation', '0 0 1 0'))),
             camera=cam_idx
         ))
-        if parent_gltf_node_idx is not None:
-            if gltf.nodes[parent_gltf_node_idx].children is None: gltf.nodes[parent_gltf_node_idx].children = []
-            gltf.nodes[parent_gltf_node_idx].children.append(node_idx)
+        attach(node_idx)
         return
 
-    if xml_node.tag in structural_tags:
+    if tag in STRUCTURAL_TAGS:
+        if xml_node.get('USE'): ctx.note_use(tag, scope, xml_node)
         def_name = xml_node.get('DEF')
+        key = scope.prefix + def_name if def_name else None
         t = np.array(parse_array(xml_node.get('translation'), default=[0,0,0]))
         c = np.array(parse_array(xml_node.get('center'), default=[0,0,0]))
         outer_idx = len(gltf.nodes)
         gltf.nodes.append(Node(
-            name=def_name or f"{xml_node.tag}_{outer_idx}",
+            name=key or f"{scope.prefix}{tag}_{outer_idx}",
             translation=[float(x) for x in (t + c)],
             rotation=axis_angle_to_quat(*parse_array(xml_node.get('rotation'), default=[0,1,0,0])),
             scale=parse_array(xml_node.get('scale'), default=[1,1,1]), children=[]
         ))
 
-        if def_name: def_to_node_idx[def_name] = outer_idx
-        node_to_center[outer_idx] = c
-
-        if parent_gltf_node_idx is not None:
-            if gltf.nodes[parent_gltf_node_idx].children is None: gltf.nodes[parent_gltf_node_idx].children = []
-            gltf.nodes[parent_gltf_node_idx].children.append(outer_idx)
+        if key: ctx.def_to_node_idx[key] = outer_idx
+        ctx.node_to_center[outer_idx] = c
+        attach(outer_idx)
 
         inner_idx = len(gltf.nodes)
-        gltf.nodes.append(Node(name=f"{def_name or xml_node.tag}_Inner", translation=[float(x) for x in -c], children=[]))
+        gltf.nodes.append(Node(name=f"{key or scope.prefix + tag}_Inner", translation=[float(x) for x in -c], children=[]))
         gltf.nodes[outer_idx].children.append(inner_idx)
 
-        # collect HAnimJoint skinning data
-        if xml_node.tag == 'HAnimJoint':
-            if def_name:
-                skin_idx = parse_array(xml_node.get('skinCoordIndex', ''), int, default=[])
-                skin_wgt = parse_array(xml_node.get('skinCoordWeight', ''), float, default=[])
-                if skin_idx:
-                    joint_skinning[def_name] = list(zip(skin_idx, skin_wgt))
+        group = skin_group
+        if tag == 'HAnimHumanoid' and not xml_node.get('USE'):
+            sc = next((ch for ch in xml_node if ch.get('containerField') == 'skinCoord'), None)
+            sc_name = (sc.get('DEF') or sc.get('USE')) if sc is not None else None
+            group = SkinGroup(key or f"{scope.prefix}Humanoid_{outer_idx}", scope, sc_name)
+            group.inner_idx = inner_idx
+            ctx.skin_groups.append(group)
+
+        # collect HAnimJoint skinning data into the humanoid that owns this joint
+        if tag == 'HAnimJoint' and key:
+            skin_idx = parse_array(xml_node.get('skinCoordIndex', ''), int, default=[])
+            skin_wgt = parse_array(xml_node.get('skinCoordWeight', ''), float, default=[])
+            if skin_idx:
+                if group is not None:
+                    group.joint_skinning[key] = list(zip(skin_idx, skin_wgt))
+                else:
+                    ctx.note_unhandled('HAnimJoint', 'skinCoordIndex outside an HAnimHumanoid: skinning ignored', scope, xml_node)
 
         for child in xml_node:
-            traverse_x3d_node(child, inner_idx, gltf, bin_blob, def_map, mat_list, def_to_node_idx, node_to_center, base_path, joint_skinning, temp_skin_info)
+            traverse_x3d_node(child, inner_idx, ctx, scope, group)
 
-    elif xml_node.tag == 'Shape':
+    elif tag == 'Shape':
+        if xml_node.get('USE'):
+            ctx.note_use(tag, scope, xml_node)
+            return
         text_node = xml_node.find('.//Text')
+        local_skin = []
         if text_node is not None:
-            mesh_idx = process_text_primitives(text_node, xml_node.find('.//Appearance'), gltf, bin_blob, def_map, mat_list, base_path)
+            mesh_idx = process_text_primitives(text_node, xml_node.find('.//Appearance'), gltf, ctx.bin_blob,
+                                               scope.def_map, ctx.mat_list, scope.base)
+            if mesh_idx is None:
+                ctx.note_unhandled('Text', 'could not be rasterised (see warnings above)', scope, text_node)
         else:
-            mesh_idx = process_mesh_primitives([xml_node], gltf, bin_blob, def_map, mat_list, base_path, temp_skin_info)
+            mesh_idx = process_mesh_primitives([xml_node], gltf, ctx.bin_blob, scope.def_map, ctx.mat_list,
+                                               scope.base, local_skin)
+
+        # audit everything inside the Shape that the mesh/material code does not read
+        for el in xml_node.iter():
+            if el is xml_node or el.tag in SHAPE_CONSUMED_TAGS: continue
+            ctx.note_unhandled(el.tag, 'inside Shape: ' + ('Shape DROPPED (no supported geometry)' if mesh_idx is None
+                                                          else 'ignored (Shape is still exported)'), scope, el)
 
         if mesh_idx is not None:
             shape_idx = len(gltf.nodes)
-            gltf.nodes.append(Node(name=xml_node.get('DEF', f"Shape_{shape_idx}"), mesh=mesh_idx))
-            if parent_gltf_node_idx is not None:
-                if gltf.nodes[parent_gltf_node_idx].children is None: gltf.nodes[parent_gltf_node_idx].children = []
-                gltf.nodes[parent_gltf_node_idx].children.append(shape_idx)
+            gltf.nodes.append(Node(name=scope.prefix + xml_node.get('DEF', f"Shape_{shape_idx}"), mesh=mesh_idx))
+            attach(shape_idx)
+            ctx.mesh_to_node[mesh_idx] = shape_idx
+            if local_skin:
+                if skin_group is not None:
+                    skin_group.meshes.extend(local_skin)
+                else:
+                    coord = xml_node.find('.//Coordinate')
+                    cname = (coord.get('DEF') or coord.get('USE')) if coord is not None else None
+                    ctx.orphan_shapes.append((scope, cname, local_skin))
 
     else:
-        for child in xml_node: traverse_x3d_node(child, parent_gltf_node_idx, gltf, bin_blob, def_map, mat_list, def_to_node_idx, node_to_center, base_path, joint_skinning, temp_skin_info)
+        if tag not in HANDLED_TAGS:
+            ctx.note_unhandled(tag, UNHANDLED_REASONS.get(tag, DEFAULT_UNHANDLED_REASON), scope, xml_node)
+        for child in xml_node:
+            traverse_x3d_node(child, parent_idx, ctx, scope, skin_group)
 
 # ---------------------------------------------------------------------------
 # Animations (already handles translation compensation for joint centers)
+# Runs once per file (main + every loaded Inline), so each Inline keeps its own
+# TimeSensor/Interpolator/ROUTE graph.
 # ---------------------------------------------------------------------------
 
-def convert_animations(root, gltf, bin_blob, def_to_node_idx, node_to_center):
+def convert_animations(root, gltf, bin_blob, def_to_node_idx, node_to_center, prefix='', imports=None):
+    """Returns (consumed_route_ids, used_def_names)."""
+    imports = imports or {}
+    consumed, used_defs = set(), set()
+
+    def lookup(name):
+        return def_to_node_idx.get(imports.get(name, prefix + name))
+
     routes = {}
-    for route in root.findall('.//ROUTE'): routes.setdefault((route.get('fromNode'), route.get('fromField')), []).append((route.get('toNode'), route.get('toField')))
+    for route in root.findall('.//ROUTE'):
+        routes.setdefault((route.get('fromNode'), route.get('fromField')), []).append((route.get('toNode'), route.get('toField'), route))
     all_interps = {node.get('DEF'): node for tag in ('PositionInterpolator', 'OrientationInterpolator') for node in root.findall(f'.//{tag}') if node.get('DEF')}
 
     for ts in root.findall('.//TimeSensor'):
         ts_def = ts.get('DEF')
         if not ts_def: continue
         cycle = float(ts.get('cycleInterval', '1.0'))
-        driven = [all_interps[to_node] for out_field in ('fraction_changed', 'cycleTime', 'time') for (to_node, to_field) in routes.get((ts_def, out_field), []) if to_field == 'set_fraction' and to_node in all_interps]
+        driven = [(all_interps[to_node], r_el)
+                  for out_field in ('fraction_changed', 'cycleTime', 'time')
+                  for (to_node, to_field, r_el) in routes.get((ts_def, out_field), [])
+                  if to_field == 'set_fraction' and to_node in all_interps]
 
         samplers, channels = [], []
         seen_targets = set()
 
-        for interp in driven:
+        for interp, ts_route in driven:
             targets = routes.get((interp.get('DEF'), 'value_changed'), [])
             keys = np.array(parse_array(interp.get('key', '')), dtype=np.float32) * cycle
             kv_raw = parse_array(interp.get('keyValue', ''))
             if not targets or len(keys) < 2 or not kv_raw: continue
+            made_any = False
 
-            for (to_node, to_field) in targets:
-                if to_node not in def_to_node_idx: continue
+            for (to_node, to_field, r_el) in targets:
+                node_idx = lookup(to_node)
+                if node_idx is None: continue
                 gltf_path = {'translation': 'translation', 'set_translation': 'translation', 'rotation': 'rotation', 'set_rotation': 'rotation'}.get(to_field)
                 if not gltf_path: continue
 
-                node_idx = def_to_node_idx[to_node]
                 if (node_idx, gltf_path) in seen_targets: continue
                 seen_targets.add((node_idx, gltf_path))
 
@@ -683,217 +969,245 @@ def convert_animations(root, gltf, bin_blob, def_to_node_idx, node_to_center):
 
                 samplers.append(AnimationSampler(input=acc_t, output=len(gltf.accessors)-1, interpolation="LINEAR"))
                 channels.append(AnimationChannel(sampler=len(samplers)-1, target=AnimationChannelTarget(node=node_idx, path=gltf_path)))
+                consumed.add(id(r_el)); made_any = True
 
-        if channels: gltf.animations.append(Animation(name=f"Anim_{ts_def}", samplers=samplers, channels=channels))
+            if made_any:
+                consumed.add(id(ts_route)); used_defs.update((ts_def, interp.get('DEF')))
+
+        if channels: gltf.animations.append(Animation(name=f"Anim_{prefix}{ts_def}", samplers=samplers, channels=channels))
+    return consumed, used_defs
+
+def _build_imports(scope, ctx):
+    """IMPORT inlineDEF/importedDEF/AS -> scoped key of the imported node (lets the outer scene animate an Inline)."""
+    imports = {}
+    for imp in scope.root.iter('IMPORT'):
+        child = scope.inline_children.get(imp.get('inlineDEF'))
+        imported = imp.get('importedDEF')
+        if child is None or not imported:
+            ctx.note_unhandled('IMPORT', 'inlineDEF did not resolve to a loaded Inline (imported name unusable)', scope, imp,
+                               example=f"{scope.filename}::{imp.get('inlineDEF')}.{imported}")
+            continue
+        imports[imp.get('AS') or imported] = child.prefix + imported
+    return imports
+
+def _audit_animation(scope, ctx, consumed, used_defs):
+    for r in scope.root.findall('.//ROUTE'):
+        if id(r) not in consumed:
+            ctx.note_unhandled('ROUTE', 'not converted (only TimeSensor -> Position/OrientationInterpolator -> translation/rotation is supported)',
+                               scope, example=f"{scope.filename}::{r.get('fromNode')}.{r.get('fromField')} -> {r.get('toNode')}.{r.get('toField')}")
+    for tag in ('TimeSensor', 'PositionInterpolator', 'OrientationInterpolator'):
+        for el in scope.root.findall(f'.//{tag}'):
+            if el.get('DEF') not in used_defs:
+                ctx.note_unhandled(tag, 'did not contribute to any animation channel', scope, el)
+
+# ---------------------------------------------------------------------------
+# Skins: one glTF skin per HAnimHumanoid
+# ---------------------------------------------------------------------------
+
+def build_skins(ctx):
+    gltf, bin_blob = ctx.gltf, ctx.bin_blob
+
+    # shapes that sit outside a humanoid but share its skinCoord (same file, same DEF) belong to it
+    for scope, cname, entries in ctx.orphan_shapes:
+        owner = next((g for g in ctx.skin_groups if cname and g.scope is scope and g.skincoord_name == cname), None)
+        if owner is not None: owner.meshes.extend(entries)
+
+    world_mats = compute_world_matrices(gltf.nodes)
+    skinned_nodes = []
+
+    for g in ctx.skin_groups:
+        if not g.joint_skinning: continue
+
+        # 1. ordered joints of this humanoid
+        joint_defs = sorted(g.joint_skinning.keys(), key=lambda d: ctx.def_to_node_idx.get(d, 999999))
+        joint_node_indices, joint_order = [], {}
+        for d in joint_defs:
+            if d in ctx.def_to_node_idx:
+                joint_order[d] = len(joint_node_indices)
+                joint_node_indices.append(ctx.def_to_node_idx[d])
+        if not joint_node_indices: continue
+        print(f"  INFO: HAnim skinning '{g.name}': {len(joint_node_indices)} joints, {len(g.meshes)} skin primitive(s) – building glTF Skin…")
+
+        # 2. per-vertex (coordIndex -> [(skin_joint_idx, weight)])
+        per_vertex = {}
+        for j_def, infl in g.joint_skinning.items():
+            if j_def not in joint_order: continue
+            for coord_idx, weight in infl:
+                per_vertex.setdefault(coord_idx, []).append((joint_order[j_def], weight))
+
+        # 3. normalize + cap at 4 influences per vertex
+        for v in per_vertex.values():
+            if not v: continue
+            v.sort(key=lambda x: x[1], reverse=True)
+            if len(v) > 4: v[:] = v[:4]
+            total = sum(w for _, w in v)
+            if total > 0.0:
+                for i in range(len(v)): v[i] = (v[i][0], v[i][1] / total)
+            else:
+                v[:] = [(0, 1.0)]
+
+        # 4. inverse bind matrices.
+        #    The skinned mesh is re-parented to WorldRoot with identity, so the humanoid's own placement
+        #    (e.g. the Transform an Inline sits under) has to be baked into the IBM:  IBM = inv(jointWorld) * humanoidWorld.
+        #    glTF stores matrices column-major, hence the transpose before flattening.
+        humanoid_world = world_mats[g.inner_idx].astype(np.float64)
+        ibm_array = np.array([(np.linalg.inv(world_mats[j].astype(np.float64)) @ humanoid_world).T.flatten()
+                              for j in joint_node_indices], dtype=np.float32)
+        ibm_acc = add_accessor(gltf, bin_blob, ibm_array, MAT4, FLOAT, None)
+
+        # 5. create the Skin
+        gltf.skins.append(Skin(name=g.name, joints=joint_node_indices, inverseBindMatrices=ibm_acc))
+        skin_idx = len(gltf.skins) - 1
+
+        # 6. JOINTS_0 / WEIGHTS_0 on this humanoid's primitives; node.skin binds the mesh node to the skin
+        for mesh_idx, prim_local_idx, p_indices_list in g.meshes:
+            prim = gltf.meshes[mesh_idx].primitives[prim_local_idx]
+            prim_attrs = prim.setdefault("attributes", {})
+            num_verts = len(p_indices_list)
+            joints_data = np.zeros((num_verts, 4), dtype=np.uint16)
+            weights_data = np.zeros((num_verts, 4), dtype=np.float32)
+
+            for v in range(num_verts):
+                infs = per_vertex.get(p_indices_list[v])
+                if infs:
+                    infs.sort(key=lambda x: x[1], reverse=True)
+                    total_w = 0.0
+                    for k in range(min(len(infs), 4)):
+                        joints_data[v, k] = infs[k][0]
+                        weights_data[v, k] = infs[k][1]
+                        total_w += infs[k][1]
+                    if total_w > 0: weights_data[v, :4] /= total_w     # weights must sum to exactly 1.0
+                    else:           joints_data[v, 0], weights_data[v, 0] = 0, 1.0
+                else:
+                    # vertex without skinning data: pin to joint 0 (usually HumanoidRoot) to avoid "webbing" spikes
+                    joints_data[v, 0], weights_data[v, 0] = 0, 1.0
+
+            prim_attrs["JOINTS_0"] = add_accessor(gltf, bin_blob, joints_data, VEC4, UNSIGNED_SHORT, ARRAY_BUFFER)
+            prim_attrs["WEIGHTS_0"] = add_accessor(gltf, bin_blob, weights_data, VEC4, FLOAT, ARRAY_BUFFER)
+
+            node_idx = ctx.mesh_to_node.get(mesh_idx)
+            if node_idx is not None:
+                gltf.nodes[node_idx].skin = skin_idx
+                if node_idx not in skinned_nodes: skinned_nodes.append(node_idx)
+
+    # Re-parent ONLY the skinned mesh nodes to WorldRoot with identity transform, so that joint-center
+    # translation + rotation drive the skin without extra offsets from the dual-node hierarchy.
+    if skinned_nodes:
+        print(f"  INFO: Reparenting {len(skinned_nodes)} skinned mesh node(s) to root (identity transform) for correct joint-center animation")
+        parent_of = {c: i for i, n in enumerate(gltf.nodes) for c in (n.children or [])}
+        root_node = gltf.nodes[0]
+        if root_node.children is None: root_node.children = []
+        for n_idx in skinned_nodes:
+            node = gltf.nodes[n_idx]
+            node.translation, node.rotation, node.scale = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0]
+            old = parent_of.get(n_idx)
+            if old is not None and gltf.nodes[old].children and n_idx in gltf.nodes[old].children:
+                gltf.nodes[old].children.remove(n_idx)
+            if n_idx not in root_node.children: root_node.children.append(n_idx)
+
+# ---------------------------------------------------------------------------
+# Reports
+# ---------------------------------------------------------------------------
+
+def print_reports(ctx):
+    inl = ctx.inlines
+    print("\n  ---- Inline report ----")
+    if not inl:
+        print("  No Inline nodes encountered.")
+    else:
+        by = lambda s: sum(1 for r in inl if r['status'] == s)
+        print(f"  Inline nodes encountered: {len(inl)}  (loaded {by('LOADED')}, skipped {by('SKIPPED')}, failed {by('FAILED')})")
+        for r in inl:
+            if r['status'] != 'LOADED':
+                print(f"    {r['status']:<8} {r['name']} (in {r['in_file']}): {r['detail']}")
+
+    print("\n  ---- Unhandled X3D nodes ----")
+    if not ctx.unhandled:
+        print("  None – every node encountered was handled.")
+    else:
+        total = sum(v['count'] for v in ctx.unhandled.values())
+        print(f"  {len(ctx.unhandled)} node type(s), {total} instance(s) not (fully) handled:")
+        for tag, v in sorted(ctx.unhandled.items(), key=lambda kv: (-kv[1]['count'], kv[0])):
+            print(f"    {tag:<28} x{v['count']:<4} {' | '.join(v['reasons'])}")
+            print(f"    {'':<28}       e.g. {', '.join(v['examples'])}")
+    print()
 
 # ---------------------------------------------------------------------------
 # Main converter
 # ---------------------------------------------------------------------------
 
 def convert_x3d_to_glb(x3d_filepath, glb_filepath):
+    """Converts one X3D file (plus everything it Inlines). Returns {'inlines': [...], 'unhandled': {...}} or None on failure."""
     print(f"\nConverting: {x3d_filepath}")
-    base_path = os.path.dirname(os.path.abspath(x3d_filepath))
+    main_path = os.path.abspath(x3d_filepath)
     try:
-        root = ET.parse(x3d_filepath).getroot()
+        root = ET.fromstring(_read_x3d_bytes(main_path))
         strip_namespaces(root)  # Ensure tag searches never fail
     except Exception as e:
-        print(f"  ERROR parsing X3D: {e}"); return
+        print(f"  ERROR parsing X3D: {e}"); return None
 
     bin_blob = bytearray()
-    mat_list = []
-
-    # storage for HAnim skinning
-    joint_skinning = {}
-    temp_skin_info = []                     # (mesh_idx, prim_local_idx, list_of_original_p_indices)
-
     gltf = GLTF2(
-        asset=Asset(generator="X3D-to-GLB Advanced Converter + Full HAnim Skinning & Animation", version="2.0"),
+        asset=Asset(generator="X3D-to-GLB Advanced Converter + Full HAnim Skinning & Animation + Multi-Inline", version="2.0"),
         scene=0, scenes=[Scene(nodes=[0])], nodes=[Node(name="WorldRoot", children=[])],
         meshes=[], animations=[], accessors=[], materials=[], bufferViews=[], buffers=[], cameras=[], images=[], textures=[],
         skins=[]
     )
+    ctx = ConvertCtx(gltf, bin_blob)
 
     head = root.find('head')
     if head is not None:
         extras = {m.get('name'): m.get('content') for m in head.findall('meta') if m.get('name') and m.get('content')}
         if extras: gltf.asset.extras = {"X3D_Metadata": extras}
 
-    # Global mapping for ALL defined nodes
-    def_map = {el.get('DEF'): el for el in root.iter() if el.get('DEF')}
-
-    def_to_node_idx, node_to_center = {}, {}
-
     scene_root = root.find('Scene')
     if scene_root is None:
         scene_root = root
+    main_scope = Scope(root, scene_root, os.path.dirname(main_path), '', os.path.basename(main_path))
+    ctx.scopes.append(main_scope)
+    ctx.load_stack.append(main_path)
 
-    # Traverse
-    traverse_x3d_node(scene_root, 0, gltf, bin_blob, def_map, mat_list, def_to_node_idx, node_to_center, base_path, joint_skinning, temp_skin_info)
-    convert_animations(root, gltf, bin_blob, def_to_node_idx, node_to_center)
+    if head is not None:
+        for el in head:
+            if el.tag != 'meta':
+                ctx.note_unhandled(el.tag, 'head element ignored (e.g. <unit> conversions are not applied)', main_scope, el)
 
-    # ---------------------------------------------------------------------------
-    # FULL HANIM SKINNING + SKINNED ANIMATION
-    # ---------------------------------------------------------------------------
-    if joint_skinning:
-        print(f"  INFO: HAnim skinning detected ({len(joint_skinning)} joints) – building glTF Skin…")
+    # Traverse (Inlines are loaded recursively; scopes list grows as they load)
+    traverse_x3d_node(main_scope.content, 0, ctx, main_scope, None)
 
-        # 1. Build ordered list of joints for the skin
-        joint_defs = sorted(joint_skinning.keys(), key=lambda d: def_to_node_idx.get(d, 999999))
-        joint_node_indices = []
-        joint_order = {}  # def → index inside skin.joints
-        for d in joint_defs:
-            if d in def_to_node_idx:
-                j_idx = def_to_node_idx[d]
-                joint_order[d] = len(joint_node_indices)
-                joint_node_indices.append(j_idx)
+    # Animations, once per file so every Inline keeps its own TimeSensor/ROUTE graph
+    for scope in list(ctx.scopes):
+        consumed, used = convert_animations(scope.root, gltf, bin_blob, ctx.def_to_node_idx, ctx.node_to_center,
+                                            prefix=scope.prefix, imports=_build_imports(scope, ctx))
+        _audit_animation(scope, ctx, consumed, used)
 
-        if joint_node_indices:
-            # 2. Aggregate per-vertex (coordIndex → list of (skin_joint_idx, weight))
-            per_vertex = {}
-            for j_def, infl in joint_skinning.items():
-                if j_def not in joint_order: continue
-                j_skin_idx = joint_order[j_def]
-                for coord_idx, weight in infl:
-                    if coord_idx not in per_vertex:
-                        per_vertex[coord_idx] = []
-                    per_vertex[coord_idx].append((j_skin_idx, weight))
-
-            # 3. Normalize + cap at 4 influences per vertex
-            for v in per_vertex.values():
-                if not v: continue
-                v.sort(key=lambda x: x[1], reverse=True)
-                if len(v) > 4:
-                    v[:] = v[:4]
-                total = sum(w for _, w in v)
-                if total > 0.0:
-                    for i in range(len(v)):
-                        v[i] = (v[i][0], v[i][1] / total)
-                else:
-                    v[:] = [(0, 1.0)]
-
-            # 4. Compute inverse bind matrices (world → joint space in bind pose)
-            world_mats = compute_world_matrices(gltf.nodes)
-            ibm_list = [np.linalg.inv(world_mats[j]).flatten() for j in joint_node_indices]
-            ibm_array = np.array(ibm_list, dtype=np.float32)   # shape (N_joints, 16)
-
-            ibm_acc = add_accessor(gltf, bin_blob, ibm_array, MAT4, FLOAT, None)   # target=None
-
-            # 5. Create the Skin
-            skin = Skin(joints=joint_node_indices, inverseBindMatrices=ibm_acc)
-            gltf.skins.append(skin)
-            skin_idx = len(gltf.skins) - 1
-
-            # 6. Apply JOINTS_0 / WEIGHTS_0 + skin index to every recorded primitive
-            for mesh_idx, prim_local_idx, p_indices_list in temp_skin_info:
-                mesh = gltf.meshes[mesh_idx]
-                prim = mesh.primitives[prim_local_idx]
-                if isinstance(prim, dict):
-                    prim_attrs = prim.setdefault("attributes", {})
-                    num_verts = len(p_indices_list)
-                    joints_data = np.zeros((num_verts, 4), dtype=np.uint16)
-                    weights_data = np.zeros((num_verts, 4), dtype=np.float32)
-
-                    has_skin = False
-                    for v in range(num_verts):
-                        p_idx = p_indices_list[v]
-
-                        # Check if this vertex index exists in our joint influence map
-                        if p_idx in per_vertex and per_vertex[p_idx]:
-                            has_skin = True
-                            infs = per_vertex[p_idx]
-
-                            # Sort by weight descending and take top 4
-                            infs.sort(key=lambda x: x[1], reverse=True)
-
-                            total_w = 0.0
-                            for k in range(min(len(infs), 4)):
-                                joints_data[v, k] = infs[k][0]
-                                weights_data[v, k] = infs[k][1]
-                                total_w += infs[k][1]
-
-                            # MANDATORY: Normalize weights so they sum to exactly 1.0
-                            if total_w > 0:
-                                weights_data[v, :4] /= total_w
-                            else:
-                                # Fallback if weight was 0.0
-                                joints_data[v, 0] = 0
-                                weights_data[v, 0] = 1.0
-                        else:
-                            # FALLBACK: If a vertex has no skinning data,
-                            # pin it to joint index 0 (usually HumanoidRoot)
-                            # This prevents the "webbing" spikes to the origin.
-                            has_skin = True
-                            joints_data[v, 0] = 0
-                            weights_data[v, 0] = 1.0
-
-                    if has_skin:
-                        joints_acc = add_accessor(gltf, bin_blob, joints_data, VEC4, UNSIGNED_SHORT, ARRAY_BUFFER)
-                        weights_acc = add_accessor(gltf, bin_blob, weights_data, VEC4, FLOAT, ARRAY_BUFFER)
-                        prim_attrs["JOINTS_0"] = joints_acc
-                        prim_attrs["WEIGHTS_0"] = weights_acc
-                        prim["skin"] = skin_idx
-
-            # ---------------------------------------------------------------------------
-            # NEW: Reparent skinned meshes to WorldRoot with identity transform
-            #      This is the key step that makes skinned animation work correctly
-            #      by letting joint-center translation + rotation drive the skin
-            #      without any extra hierarchy offsets from the dual-node inner nodes.
-            # ---------------------------------------------------------------------------
-            skinned_mesh_indices = set()
-            for m_idx in range(len(gltf.meshes)):
-                m = gltf.meshes[m_idx]
-                for p in m.primitives:
-                    if isinstance(p, dict) and p.get("skin") is not None:
-                        skinned_mesh_indices.add(m_idx)
-                        break
-
-            if skinned_mesh_indices:
-                print(f"  INFO: Reparenting {len(skinned_mesh_indices)} skinned mesh(es) to root (identity transform) for correct joint-center animation")
-                root_node = gltf.nodes[0]
-                if root_node.children is None:
-                    root_node.children = []
-
-                for n_idx in range(len(gltf.nodes)):
-                    node = gltf.nodes[n_idx]
-                    if node.mesh is not None and node.mesh in skinned_mesh_indices:
-                        # Reset mesh node to identity – skinning now fully controls placement
-                        node.translation = [0.0, 0.0, 0.0]
-                        node.rotation = [0.0, 0.0, 0.0, 1.0]
-                        node.scale = [1.0, 1.0, 1.0]
-
-                        # Remove from old parent
-                        for p_idx in range(len(gltf.nodes)):
-                            pnode = gltf.nodes[p_idx]
-                            if pnode.children and n_idx in pnode.children:
-                                pnode.children.remove(n_idx)
-                                break
-
-                        # Add directly under WorldRoot
-                        if n_idx not in root_node.children:
-                            root_node.children.append(n_idx)
+    # One skin per humanoid
+    build_skins(ctx)
 
     if len(bin_blob) == 0: bin_blob.extend(b'\x00' * 4)
 
     gltf_dict = to_plain(gltf)
-    if mat_list:
-        gltf_dict['materials'] = mat_list
+    if ctx.mat_list:
+        gltf_dict['materials'] = ctx.mat_list
 
     for mesh_plain, mesh_obj in zip(gltf_dict.get('meshes', []), gltf.meshes):
         mesh_plain['primitives'] = [to_plain(p) for p in mesh_obj.primitives]
 
-    # Lights (unchanged)
+    # Lights from the main file AND every loaded Inline.
+    # (Known limitation, unchanged: lights are placed at WorldRoot and ignore parent Transforms.)
     lights, light_nodes = [], []
-    for dlight in root.findall('.//DirectionalLight'):
-        if dlight.get('on', 'true').lower() in ('false', '0'): continue
-        lights.append({"type": "directional", "color": parse_array(dlight.get('color', '1 1 1')), "intensity": float(dlight.get('intensity', '1.0'))})
-        node = {"name": dlight.get('DEF', f"DirLight_{len(lights)-1}"), "extensions": {"KHR_lights_punctual": {"light": len(lights)-1}}}
-        rot = dir_to_quat(parse_array(dlight.get('direction', '0 0 -1')))
-        if rot != [0, 0, 0, 1]: node["rotation"] = rot
-        light_nodes.append(node)
-    for plight in root.findall('.//PointLight'):
-        if plight.get('on', 'true').lower() in ('false', '0'): continue
-        lights.append({"type": "point", "color": parse_array(plight.get('color', '1 1 1')), "intensity": float(plight.get('intensity', '1.0'))})
-        light_nodes.append({"name": plight.get('DEF', f"PtLight_{len(lights)-1}"), "translation": parse_array(plight.get('location', '0 0 0')), "extensions": {"KHR_lights_punctual": {"light": len(lights)-1}}})
+    for scope in ctx.scopes:
+        for dlight in scope.root.findall('.//DirectionalLight'):
+            if dlight.get('on', 'true').lower() in ('false', '0'): continue
+            lights.append({"type": "directional", "color": parse_array(dlight.get('color', '1 1 1')), "intensity": float(dlight.get('intensity', '1.0'))})
+            node = {"name": scope.prefix + dlight.get('DEF', f"DirLight_{len(lights)-1}"), "extensions": {"KHR_lights_punctual": {"light": len(lights)-1}}}
+            rot = dir_to_quat(parse_array(dlight.get('direction', '0 0 -1')))
+            if rot != [0, 0, 0, 1]: node["rotation"] = rot
+            light_nodes.append(node)
+        for plight in scope.root.findall('.//PointLight'):
+            if plight.get('on', 'true').lower() in ('false', '0'): continue
+            lights.append({"type": "point", "color": parse_array(plight.get('color', '1 1 1')), "intensity": float(plight.get('intensity', '1.0'))})
+            light_nodes.append({"name": scope.prefix + plight.get('DEF', f"PtLight_{len(lights)-1}"), "translation": parse_array(plight.get('location', '0 0 0')), "extensions": {"KHR_lights_punctual": {"light": len(lights)-1}}})
 
     if lights:
         gltf_dict.setdefault('extensionsUsed', []).append('KHR_lights_punctual')
@@ -904,7 +1218,10 @@ def convert_x3d_to_glb(x3d_filepath, glb_filepath):
 
     write_glb(gltf_dict, bin_blob, glb_filepath)
     size_kb = os.path.getsize(glb_filepath) / 1024
-    print(f"  OK: {glb_filepath}  ({size_kb:.1f} KB) | nodes={len(gltf_dict.get('nodes', []))} | meshes={len(gltf_dict.get('meshes', []))} | animations={len(gltf_dict.get('animations', []))} | textures={len(gltf_dict.get('textures', []))} | skins={len(gltf_dict.get('skins', []))}")
+    print(f"  OK: {glb_filepath}  ({size_kb:.1f} KB) | files={len(ctx.scopes)} | nodes={len(gltf_dict.get('nodes', []))} | meshes={len(gltf_dict.get('meshes', []))} | animations={len(gltf_dict.get('animations', []))} | textures={len(gltf_dict.get('textures', []))} | skins={len(gltf_dict.get('skins', []))}")
+
+    print_reports(ctx)
+    return {'inlines': ctx.inlines, 'unhandled': ctx.unhandled}
 
 if __name__ == "__main__":
     import sys
@@ -921,5 +1238,7 @@ if __name__ == "__main__":
         convert_x3d_to_glb(f"HumanoidCompleteShort.x3d", "HumanoidCompleteShort.glb")
         convert_x3d_to_glb(f"JoeKickAnimation.x3d", "JoeKickAnimation.glb")
         convert_x3d_to_glb(f"Gramps8Final.x3d", "Gramps8Final.glb")
+        convert_x3d_to_glb(f"/home/yottzumm/www.web3d.org/x3d/content/examples/HumanoidAnimation/WinterAndSpring/AllCharactersMainStage.x3d", "AllCharactersMainStage.glb")
+
 
 # --- END OF FILE x3d_to_binary.py ---
