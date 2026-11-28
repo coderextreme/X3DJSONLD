@@ -18,6 +18,9 @@ export default function PascalSerializer() {
 	this.compiledScripts = [];
 	this.usesExtrusionSpineRoute = false;
 	this.usesGeoViewpoint = false;
+	this.usesRGBAImage = false;
+	this.usesMatrix4 = false;
+	this.usesMatrix4Double = false;
 	this.rootVarName = "X3D0";
 	this.usesPrototypes = false;
 	this.enableCompiledECMAScript = true;
@@ -313,15 +316,10 @@ PascalSerializer.prototype = {
 		this.compiledScripts = [];
 		this.usesExtrusionSpineRoute = false;
 		this.usesGeoViewpoint = false;
+		this.usesRGBAImage = false;
+		this.usesMatrix4 = false;
+		this.usesMatrix4Double = false;
 		this.usesPrototypes = false;
-
-		const unitName = sanitizeIdentifier(clazz);
-		const rootId = this.preno++;
-		this.rootVarName = this.stackname(element, rootId);
-		const rootType = "TX3DRootNode";
-
-		this.code.push(this.rootVarName + ": " + rootType + ";");
-		this.statements.push(this.rootVarName + " := " + rootType + ".Create;\n");
 
 		const collectAllProtoFieldTypes = (node, out = {}) => {
 			if (!node || node.nodeType !== 1) return out;
@@ -349,6 +347,15 @@ PascalSerializer.prototype = {
 			return out;
 		};
 		this.allProtoFieldTypes = collectAllProtoFieldTypes(element);
+
+		const unitName = sanitizeIdentifier(clazz);
+		const rootId = this.preno++;
+		this.rootVarName = this.stackname(element, rootId);
+		const rootType = "TX3DRootNode";
+
+		this.code.push(this.rootVarName + ": " + rootType + ";");
+		this.statements.push(this.rootVarName + " := " + rootType + ".Create;\n");
+
 		this.subSerializeToString(
 			element,
 			mapToMethod || {},
@@ -406,6 +413,9 @@ PascalSerializer.prototype = {
 		if (this.usesGeoViewpoint) {
 			implUses.push("CastleProjection");
 		}
+		if (this.usesRGBAImage) {
+			implUses.push("CastleImages");
+		}
 		str += "uses " + implUses.join(", ") + ";\n\n";
 
 		if (this.usesPrototypes) {
@@ -432,6 +442,60 @@ PascalSerializer.prototype = {
 				"  finally",
 				"    FreeAndNil(Stream);",
 				"  end;",
+				"end;",
+				""
+			].join("\n") + "\n";
+		}
+		if (this.usesRGBAImage) {
+			str += [
+				"function MakeRGBAImage(const W, H: Cardinal; const Pixels: array of LongInt): TRGBAlphaImage;",
+				"var",
+				"  I, Limit: Integer;",
+				"  P: PByte;",
+				"  V: LongWord;",
+				"begin",
+				"  Result := TRGBAlphaImage.Create(W, H);",
+				"  if (W = 0) or (H = 0) then Exit;",
+				"  P := PByte(Result.RawPixels);",
+				"  Limit := Integer(W * H) - 1;",
+				"  if High(Pixels) < Limit then Limit := High(Pixels);",
+				"  for I := 0 to Limit do",
+				"  begin",
+				"    V := LongWord(Pixels[I]);          { X3D packs pixels as 0xRRGGBBAA }",
+				"    P[0] := (V shr 24) and $FF;        { R }",
+				"    P[1] := (V shr 16) and $FF;        { G }",
+				"    P[2] := (V shr 8)  and $FF;        { B }",
+				"    P[3] := V and $FF;                 { A }",
+				"    Inc(P, 4);",
+				"  end;",
+				"end;",
+				""
+			].join("\n") + "\n";
+		}
+		if (this.usesMatrix4) {
+			str += [
+				"function MakeMatrix4(const A: array of Single): TMatrix4;",
+				"var",
+				"  I: Integer;",
+				"begin",
+				"  Result := TMatrix4.Identity;",
+				"  for I := 0 to 15 do",
+				"    if I <= High(A) then",
+				"      Result.Data[I div 4, I mod 4] := A[I];",
+				"end;",
+				""
+			].join("\n") + "\n";
+		}
+		if (this.usesMatrix4Double) {
+			str += [
+				"function MakeMatrix4Double(const A: array of Double): TMatrix4Double;",
+				"var",
+				"  I: Integer;",
+				"begin",
+				"  Result := TMatrix4Double.Identity;",
+				"  for I := 0 to 15 do",
+				"    if I <= High(A) then",
+				"      Result.Data[I div 4, I mod 4] := A[I];",
 				"end;",
 				""
 			].join("\n") + "\n";
@@ -705,6 +769,7 @@ PascalSerializer.prototype = {
 				return MFLead + values.map(escapePascalString).join(", ") + MFTrail;
 			}
 		} else if (attrType === "SFImage") {
+			this.usesRGBAImage = true;
 			values = values.map((val) => {
 				const n = Number(val);
 				return Number.isInteger(n) && n > 0x7fffffff ? n - 4294967296 : val;
@@ -713,8 +778,13 @@ PascalSerializer.prototype = {
 			const h = values[1] !== undefined ? values[1] : 0;
 			const pixels = values.slice(2).join(j);
 			return "MakeRGBAImage(" + w + ", " + h + ", [" + pixels + "])";
-		} else if (attrType === "SFMatrix4f" || attrType === "SFMatrix4d") {
+			} else if (attrType === "SFMatrix4f") {
+			this.usesMatrix4 = true;
 			MFLead = "MakeMatrix4([";
+			MFTrail = "])";
+		} else if (attrType === "SFMatrix4d") {
+			this.usesMatrix4Double = true;
+			MFLead = "MakeMatrix4Double([";
 			MFTrail = "])";
 		} else if (attrType.startsWith("SFVec3") || attrType.startsWith("SFVec2")) {
 			MFLead = "(";
@@ -778,6 +848,21 @@ PascalSerializer.prototype = {
 
 		if (parentName === "LayerSet" && method === "Layers") {
 			method = method + ".Add";
+			addpre = "Fd";
+		}
+		// override if viewport
+		if ( (parentName === "Layer" || parentName === "LayoutLayer") &&
+						method === "Viewport"
+		) {
+			method = "Viewport.Value";
+			addpre = "Fd";
+		}
+		if (parentName === "ChannelSplitter" && method === "Outputs") {
+			method = "Outputs.Add";
+			addpre = "Fd";
+		}
+		if (parentName === "GeoLOD" && method === "RootNode") {
+			method = "RootNode.Add";
 			addpre = "Fd";
 		}
 		if (method === "Child") {
@@ -868,33 +953,35 @@ PascalSerializer.prototype = {
 				method === "CylinderSensor")
 		) {
 			method = ".Value";
+			method = ".Value";
 			addpre = "Fd";
 		}
 		if (
- 			parentName === "HAnimHumanoid" &&
- 			(method === "Joints" ||
- 				method === "Skeleton" ||
- 				method === "Viewpoints" ||
+			parentName === "HAnimHumanoid" &&
+			(method === "Joints" ||
+				method === "Skeleton" ||
+				method === "Viewpoints" ||
 				method === "Segments" ||
 				method === "Skin" ||
 				method === "Motions" ||
 				method === "Sites")
- 		) {
- 			method = method + ".Add";
- 			addpre = "Fd";
- 		}
+		) {
+			method = method + ".Add";
+			addpre = "Fd";
+		}
 		if (
 			parentName === "HAnimHumanoid" &&
 			(method === "SkinCoord" || method === "SkinNormal")
 		) {
 			method = method + ".Value";
- 			addpre = "Fd";
- 		}
-		if ( (parentName === "HAnimHumanoid" ||
- 			parentName === "HAnimJoint" ||
- 			parentName === "HAnimSegment" ||
- 			parentName === "HAnimSite") &&
- 			(method === "Displacers" || childName === "HAnimDisplacer")
+			addpre = "Fd";
+		}
+		if (
+			(parentName === "HAnimHumanoid" ||
+				parentName === "HAnimJoint" ||
+				parentName === "HAnimSegment" ||
+				parentName === "HAnimSite") &&
+			(method === "Displacers" || childName === "HAnimDisplacer")
 		) {
 			method = "Displacers.Add";
 			addpre = "Fd";
@@ -1357,7 +1444,7 @@ PascalSerializer.prototype = {
 		return childEl;
 	},
 
-subSerializeToString: function (element, mapToMethod, fieldTypes, n, stack, parentName) {
+	subSerializeToString: function (element, mapToMethod, fieldTypes, n, stack, parentName) {
 		const elName = this.effectiveNodeName(element);
 		const elVar = this.stackname(element);
 
@@ -1455,13 +1542,51 @@ subSerializeToString: function (element, mapToMethod, fieldTypes, n, stack, pare
 				this.statements.push(elVar + ".X3DName := " + strval + ";\n");
 			} else if (attr === "USE") {
 				// Handled on child traversal; nothing extra needed here.
-			} else if (
+				} else if (
 				attrType &&
 				attrType.startsWith("MF") &&
 				attr !== "justify" &&
 				attr !== "family"
 			) {
-				this.statements.push(elVar + ".Set" + method + strval + ";\n");
+				if (strval.length > 2000) {
+					let inner = strval.trim();
+					if (inner.startsWith("(") && inner.endsWith(")")) inner = inner.slice(1, -1).trim();
+					if (inner.startsWith("[") && inner.endsWith("]")) inner = inner.slice(1, -1).trim();
+					const items = [];
+					let depth = 0;
+					let inStr = false;
+					let start = 0;
+					for (let i = 0; i < inner.length; i++) {
+						const c = inner[i];
+						if (inStr) {
+							if (c === "'") {
+								if (inner[i + 1] === "'") i++;
+								else inStr = false;
+							}
+						} else if (c === "'") {
+							inStr = true;
+						} else if (c === "(" || c === "[") {
+							depth++;
+						} else if (c === ")" || c === "]") {
+							if (depth > 0) depth--;
+						} else if (c === "," && depth === 0) {
+							const item = inner.slice(start, i).trim();
+							if (item) items.push(item);
+							start = i + 1;
+						}
+					}
+					const last = inner.slice(start).trim();
+					if (last) items.push(last);
+
+					const fdField = "Fd" + upperCaseFirst(attr);
+					this.statements.push(elVar + "." + fdField + ".Items.Clear;\n");
+					this.statements.push(elVar + "." + fdField + ".Items.Capacity := " + items.length + ";\n");
+					for (const item of items) {
+						this.statements.push(elVar + "." + fdField + ".Items.Add(" + item + ");\n");
+					}
+				} else {
+					this.statements.push(elVar + ".Set" + method + strval + ";\n");
+				}
 			} else if (attr === "bboxSize") {
 				this.statements.push(elVar + ".FdBBoxSize.Value := " + strval + ";\n");
 			} else if (attr === "bboxCenter") {
@@ -1484,6 +1609,30 @@ subSerializeToString: function (element, mapToMethod, fieldTypes, n, stack, pare
 				};
 				const langEnum = langMap[rawVal.trim().toUpperCase()] || "slDefault";
 				this.statements.push(elVar + ".Language := " + langEnum + ";\n");
+			} else if (attr === "channelCountMode") {
+				const ccmMap = {
+					MAX: "ccmMax",
+					CLAMPED_MAX: "ccmClampedMax",
+					"CLAMPED-MAX": "ccmClampedMax",
+					EXPLICIT: "ccmExplicit"
+				};
+				const ccmEnum = ccmMap[rawVal.trim().toUpperCase()] || "ccmMax";
+				this.statements.push(elVar + ".ChannelCountMode := " + ccmEnum + ";\n");
+			} else if (attr === "channelInterpretation") {
+				const ciMap = {
+					SPEAKERS: "ciSpeakers",
+					DISCRETE: "ciDiscrete"
+				};
+				const ciEnum = ciMap[rawVal.trim().toUpperCase()] || "ciSpeakers";
+				this.statements.push(elVar + ".ChannelInterpretation := " + ciEnum + ";\n");
+			} else if (attr === "distanceModel" && elName === "SpatialSound") {
+				const dmMap = {
+					LINEAR: "dmLinear",
+					INVERSE: "dmInverse",
+					EXPONENTIAL: "dmExponential"
+				};
+				const dmEnum = dmMap[rawVal.trim().toUpperCase()] || "dmInverse";
+				this.statements.push(elVar + ".DistanceModel := " + dmEnum + ";\n");
 			} else if (attr === "image" && attrType === "SFImage") {
 				this.statements.push(elVar + ".FdImage.Value := " + strval + ";\n");
 			} else if (attr === "alphaMode" && attrType === "SFString") {
@@ -1739,8 +1888,7 @@ subSerializeToString: function (element, mapToMethod, fieldTypes, n, stack, pare
 					fields: scriptFields,
 					fieldTypes,
 					protoFieldTypes: this.allProtoFieldTypes || {}
-
-				}, );
+				});
 				const listVar = "Compiled" + elVar + "List";
 				this.code.push(listVar + ": array of " + converted.className + ";");
 				this.compiledScripts.push({
