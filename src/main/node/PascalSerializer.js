@@ -846,15 +846,37 @@ PascalSerializer.prototype = {
 		}
 		method = upperCaseFirst(method);
 
-		if (parentName === "LayerSet" && method === "Layers") {
-			method = method + ".Add";
+		if (
+			parentName !== "MetadataSet" &&
+			parentName !== "field" &&
+			parentName !== "fieldValue" &&
+			childName.startsWith("Metadata") &&
+			(method === "Value" || method === "Metadata")
+		) {
+			method = "Metadata.Value";
 			addpre = "Fd";
 		}
-		// override if viewport
-		if ( (parentName === "Layer" || parentName === "LayoutLayer") &&
-						method === "Viewport"
+		if (parentName === "LoadSensor" && childName !== "IS" && !childName.startsWith("Metadata")) {
+			method = "WatchList.Add";
+			addpre = "Fd";
+		}
+		if (parentName === "DISEntityManager" && childName !== "IS" && !childName.startsWith("Metadata")) {
+			method = "Mapping.Add";
+			addpre = "Fd";
+		}
+		if (parentName === "ProgramShader" && method === "Programs") {
+			method = "Programs.Add";
+			addpre = "Fd";
+		}
+		if (
+			(parentName === "Layer" || parentName === "LayoutLayer") &&
+			method === "Viewport"
 		) {
 			method = "Viewport.Value";
+			addpre = "Fd";
+		}
+		if (parentName === "LayerSet" && method === "Layers") {
+			method = method + ".Add";
 			addpre = "Fd";
 		}
 		if (parentName === "ChannelSplitter" && method === "Outputs") {
@@ -952,7 +974,6 @@ PascalSerializer.prototype = {
 				method === "Transform" ||
 				method === "CylinderSensor")
 		) {
-			method = ".Value";
 			method = ".Value";
 			addpre = "Fd";
 		}
@@ -2123,7 +2144,7 @@ PascalSerializer.prototype = {
 			// ProtoBody is a structural wrapper for ProtoDeclare.Node
 		} else if (elName === "ProtoBody") {
 			const protoVar = this.stackname(element.parentNode);
-			this.statements.push(protoVar + ".Node" + method + "([" + nodeVar + "]);\n");
+			this.statements.push(protoVar + ".Node.FdChildren.Add(" + nodeVar + ");\n");
 		} else if (method.startsWith(".Fd.AddCustomField") || method === ".Fd.Add") {
 			this.statements.push(elVar + method.slice(3) + "(" + nodeVar + ");\n");
 		} else if (method === ".Fd.Value") {
@@ -2141,9 +2162,17 @@ PascalSerializer.prototype = {
 		} else if (method === ".SetSkinCoord") {
 			this.statements.push(elVar + method + "(" + nodeVar + ");\n");
 		} else if (method.startsWith(".Set")) {
-			this.statements.push(elVar + "." + method.slice(4) + " := " + nodeVar + ";\n");
+			if (nodeName === "ProtoInstance") {
+				this.statements.push(elVar + ".Fd" + method.slice(4) + ".Value := " + nodeVar + ";\n");
+			} else {
+				this.statements.push(elVar + "." + method.slice(4) + " := " + nodeVar + ";\n");
+			}
 		} else {
-			this.statements.push(elVar + method + " := " + nodeVar + ";\n");
+			if (nodeName === "ProtoInstance") {
+				this.statements.push(elVar + ".Fd" + method.slice(1) + ".Value := " + nodeVar + ";\n");
+			} else {
+				this.statements.push(elVar + method + " := " + nodeVar + ";\n");
+			}
 		}
 	}
 };
