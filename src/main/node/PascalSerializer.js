@@ -861,7 +861,8 @@ PascalSerializer.prototype = {
 			addpre = "Fd";
 		}
 		if (parentName === "DISEntityManager" && childName !== "IS" && !childName.startsWith("Metadata")) {
-			method = "Mapping.Add";
+			// CGE names this MFNode field 'children' (FdChildren), not the X3D 4.0 spec's 'mapping'
+			method = "Children.Add";
 			addpre = "Fd";
 		}
 		if (parentName === "ProgramShader" && method === "Programs") {
@@ -2062,7 +2063,12 @@ PascalSerializer.prototype = {
 				"inputTrue", "values", "choice",
 				"enterTime", "exitTime", "cycleTime", "triggerTime", "touchTime"
  			]);
-			if (FromField.endsWith("_changed") || eventOutFields.has(FromField)) {
+			if (FromField.endsWith("_changed")) {
+				// "x_changed" is either a real event (PlaneSensor.EventTranslation_changed, interpolators, ...)
+				// or the implicit output of an exposed field (Transform translation_changed -> FdTranslation.EventOut).
+				// CGE's AnyEvent resolves both, so no per-node table is needed.
+				fromExpr = FromDEF + ".AnyEvent(" + escapePascalString(FromField) + ", True)";
+			} else if (eventOutFields.has(FromField)) {
 				fromExpr = FromDEF + ".Event" + upperCaseFirst(FromField);
 			} else if (FromField.startsWith("Fd") || FromField.startsWith("Event")) {
 				fromExpr = FromDEF + "." + FromField;
