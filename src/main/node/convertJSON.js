@@ -27,7 +27,7 @@ import JavaScriptSerializer from './JavaScriptSerializer.js';
 import JavaScriptSerializerNew from './JavaScriptSerializerNew.js';
 import JavaSerializer from './JavaSerializer.js';
 import NodeSerializer from './NodeSerializer.js';
-import PascalSerializer from './PascalSerializer_with_JS2Pas.js';
+import PascalSerializer from './PascalSerializer.js';
 import PythonSerializer from './PythonSerializer.js';
 import GraalPySerializer from './GraalPySerializer.js';
 import QuarterSerializer from './QuarterSerializer.js';

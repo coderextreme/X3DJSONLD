@@ -151,7 +151,7 @@ export async function loadSchema(json, file, success, failure) {
 			console.log("No version found, defaulting to 4.1");
 		}
 		if (!versions[version]) {
-			console.info("Can only validate version 4.1 presently. Switching version to 4.1.");
+			// console.info("Can only validate version 4.1 presently. Switching version to 4.1.");
 			version = "4.1";
 		}
 		doValidate(json, validated_version, file, success, failure);
