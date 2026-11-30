@@ -606,6 +606,25 @@ PascalSerializer.prototype = {
 			str += "end;\n\n";
 		}
 
+		// Call the Part procedures through nested group procedures, so that no generated procedure
+		// (in particular the top-level dispatcher) has more than maxStatementsPerProc calls.
+		let dispatchLevel = chunks.map((_, k) => procName(k));
+		let groupIndex = 0;
+		while (dispatchLevel.length > this.maxStatementsPerProc) {
+			const nextLevel = [];
+			for (let i = 0; i < dispatchLevel.length; i += this.maxStatementsPerProc) {
+				const groupName = "Init" + unitName + "Group" + groupIndex++;
+				str += "procedure " + groupName + ";\n";
+				str += "begin\n";
+				for (const callee of dispatchLevel.slice(i, i + this.maxStatementsPerProc)) {
+					str += "  " + callee + ";\n";
+				}
+				str += "end;\n\n";
+				nextLevel.push(groupName);
+			}
+			dispatchLevel = nextLevel;
+		}
+
 		str += "function Create" + unitName + ": " + rootType + ";\n";
 		if (hasCompiledScripts) {
 			str += "var\n";
@@ -620,8 +639,8 @@ PascalSerializer.prototype = {
 				str += "  SetLength(" + cs.listVar + ", 0);\n";
 			}
 		}
-		for (let k = 0; k < chunks.length; k++) {
-			str += "  " + procName(k) + ";\n";
+		for (const callee of dispatchLevel) {
+			str += "  " + callee + ";\n";
 		}
 		if (hasCompiledScripts) {
 			str += "  Binder := " + binderClassName + ".Create;\n";
