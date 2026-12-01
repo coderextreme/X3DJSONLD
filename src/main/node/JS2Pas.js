@@ -1317,11 +1317,6 @@ export function convertECMAScriptToPascal(source, options = {}) {
 
 	const scriptGlobals = new Map();
 	const helperReturnTypes = new Map();
-	// Functions that `return { a: ..., b: ... }` get a generated Pascal record type (plus a Valid flag
-	// standing in for JavaScript truthiness / bare `return;`).
-	const recordTypes = new Map(); // record type name -> Map(fieldName -> pascal type)
-	const objectReturnShapes = new Map(); // function name -> record type name
-	let curFnRecordType = null;
 
 	const inferPascalType = (expr, localScope, curParamTypeMap) => {
 		if (!expr || !expr.type) return "Single";
@@ -1366,11 +1361,6 @@ export function convertECMAScriptToPascal(source, options = {}) {
 			}
 		}
 		if (expr.type === "Member") {
-			const recT = inferPascalType(expr.object, localScope, curParamTypeMap);
-			if (recordTypes.has(recT)) {
-				const ft = recordTypes.get(recT).get(sanitizeId(String(expr.property)));
-				if (ft) return ft;
-			}
 			if (expr.property === "length") return "Integer";
 			if (["x", "y", "z", "w", "r", "g", "b", "a", "angle"].includes(expr.property)) {
 				return "Single";
@@ -1836,26 +1826,7 @@ export function convertECMAScriptToPascal(source, options = {}) {
 					]);
 					collectFnLocals(fn.body, retLocals, retAssigned, retNonLocals, retUninit, pMap);
 					collectFnLocals(fn.body, retLocals, retAssigned, retNonLocals, retUninit, pMap);
-					const objRets = retExprs.filter((e) => e && e.type === "ObjectLiteral");
-					if (objRets.length > 0) {
-						const shape = new Map();
-						for (const o of objRets) {
-							for (const pr of o.props) {
-								const fname = sanitizeId(String(pr.key));
-								const ftype = inferPascalType(pr.value, retLocals, pMap);
-								// "Single" is the inference fallback: a more specific type from another return wins
-								if (!shape.has(fname) || (shape.get(fname) === "Single" && ftype !== "Single")) {
-									shape.set(fname, ftype);
-								}
-							}
-						}
-						const recName = className + "_" + upperCaseFirst(sanitizeId(fnName)) + "Result";
-						recordTypes.set(recName, shape);
-						objectReturnShapes.set(fnName, recName);
-						helperReturnTypes.set(fnName, recName);
-					} else {
-						helperReturnTypes.set(fnName, inferPascalType(retExprs[0], retLocals, pMap));
-					}
+					helperReturnTypes.set(fnName, inferPascalType(retExprs[0], retLocals, pMap));
 				} else {
 					helperReturnTypes.set(fnName, null);
 				}
@@ -1904,7 +1875,6 @@ export function convertECMAScriptToPascal(source, options = {}) {
 	const toBoolCode = (expr, code, localScope, curParamTypeMap) => {
 		const t = inferPascalType(expr, localScope, curParamTypeMap);
 		if (t === "Boolean") return code;
-		if (recordTypes.has(t)) return "(" + code + ").Valid";
 		if (t === "TX3DNode") return "((" + code + ") <> nil)";
 		if (t === "String") return "((" + code + ") <> '')";
 		return "((" + code + ") <> 0)";
@@ -1992,11 +1962,6 @@ export function convertECMAScriptToPascal(source, options = {}) {
 					if (prop === "PI") return "Pi";
 					if (prop === "E") return "Exp(1.0)";
 					if (prop === "SQRT2") return "Sqrt(2.0)";
-				}
-				if (recordTypes.has(inferPascalType(obj, localScope, curParamTypeMap))) {
-					return (
-						emitExpr(obj, localScope, curParamMap, curParamTypeMap, fx) + "." + sanitizeId(String(prop))
-					);
 				}
 				if (prop === "length") {
 					if (
@@ -2928,23 +2893,7 @@ export function convertECMAScriptToPascal(source, options = {}) {
 				break;
 
 			case "Return":
-				if (stmt.arg && stmt.arg.type === "ObjectLiteral" && curFnRecordType) {
-					lines.push(pad + "Result.Valid := True;");
-					const postAll = [];
-					for (const pr of stmt.arg.props) {
-						const { code, post } = emitExprWithFx(
-							pr.value,
-							localScope,
-							curParamMap,
-							curParamTypeMap,
-							pad,
-							lines
-						);
-						lines.push(pad + "Result." + sanitizeId(String(pr.key)) + " := " + code + ";");
-						postAll.push(...post);
-					}
-					for (const p of postAll) lines.push(pad + p);
-				} else if (stmt.arg) {
+				if (stmt.arg) {
 					const { code, post } = emitExprWithFx(
 						stmt.arg,
 						localScope,
@@ -3402,15 +3351,9 @@ export function convertECMAScriptToPascal(source, options = {}) {
 				collectFnLocals(fn.body, locals, assigned, knownNonLocals, uninitVars, curParamTypeMap);
 
 				const bodyLines = [];
-				curFnRecordType = objectReturnShapes.get(fnName) || null;
 				for (const s of fn.body.body) {
 					emitStmt(s, 1, locals, curParamMap, curParamTypeMap, bodyLines);
 				}
-				if (curFnRecordType) {
-					// bare `return;` / fall-through leaves Valid = False
-					bodyLines.unshift("  Result := Default(" + curFnRecordType + ");");
-				}
-				curFnRecordType = null;
 
 				const localVarLines = [];
 				for (const [vName, vType] of locals.entries()) {
@@ -4885,14 +4828,6 @@ export function convertECMAScriptToPascal(source, options = {}) {
 	}
 	for (const arrType of usedArrayTypes) {
 		typeAliasDecls.push(mfDeclTypeMap[arrType] + " = " + arrType + ";");
-	}
-	for (const [recName, shape] of recordTypes) {
-		const recLines = [recName + " = record", "  Valid: Boolean;"];
-		for (const [fname, ftype] of shape) {
-			recLines.push("  " + fname + ": " + toPascalDeclType(ftype) + ";");
-		}
-		recLines.push("end;");
-		typeAliasDecls.push(recLines.join("\n"));
 	}
 
 	const classInterface = [
