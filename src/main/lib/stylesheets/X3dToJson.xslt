@@ -457,12 +457,60 @@ POSSIBILITY OF SUCH DAMAGE.
             </xsl:when>
             <!-- ============================================================================================ -->
             <xsl:otherwise>
+                
+                <!-- check some special cases that are unambiguously fixable -->
+                <xsl:variable name="expectedContainerField">
+                    <xsl:choose>
+                        <xsl:when test="(local-name(..) = 'GeoLOD') and not(local-name() = 'GeoOrigin') and not(starts-with(local-name(), 'Metadata'))">
+                            <xsl:text>rootNode</xsl:text>
+                        </xsl:when>
+                        <xsl:when test="contains(local-name(..), 'Viewpoint') and (local-name() = 'NavigationInfo')">
+                            <xsl:text>navigationInfo</xsl:text>
+                        </xsl:when>
+                        <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimPose')">
+                            <xsl:text>children</xsl:text>
+                        </xsl:when>
+                        <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimSegment')">
+                            <xsl:text>segments</xsl:text>
+                        </xsl:when>
+                        <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'Normal')">
+                            <xsl:text>skinNormal</xsl:text><!-- or skinBindingNormals -->
+                        </xsl:when>
+                        <xsl:when test="(local-name(..) = 'HAnimHumanoid') and 
+                            ((local-name() = 'Group') or (local-name() = 'LOD') or (local-name() = 'Shape') or (local-name() = 'Switch') or 
+                             (local-name() = 'Transform') or (local-name() = 'IndexedFaceSet') or (local-name() = 'IndexedFanSet') or (local-name() = 'IndexedLineSet') or
+                             (local-name() = 'IndexedQuadSet') or (local-name() = 'IndexedTriangleSet') or (local-name() = 'IndexedTriangleStripSet'))">
+                            <xsl:text>skin</xsl:text>
+                        </xsl:when>
+                        <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimMotion')">
+                            <xsl:text>motions</xsl:text>
+                        </xsl:when>
+                        <!-- HAnimHumanoid can contain HAnimJoint with containerField = joints or skeleton -->
+                        <!-- HAnimHumanoid can contain HAnimSite  with containerField = sites, skeleton or viewpoints -->
+                        <!-- HAnimHumanoid can contain X3DCoordinateNode with containerField = skinCoord or skinBindingCoords -->
+                        <!-- HAnimHumanoid can contain X3DNormalNode with containerField = skinNormal or skinBindingNormals -->
+                    </xsl:choose>
+                </xsl:variable>
+                <xsl:if test="(string-length($expectedContainerField) > 0) and not(@containerField = $expectedContainerField)">
+                    <xsl:message>
+                        <xsl:text>... containerField mismatch for </xsl:text>
+                        <xsl:value-of select="local-name()"/>
+                        <xsl:text> DEF='</xsl:text>
+                        <xsl:value-of select="@DEF"/>
+                        <xsl:text>', found containerField='</xsl:text>
+                        <xsl:value-of select="@containerField"/>
+                        <xsl:text>' but expected containerField='</xsl:text>
+                        <xsl:value-of select="$expectedContainerField"/>
+                        <xsl:text>'</xsl:text>
+                    </xsl:message>
+                </xsl:if>
+                
                 <!-- base case: simple element, optional attributes, accessed by containerField (or overriding fieldName) -->
                 <!-- includes ROUTE and ProtoInstance -->
                 
                 <xsl:variable name="fieldName">
                     <xsl:choose>
-			<!-- special test case for full coverage of scene-graph elements, attributes and default values -->
+                        <!-- special test case for full coverage of scene-graph elements, attributes and default values -->
                         <xsl:when test="($parentName = 'AllX3dElementsAttributes') and ($elementName = 'X3D')">
                             <xsl:text>children</xsl:text>
                         </xsl:when>
@@ -498,6 +546,11 @@ POSSIBILITY OF SUCH DAMAGE.
                             <!-- Metadata* nodes as root nodes at top level of Scene are special case, treated as children.  TODO confirm mantis spec tooltips and webpage are reviewed/approved/updated. -->
                             <xsl:text>children</xsl:text>
                         </xsl:when>
+                        <!-- use expected value first -->
+                        <xsl:when test="(string-length($expectedContainerField) gt 0)">
+                            <xsl:value-of select="$expectedContainerField"/>
+                        </xsl:when>
+                        <!-- use provided value second -->
                         <xsl:when test="string-length(@containerField) > 0">
                             <!-- following depends on schema being properly read and providing containerField values -->
                             <xsl:value-of select="@containerField"/>
@@ -535,35 +588,6 @@ POSSIBILITY OF SUCH DAMAGE.
                         </xsl:otherwise>
                     </xsl:choose>
                 </xsl:variable>
-                
-            <!-- check some special cases that are unambiguously fixable -->
-                <xsl:variable name="expectedContainerField">
-                    <xsl:choose>
-                        <xsl:when test="(local-name(..) = 'GeoLOD') and not(local-name() = 'GeoOrigin') and not(starts-with(local-name(), 'Metadata'))">
-                            <xsl:text>rootNode</xsl:text>
-                        </xsl:when>
-                        <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimSegment')">
-                            <xsl:text>segments</xsl:text>
-                        </xsl:when>
-                        <!-- HAnimHumanoid can contain HAnimJoint with containerField = joints or skeleton -->
-                        <!-- HAnimHumanoid can contain HAnimSite  with containerField = sites, skeleton or viewpoints -->
-                        <!-- HAnimHumanoid can contain X3DCoordinateNode with containerField = skinCoord or skinBindingCoords -->
-                        <!-- HAnimHumanoid can contain X3DNormalNode with containerField = skinNormal or skinBindingNormals -->
-                    </xsl:choose>
-                </xsl:variable>
-                <xsl:if test="(string-length($expectedContainerField) > 0) and not(@containerField = $expectedContainerField)">
-                    <xsl:message>
-                        <xsl:text>... containerField mismatch for </xsl:text>
-                        <xsl:value-of select="local-name()"/>
-                        <xsl:text> DEF='</xsl:text>
-                        <xsl:value-of select="@DEF"/>
-                        <xsl:text>', found containerField='</xsl:text>
-                        <xsl:value-of select="@containerField"/>
-                        <xsl:text>' but expected containerField='</xsl:text>
-                        <xsl:value-of select="$expectedContainerField"/>
-                        <xsl:text>'</xsl:text>
-                    </xsl:message>
-                </xsl:if>
 
                 <!-- Metadata nodes are allowed at top level of scene, but have different default containerField and thus require special attention -->
                 <xsl:variable name="isSceneMetadata"

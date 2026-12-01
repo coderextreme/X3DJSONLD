@@ -1144,7 +1144,11 @@ POSSIBILITY OF SUCH DAMAGE.
 			</xsl:variable>
             <xsl:variable name="containerField">
                 <xsl:choose>
-                    <!-- use provided value first -->
+                    <!-- use expected value first -->
+                    <xsl:when test="(string-length($expectedContainerField) gt 0)">
+                        <xsl:value-of select="$expectedContainerField"/>
+                    </xsl:when>
+                    <!-- use provided value second -->
                     <xsl:when test="(string-length(@containerField) > 0)">
                         <xsl:value-of select="@containerField"/>
                     </xsl:when>
@@ -1220,6 +1224,12 @@ POSSIBILITY OF SUCH DAMAGE.
                 <xsl:choose>
                     <xsl:when test="(local-name(..) = 'GeoLOD') and not(local-name() = 'GeoOrigin') and not(starts-with(local-name(), 'Metadata'))">
                         <xsl:text>rootNode</xsl:text>
+                    </xsl:when>
+                    <xsl:when test="contains(local-name(..), 'Viewpoint') and (local-name() = 'NavigationInfo')">
+                        <xsl:text>navigationInfo</xsl:text>
+                    </xsl:when>
+                    <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimPose')">
+                        <xsl:text>children</xsl:text>
                     </xsl:when>
                     <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimSegment')">
                         <xsl:text>segments</xsl:text>
@@ -3472,7 +3482,7 @@ POSSIBILITY OF SUCH DAMAGE.
 		<!-- debug 
 		<xsl:message>
 			<xsl:text>### java-double-numbers $inputString=</xsl:text>
-			<xsl:value-of select="inputString"/>
+			<xsl:value-of select="$inputString"/>
 		</xsl:message>
 		-->
         <!-- comma-separated values -->

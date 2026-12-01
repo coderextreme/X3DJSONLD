@@ -303,14 +303,26 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
                 <xsl:when test="(local-name(..) = 'GeoLOD') and not(local-name() = 'GeoOrigin') and not(starts-with(local-name(), 'Metadata'))">
                     <xsl:text>rootNode</xsl:text>
                 </xsl:when>
-                <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimMotion')">
-                    <xsl:text>motions</xsl:text>
+                <xsl:when test="contains(local-name(..), 'Viewpoint') and (local-name() = 'NavigationInfo')">
+                    <xsl:text>navigationInfo</xsl:text>
                 </xsl:when>
                 <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimPose')">
                     <xsl:text>children</xsl:text>
                 </xsl:when>
                 <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimSegment')">
                     <xsl:text>segments</xsl:text>
+                </xsl:when>
+                <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'Normal')">
+                    <xsl:text>skinNormal</xsl:text><!-- or skinBindingNormals -->
+                </xsl:when>
+                <xsl:when test="(local-name(..) = 'HAnimHumanoid') and 
+                    ((local-name() = 'Group') or (local-name() = 'LOD') or (local-name() = 'Shape') or (local-name() = 'Switch') or 
+                     (local-name() = 'Transform') or (local-name() = 'IndexedFaceSet') or (local-name() = 'IndexedFanSet') or (local-name() = 'IndexedLineSet') or
+                     (local-name() = 'IndexedQuadSet') or (local-name() = 'IndexedTriangleSet') or (local-name() = 'IndexedTriangleStripSet'))">
+                    <xsl:text>skin</xsl:text>
+                </xsl:when>
+                <xsl:when test="(local-name(..) = 'HAnimHumanoid') and (local-name() = 'HAnimMotion')">
+                    <xsl:text>motions</xsl:text>
                 </xsl:when>
                 <!-- HAnimHumanoid can contain HAnimJoint with containerField = joints or skeleton -->
                 <!-- HAnimHumanoid can contain HAnimSite  with containerField = sites, skeleton or viewpoints -->
