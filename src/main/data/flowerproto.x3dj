@@ -87,13 +87,13 @@
                   "field": [
                     {
                       "@name":"vertex",
-                      "@accessType":"inputOnly",
+                      "@accessType":"inputOutput",
                       "@type":"MFString",
                       "@value":["../shaders/gl_flowers_chromatic.vs","https://coderextreme.net/X3DJSONLD/src/main/shaders/gl_flowers_chromatic.vs"]
                     },
                     {
                       "@name":"fragment",
-                      "@accessType":"inputOnly",
+                      "@accessType":"inputOutput",
                       "@type":"MFString",
                       "@value":["../shaders/pc_flowers.fs","https://coderextreme.net/X3DJSONLD/src/main/shaders/pc_flowers.fs"]
                     }

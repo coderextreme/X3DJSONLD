@@ -30,8 +30,8 @@
         />
         <ProtoDeclare name="FlowerProto">
 	    <ProtoInterface>
-		    <field accessType='inputOnly' name='vertex' type='MFString' value='"../shaders/freewrl_flowers_chromatic.vs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl_flowers_chromatic.vs"'/>
-		    <field accessType='inputOnly' name='fragment' type='MFString' value='"../shaders/freewrl.fs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl.fs"'/>
+		    <field accessType='inputOutput' name='vertex' type='MFString' value='"../shaders/freewrl_flowers_chromatic.vs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl_flowers_chromatic.vs"'/>
+		    <field accessType='inputOutput' name='fragment' type='MFString' value='"../shaders/freewrl.fs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl.fs"'/>
 	    </ProtoInterface>
             <ProtoBody>
                 <Transform DEF="transform">
