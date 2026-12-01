@@ -1,0 +1,66 @@
+<html>
+<head>
+    <title>X3D JSON Loader</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+<script type="text/javascript" src="https://create3000.github.io/code/x_ite/latest/dist/x_ite.min.js"></script>
+   <script
+  src="https://code.jquery.com/jquery-3.7.1.js"
+  integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+  crossorigin="anonymous"></script>
+    <style type="text/css">
+    
+    x3d-canvas {
+        background: #000;
+        width:  100%;
+        height: 300px;
+    }
+    
+    </style>
+</head>
+<body>
+	<x3d-canvas id="x_itedom" cache="false">
+		<X3D >
+			<Scene>
+			</Scene>
+		</X3D>
+		<p>Your browser may not support all features required by X_ITE!</p>
+	</x3d-canvas>
+
+</body>
+	<script src="../node/ajvAll.js"></script>
+	<script src="../node/config.js"></script>
+	<script src="../node/fieldTypes.js"></script>
+	<script src="../node/DOMSerializer.js"></script>
+	<script src="../node/X3DJSONLD.js"></script>
+	<script src="../node/matrix.js"></script>
+	<script src="../node/convertJsonToStl.js"></script>
+	<script src="../node/convertPlyToJson.js"></script>
+	<script src="../node/convertStlToJson.js"></script>
+	<script src="../node/exi.js"></script>
+	<script src="../node/JavaScriptSerializer.js"></script>
+	<script src="../node/mapToMethod.js"></script>
+	<script src="../node/mapToMethod2.js"></script>
+	<script src="../node/PythonSerializer.js"></script>
+	<script src="../node/Script.js"></script>
+	<script src="../node/Three2Serializer.js"></script>
+	<script src="../node/DOM2JSONSerializer.js"></script>
+	<script src="../node/loadValidate.js"></script>
+	<script src="../node/loaderJQuery.js"></script>
+    
+    <script type="text/javascript">
+	    import { setIS_X3DOM, setIS_X_ITE } from '../node/loaderJQuery.js';
+		setIS_X3DOM(false);
+		setIS_X_ITE(true);
+	    
+    	var url = "../data/ArchHalf.json";
+	var selector = "#x_itedom";
+
+	$(document).ready(function() {
+		$.getJSON(url, function (json) {
+			window.loadX3DJS_X_ITE(selector, document.implementation, json, url, "", X3DJSONLD, function(jsDOM) {
+				window.load_X_ITE_DOM(jsDOM, selector);
+			});
+		});
+	});
+    </script>
+</html>

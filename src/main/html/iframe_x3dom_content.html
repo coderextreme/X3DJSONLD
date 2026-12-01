@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>X3DOM Content</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+    <!-- Static library links are removed. They will be loaded dynamically. -->
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+        X3D { width: 100%; height: 100%; border: none; background: #000; }
+    </style>
+</head>
+<body>
+    <!-- Script to dynamically load X3DOM library based on URL parameter -->
+    <script>
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const x3domUrl = params.get('x3dom_url') || 'https://www.x3dom.org/download/dev/';
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = new URL('x3dom.css', x3domUrl).href;
+            document.head.appendChild(link);
+
+            const script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.src = new URL('x3dom-full.debug.js', x3domUrl).href;
+            script.onload = () => {
+                // Signal to the parent that the library is loaded and the DOM is ready.
+                if (window.parent && typeof window.parent.x3domIframeReadyForAdvancedOps === 'function') {
+                    window.parent.x3domIframeReadyForAdvancedOps();
+                }
+            };
+            document.head.appendChild(script);
+        })();
+    </script>
+
+    <X3D useGeoCache="false" id="x3dom_canvas_dynamic_iframe" showProgress="false" showStat="false" showLog="false" backend="webgl">
+        <Scene>
+	    <Environment id="gamma" gammaCorrectionDefault="none"></Environment>
+            <!-- The scene now contains a single Inline node that we will control. -->
+            <Inline DEF="dynamicContent" url=""></Inline>
+        </Scene>
+    </X3D>
+
+    <script>
+        // This is the new, simple, and robust loading function.
+        // It just updates the URL of the Inline node.
+        function loadUrl(newUrl) {
+            const inlineNode = document.querySelector('Inline[DEF="dynamicContent"]');
+            if (inlineNode) {
+                console.log(`X3DOM iframe: Setting Inline URL to: ${newUrl}`);
+                inlineNode.setAttribute('url', newUrl);
+            } else {
+                // This might happen if called before the initial X3D scene is ready.
+                // Queue it for when the runtime is ready.
+                console.warn(`Inline node not found yet. Queuing URL: ${newUrl}`);
+                // Use a simple timeout to wait for the DOM to be processed by x3dom
+                setTimeout(() => loadUrl(newUrl), 200);
+            }
+        }
+    </script>
+</body>
+</html>

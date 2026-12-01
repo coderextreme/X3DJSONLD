@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <!--
+    <link rel="stylesheet" type="text/css" href="https://www.x3dom.org/download/dev/x3dom.css">
+    <script type='text/javascript' src='https://www.x3dom.org/download/dev/x3dom-full.debug.js'> </script>
+    -->
+<script type="text/javascript" src="https://create3000.github.io/code/x_ite/latest/x_ite.js"></script>
+   <script
+	     src="https://code.jquery.com/jquery-3.7.1.js"
+	       integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+	       crossorigin="anonymous"></script>
+    <script type="text/javascript">var exports = {};</script>
+    <script type="text/javascript" src="https://unpkg.com/exificient.js@0.0.5/dist/exificient.js"></script>
+    <style type="text/css">
+    x3d-canvas {
+        background:#000;
+	width: 150px;
+	height:75px;
+    }
+    X3D {
+        background:#000;
+	width: 150px;
+	height:75px;
+    }
+    #image {
+        background:#000;
+	width: 150px;
+	height:75px;
+    }
+    table td, table td * {
+        vertical-align: top;
+    }
+/* unvisited link */
+a:link {
+    color: red;
+}
+
+/* visited link */
+a:visited {
+    color: green;
+}
+
+/* mouse over link */
+a:hover {
+    color: hotpink;
+}
+
+/* selected link */
+a:active {
+    color: blue;
+}
+    </style>
+</head>
+<body>
+<table>
+<tr>
+<td>
+<select id="file">
+<option>../personal/abox.json</option>
+<option>../personal/app.json</option>
+<option>../personal/arcold.json</option>
+<option>../personal/asmallbox.json</option>
+<option>../personal/asteroids.json</option>
+<option>../personal/ball.json</option>
+<option>../personal/ballx_ite.json</option>
+<option>../personal/BoxEm.json</option>
+<option>../personal/browser.json</option>
+<option>../personal/bub.json</option>
+<option>../personal/bubble.json</option>
+<option>../personal/bubs.json</option>
+<option>../personal/bubs2.json</option>
+<option>../personal/bubs3.json</option>
+<option>../personal/bumpyfreewrl.json</option>
+<option>../personal/bumpyfreewrlsliders.json</option>
+<option>../personal/bumpyx_ite.json</option>
+<option>../personal/bumpyx_itesliders.json</option>
+<option>../personal/extrusion.json</option>
+<option>../personal/flower.json</option>
+<option>../personal/flower3.json</option>
+<option>../personal/flowerproto.json</option>
+<option>../personal/flowers.json</option>
+<option>../personal/flowers2.json</option>
+<option>../personal/flowers4.json</option>
+<option>../personal/flowers7.json</option>
+<option>../personal/force.json</option>
+<option>../personal/forcenode.json</option>
+<option>../personal/fors.json</option>
+<option>../personal/fors2.json</option>
+<option>../personal/freewrlflowers.json</option>
+<option>../personal/gears.json</option>
+<option>../personal/geo.json</option>
+<option>../personal/geobubbles.json</option>
+<option>../personal/glflowers.json</option>
+<option>../personal/ifscube.json</option>
+<option>../personal/ifscubeworks.json</option>
+<option>../personal/john.json</option>
+<option>../personal/john2.json</option>
+<option>../personal/john3.json</option>
+<option>../personal/mirror.json</option>
+<option>../personal/mirror2.json</option>
+<option>../personal/MyBounce.json</option>
+<option>../personal/octball.json</option>
+<option>../personal/particleballs.json</option>
+<option>../personal/particleflowers.json</option>
+<option>../personal/plainflowers.json</option>
+<option>../personal/pp3.json</option>
+<option>../personal/qq3.json</option>
+<option>../personal/rubik.json</option>
+<option>../personal/rubikFurnace.json</option>
+<option>../personal/rubikOnFire.json</option>
+<option>../personal/sphere.json</option>
+<option>../personal/sphereflowers.json</option>
+<option>../personal/text.json</option>
+<option>../personal/variationalflowers.json</option>
+<option>../personal/variationalflowers2.json</option>
+</select>
+<input type="text" id="filter" onchange="window.filterFiles(event)">
+</td>
+<td>
+Use Namespace: <select id="namespace">
+<option>http://www.web3d.org/specifications/x3d</option>
+<option>http://www.w3.org/1999/xhtml</option> <!-- X3DOM XML -->
+<option>https://www.x3dom.org/x3dom</option>
+<option>http://www.web3d.org/specifications/x3d-namespace</option>  <!-- X_ITE -->
+<option>none</option> <!-- X3DOM HTML -->
+</select>
+</td>
+</tr>
+<tr>
+	<td>
+		Click <a onclick='window.updateFromJson(undefined, $("#file option:selected").text());encodeJSON(); return false;'>here</a> to load X3D JSON text into JSON X3DOM viewer, convert to STL,  convert to EXI, and convert to XML (and display).<br>
+	</td>
+	<td>
+		Click <a onclick='window.updateFromXml($("#file option:selected").text()); return false;'>here</a> to load X3D XML into X_ITE and XML X3DOM viewer. Converts to JSON.<br>
+	</td>
+	<td>
+		Click <a onclick='window.decodeEXI4JSON();window.updateFromJson(undefined, $("#file option:selected").text()); return false;'>here</a> to convert EXI to JSON, load X3D JSON and Display.
+	</td>
+</tr>
+<tr>
+<td>
+	<textarea id="json" rows="15" cols="80"></textarea><br>
+	<!--
+    <X3D id="x3domjson" xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" profile="Immersive" version="3.3" xsd:noNamespaceSchemaLocation="http://www.web3d.org/specifications/x3d-3.3.xsd" showProgress="false" showStat='false' showLog='true' width='150px' height='75px' backend='webgl'>
+		<Scene>
+		</Scene>
+    </X3D>
+	-->
+    <x3d-canvas id='x_itejson' cache='false'>
+           <p>Your browser may not support all features required by X_ITE!</p>
+	   <X3D>
+	   <Scene>
+	   </Scene>
+	   </X3D>
+    </x3d-canvas>
+</td>
+<td>
+	<textarea id="xml" rows="15" cols="80"></textarea><br>
+	<!--
+    <X3D xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" profile="Immersive" version="3.3" xsd:noNamespaceSchemaLocation="http://www.web3d.org/specifications/x3d-3.3.xsd" showProgress="false" showStat='false' showLog='true' width='150px' height='75px' backend='webgl'>
+		<Scene id="x3domxml">
+		</Scene>
+    </X3D>
+	-->
+    <x3d-canvas id='x_itexml' cache='false'>
+           <p>Your browser may not support all features required by X_ITE!</p>
+	   <X3D>
+	   <Scene>
+	   </Scene>
+	   </X3D>
+    </x3d-canvas>
+    	<div id="threejs"></div>
+</td>
+<td>
+		<textarea id="exi" rows="15" cols="80"></textarea>
+		Standard Image<br></br>
+		<image height="150px" width="300px" id="image" src="">
+</td>
+</tr>
+<tr>
+<td>
+	<a href="jjs.html">Using generated JavaScript below</a>
+	Visit the previous link and copy the text below to a the file &quot;your_file_name.js&quot;
+<textarea id="java" rows="15" cols="80"></textarea><br>
+</td>
+<td>
+	Click <a onclick='window.updateFromStl($("#file option:selected").text()); return false;'>here</a> to load STL text into JSON X3DOM viewer and convert to XML and JSON (and display).<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Click <a id="dom">here</a> to capture a snapshot.
+<textarea id="stl" rows="15" cols="80"></textarea><br>
+</td>
+<td>
+Click <a onclick='window.updateFromPly($("#file option:selected").text()); return false;'>here</a> to load PLY text into JSON X3DOM viewer and convert to XML and JSON (and display).<br>
+<textarea id="ply" rows="15" cols="80"></textarea><br>
+</td>
+<td>
+</td>
+</tr>
+</table>
+</body>
+	<script src="../node/ajvAll.js"></script>
+	<script src="../node/config.js"></script>
+	<script src="../node/fieldTypes.js"></script>
+	<script src="../node/DOMSerializer.js"></script>
+	<script src="../node/X3DJSONLD.js"></script>
+	<script src="../node/matrix.js"></script>
+	<script src="../node/convertJsonToStl.js"></script>
+	<script src="../node/convertPlyToJson.js"></script>
+	<script src="../node/convertStlToJson.js"></script>
+	<script src="../node/exi.js"></script>
+	<script src="../node/JavaScriptSerializer.js"></script>
+	<script src="../node/mapToMethod.js"></script>
+	<script src="../node/mapToMethod2.js"></script>
+	<script src="../node/PythonSerializer.js"></script>
+	<script src="../node/Script.js"></script>
+	<script src="../node/Three2Serializer.js"></script>
+	<script src="../node/DOM2JSONSerializer.js"></script>
+	<script src="../node/loadValidate.js"></script>
+	<script src="../node/loaderJQuery.js"></script>
+	<script src="../node/loadJson.js"></script>
+    	<script type="text/javascript">
+	    import { setIS_X3DOM, setIS_X_ITE } from '../node/loaderJQuery.js';
+		setIS_X3DOM(false);
+		setIS_X_ITE(true);
+		document.addEventListener('DOMContentLoaded', function() {
+			window.myLoadJson('../personal/sphereflowers.json'); // does load sphereflowers.json
+		});
+	</script>
+</html>
+<!-- Images courtesy of Paul Debevec's Light Probe Image Gallery -->

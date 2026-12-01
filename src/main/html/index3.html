@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>X3D JSON Loader</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+   <link rel="stylesheet" type="text/css" href="../css/alex.css"/>
+    <link rel="stylesheet" type="text/css" href="https://www.x3dom.org/download/dev/x3dom.css"></link>
+    <script type="text/javascript" src="https://www.x3dom.org/download/dev/x3dom-full.debug.js"></script>
+<script type="text/javascript" src="https://create3000.github.io/code/x_ite/latest/dist/x_ite.min.js"></script>
+   <script
+	     src="https://code.jquery.com/jquery-3.7.1.js"
+	       integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+	       crossorigin="anonymous"></script>
+    <style type="text/css">
+    x3d-canvas {
+        background:#000;
+	width: 300px;
+	height:150px;
+    }
+    X3D {
+        background:#000;
+	width: 300px;
+	height:150px;
+    }
+    table td, table td * {
+        vertical-align: top;
+    }
+/* unvisited link */
+a:link {
+    color: red;
+}
+
+/* visited link */
+a:visited {
+    color: green;
+}
+
+/* mouse over link */
+a:hover {
+    color: hotpink;
+}
+
+/* selected link */
+a:active {
+    color: blue;
+}
+    </style>
+</head>
+<body>
+    <section class="artikel">
+      <nobr>
+      <header></header>
+      <section class="outersection">
+            <nobr>
+        <section>
+<select id="file" class="around3">
+<option>../data/box.json</option>
+<option>../data/abox.json</option>
+<option>../data/ppp/box.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/ArtDecoExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/AutumnExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/GlassExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/MetalsExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/NeonExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/RococoExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/SantaFeExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/SheenExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/SilkyExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/SpringExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/SummerExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/TropicalExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/WinterExamples.json</option>
+<option>www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Chapter31Prototypes/Figure31_1WallColorPrototype.json</option>
+<option>www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Chapter31Prototypes/Figure31_3MaterialExternalPrototypes.json</option>
+<option>www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Chapter31Prototypes/Figure31_4WoodAppearancePrototypesLibrary.json</option>
+<option>www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Chapter31Prototypes/Figure31_5WoodAppearanceExternalPrototypes.json</option>
+<option>www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Chapter31Prototypes/Figure31_7DonutExternalPrototype.json</option>
+<option>www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Chapter31Prototypes/Figure31_9SpinGroupPrototype.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ArtDecoExamplesExcerpt.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ArtDecoPrototypesExcerpt.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/HeadsUpDisplayExample.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/HeadsUpDisplayPrototype.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/HudKelpForest.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/MaterialModulator.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/TextStringPrototype.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumExample.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumPrototype.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/WhereAmIExample.json</option>
+<option>www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/WhereAmIPrototype.json</option>
+<option>../data/ArchHalf.json</option>
+<option>../data/ArchPrototype.json</option>
+<option>../data/ppp/ArchPrototype.json</option>
+<option>../data/CoordinateAxes.json</option>
+<option>../data/ExtrusionHeart.json</option>
+<option>../data/IcosahedronSubdivisionLevel5.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/HumanoidAnimation/NancyNativeTags.json</option>
+<option>www.web3d.org/x3d/content/examples/Basic/HumanoidAnimation/NancyPrototypes.json</option>
+<option>../data/ppp/NancyPrototypes.json</option>
+<option>../data/ObliqueStrategies.json</option>
+<option>../data/arc.json</option>
+<option>../data/bubbles.json</option>
+<option>../data/bubs.json</option>
+<option>../ppp/bubs.json</option>
+<option>../data/createElementNSworks.json</option>
+<option>../data/extrusion.json</option>
+<option>../data/flipp.json</option>
+<option>../data/flowers4.json</option>
+<option>../data/fors.json</option>
+<option>../data/force.json</option>
+<option>../data/ppp/force.json</option>
+<option>../data/ppp/fors.json</option>
+<option>../data/geo.json</option>
+<option>../data/geobubbles.json</option>
+<option>../data/pp3.json</option>
+<option>../data/ppp/pp3.json</option>
+<option>../data/qq3.json</option>
+<option>../ppp/qq3.json</option>
+<option>../data/rubik.json</option>
+<option>../ppp/rubik.json</option>
+<option>../data/rubikFurnace.json</option>
+<option>../data/rubikOnFire.json</option>
+<option>../ppp/rubikOnFire.json</option>
+</select>
+<input type="text" onchange="filter(event)"></input><br>
+<br><br><br><br><br>
+        </section>
+        <section>
+          <header>Click <a onclick='window.updateFromJson(); return false;'>here</a> to load X3D JSON text into JSON X3DOM viewer and convert to XML (and display).</header>
+        </section>
+        <section class="around">
+<textarea id="json" rows="15" cols="80" class="around2"></textarea><br>
+    <X3D id="x3domjson" xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" profile="Immersive" version="3.3" xsd:noNamespaceSchemaLocation="http://www.web3d.org/specifications/x3d-3.3.xsd" showProgress="false" showStat='false' showLog='false' width='300px' height='150px' backend='webgl'>
+		<Scene>
+		</Scene>
+    </X3D>
+    <x3d-canvas id='x_itejson' cache='false' url='"../data/flipp.x3d"'>
+           <p>Your browser may not support all features required by X_ITE!</p>
+	   <X3D>
+	   <Scene>
+	   </Scene>
+	   </X3D>
+    </x3d-canvas>
+          <footer></footer>
+        </section>
+      </section>
+      <section  class="outersection">
+        <section>
+JSON Scripts? <input id="scripting" type="checkbox" checked></input><br>
+Namespace: <select id="namespace" class="around3">
+<option>http://www.web3d.org/specifications/x3d</option>
+<option>http://www.w3.org/1999/xhtml</option> <!-- X3DOM XML -->
+<option>https://www.x3dom.org/x3dom</option>
+<option>http://www.web3d.org/specifications/x3d-namespace</option>  <!-- X_ITE -->
+<option>none</option> <!-- X3DOM HTML -->
+</select><br>
+        <section>
+          <header>Click <a onclick='window.updateFromXml(); return false;'>here</a> to load X3D XML into X_ITE and XML X3DOM viewer. Does not convert to JSON.</header>
+        </section>
+        <section class="around">
+	    
+<textarea id="xml" rows="15" cols="80" class="around2"></textarea><br>
+    <X3D xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" profile="Immersive" version="3.3" xsd:noNamespaceSchemaLocation="http://www.web3d.org/specifications/x3d-3.3.xsd" showProgress="false" showStat='false' showLog='false' width='300px' height='150px' backend='webgl'>
+		<Scene id="x3domxml">
+		</Scene>
+    </X3D>
+    <x3d-canvas id='x_itexml' cache='false' url='"../data/flipp.x3d"'>
+           <p>Your browser may not support all features required by X_ITE!</p>
+	   <X3D>
+	   <Scene>
+	   </Scene>
+	   </X3D>
+    </x3d-canvas>
+          <footer></footer>
+        </section>
+        </section>
+              </nobr>
+      </section>
+      <footer></footer>
+      </nobr>
+    </section>
+
+
+</body>
+	<script src="../node/ajvAll.js"></script>
+	<script src="../node/config.js"></script>
+	<script src="../node/fieldTypes.js"></script>
+	<script src="../node/DOMSerializer.js"></script>
+	<script src="../node/X3DJSONLD.js"></script>
+	<script src="../node/matrix.js"></script>
+	<script src="../node/convertJsonToStl.js"></script>
+	<script src="../node/convertPlyToJson.js"></script>
+	<script src="../node/convertStlToJson.js"></script>
+	<script src="../node/exi.js"></script>
+	<script src="../node/JavaScriptSerializer.js"></script>
+	<script src="../node/mapToMethod.js"></script>
+	<script src="../node/mapToMethod2.js"></script>
+	<script src="../node/PythonSerializer.js"></script>
+	<script src="../node/Script.js"></script>
+	<script src="../node/Three2Serializer.js"></script>
+	<script src="../node/DOM2JSONSerializer.js"></script>
+	<script src="../node/loadValidate.js"></script>
+	<script src="../node/loaderJQuery.js"></script>
+    <script>
+	    import { setIS_X3DOM, setIS_X_ITE } from '../node/loaderJQuery.js';
+		setIS_X3DOM(true);
+		setIS_X_ITE(true);
+	$(document).ready(function() {
+		myLoadJson('../data/flipp.json'); // does load flipper.json
+	});
+    </script>
+</html>

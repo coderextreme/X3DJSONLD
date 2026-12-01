@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JSON Loader</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+<script type="text/javascript" src="https://create3000.github.io/code/x_ite/latest/dist/x_ite.min.js"></script>
+   <script
+	     src="https://code.jquery.com/jquery-3.7.1.js"
+	       integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+	       crossorigin="anonymous"></script>
+    <style type="text/css">
+    x3d-canvas {
+        background:#000;
+	width: 900px;
+	height:450px;
+    }
+    X3D {
+        background:#000;
+	width: 900px;
+	height:450px;
+    }
+    </style>
+</head>
+<body>
+	<table>
+		<tr>
+			<td>
+				X_ITE
+			</td>
+			<td>
+			    <x3d-canvas id="x_itejson" cache='false'>
+				   <p>Your browser may not support all features required by X_ITE!</p>
+				   <X3D>
+				   <Scene>
+				   </Scene>
+				   </X3D>
+			    </x3d-canvas>
+			</td>
+		</tr>
+</body>
+	<script src="../node/ajvAll.js"></script>
+	<script src="../node/config.js"></script>
+	<script src="../node/fieldTypes.js"></script>
+	<script src="../node/DOMSerializer.js"></script>
+	<script src="../node/X3DJSONLD.js"></script>
+	<script src="../node/matrix.js"></script>
+	<script src="../node/convertJsonToStl.js"></script>
+	<script src="../node/convertPlyToJson.js"></script>
+	<script src="../node/convertStlToJson.js"></script>
+	<script src="../node/exi.js"></script>
+	<script src="../node/JavaScriptSerializer.js"></script>
+	<script src="../node/mapToMethod.js"></script>
+	<script src="../node/mapToMethod2.js"></script>
+	<script src="../node/PythonSerializer.js"></script>
+	<script src="../node/Script.js"></script>
+	<script src="../node/Three2Serializer.js"></script>
+	<script src="../node/DOM2JSONSerializer.js"></script>
+	<script src="../node/loadValidate.js"></script>
+	<script src="../node/loaderJQuery.js"></script>
+    <script type="module">
+	    import { setIS_X3DOM, setIS_X_ITE } from '../node/loaderJQuery.js';
+		setIS_X3DOM(false);
+		setIS_X_ITE(true);
+// From: https://developers.google.com/web/fundamentals/getting-started/primers/promises
+function get(url) {
+  // Return a new promise.
+  return new Promise(function(resolve, reject) {
+    // Do the usual XHR stuff
+    var req = new XMLHttpRequest();
+    req.open('GET', url);
+
+    req.onload = function() {
+      // This is called even on 404 etc
+      // so check the status
+      if (req.status == 200) {
+        // Resolve the promise with the response text
+        resolve(req.response);
+      }
+      else {
+        // Otherwise reject with the status text
+        // which will hopefully be a meaningful error
+        reject(Error(req.statusText));
+      }
+    };
+
+    // Handle network errors
+    req.onerror = function() {
+      reject(Error("Network Error"));
+    };
+
+    // Make the request
+    req.send();
+  });
+}
+
+function getJSON(url) {
+  return get(url).then(JSON.parse);
+}
+// Done with include
+
+	function loadX3DJSON(url) {
+		getJSON(url).then(function(json) {
+			load_X_ITE_JS(json, "#x_itejson"); // loads into X_ITE element on page.
+			var url = '../data/sphere.json';
+			getJSON(url).then(function(subjson) {
+				for (var c in subjson["X3D"]["Scene"]["-children"]) {
+					json["X3D"]["Scene"]["-children"].push(subjson["X3D"]["Scene"]["-children"][c])
+				}
+				load_X_ITE_JS(json, "#x_itejson"); // reloads X_ITE element on page.
+			}).catch(function(err) {
+				console.log(err);
+				alert("Subscene Load failed: "+err);
+			});
+		}).catch(function(err) {
+			console.log(err);
+			alert("Scene Load failed: "+err);
+		});
+	}
+	$(document).ready(function() {
+		loadX3DJSON('../data/bubs.json');
+	});
+    </script>
+</html>

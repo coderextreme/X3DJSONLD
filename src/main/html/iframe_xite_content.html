@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>X_ITE Content</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+    <link rel="stylesheet" type="text/css" href="https://create3000.github.io/code/x_ite/latest/dist/x_ite.css"/>
+    <!--
+    <script type="text/javascript" src="https://create3000.github.io/code/x_ite/latest/x_ite.js"></script>
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/x_ite@11.5.14/dist/x_ite.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+        x3d-canvas { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+    <x3d-canvas id="xite_canvas_in_iframe" cache="false">
+        <X3D profile="Immersive" version="4.0">
+            <Scene>
+                <!-- Initial empty scene -->
+            </Scene>
+        </X3D>
+    </x3d-canvas>
+
+    <script>
+        let x3dCanvasDOMElement = null;
+        let xiteBrowserInstance = null;
+        let isXiteReady = false; // Flag to track full X_ITE readiness
+
+        function getX3dCanvasDOMElement() {
+            if (!x3dCanvasDOMElement) {
+                x3dCanvasDOMElement = document.getElementById('xite_canvas_in_iframe');
+            }
+            return x3dCanvasDOMElement;
+        }
+
+        async function getXiteBrowser() {
+            if (xiteBrowserInstance && isXiteReady) {
+                return xiteBrowserInstance;
+            }
+            try {
+                const canvasElement = getX3dCanvasDOMElement();
+                if (!canvasElement) { console.error("X_ITE Canvas DOM element not found to get browser."); return null; }
+
+                if (typeof X3D !== 'undefined' && typeof X3D.getBrowser === 'function') {
+                    if (typeof X3D === 'function' && (X3D.constructor.name === 'AsyncFunction' || (typeof X3D === 'function' && X3D() instanceof Promise)) ) {
+                        console.log("X_ITE Iframe: Waiting for X3D() promise...");
+                        await X3D();
+                        console.log("X_ITE Iframe: X3D() promise resolved.");
+                    }
+                    xiteBrowserInstance = X3D.getBrowser(canvasElement);
+                } else if (canvasElement.runtime && canvasElement.runtime.browser) {
+                    xiteBrowserInstance = canvasElement.runtime.browser;
+                }
+
+                if (xiteBrowserInstance) console.log("X_ITE Iframe: Browser instance obtained/re-confirmed.");
+                else console.warn("X_ITE Iframe: Could not obtain X_ITE browser instance yet.");
+                return xiteBrowserInstance;
+            } catch (e) {
+                console.error("X_ITE Iframe: Error getting X_ITE browser instance:", e);
+                return null;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = getX3dCanvasDOMElement();
+            if (canvas) {
+                canvas.addEventListener('load', async function() {
+                    console.log("X_ITE Iframe: X_ITE canvas 'load' event fired. Runtime should be fully ready.");
+                    isXiteReady = true;
+                    await getXiteBrowser(); // Get/confirm browser instance after X_ITE is fully loaded
+                    if (window.parent && typeof window.parent.xiteIframeReadyForAdvancedOps === 'function') {
+                        window.parent.xiteIframeReadyForAdvancedOps();
+                    }
+                });
+            }
+            getXiteBrowser(); // Early attempt
+        });
+
+        /**
+         * Loads XML content into the X_ITE scene using browser API.
+         * @param {string} xmlString - The XML content string to load.
+         */
+        async function loadContentInXite(xmlString) { // Simplified: this iframe function now only expects XML string
+            console.log(`X_ITE Iframe: loadContentInXite called.`);
+            const browser = await getXiteBrowser();
+            if (!browser) {
+                console.error("X_ITE Iframe: Browser not available for loadContent. Load aborted.");
+                return;
+            }
+            if (!isXiteReady) {
+                console.warn("X_ITE Iframe: isXiteReady is false. Waiting briefly for full X_ITE initialization.");
+                await new Promise(resolve => setTimeout(resolve, 300));
+                if (!isXiteReady) {
+                     console.error("X_ITE Iframe: Still not fully ready after delay. Aborting loadContentInXite.");
+                     return;
+                }
+                 // Try getting browser again if it wasn't ready
+                if (!xiteBrowserInstance) await getXiteBrowser();
+                 if (!xiteBrowserInstance) {
+                    console.error("X_ITE Iframe: Browser still not available after delay.");
+                    return;
+                 }
+            }
+
+            try {
+                let sceneToLoad;
+                if (xmlString && xmlString.trim() !== "") {
+                    console.log("X_ITE Iframe: Creating X3D from XML string.");
+                    sceneToLoad = await browser.createX3DFromString(xmlString);
+                } else {
+                    console.log("X_ITE Iframe: Received empty XML string, creating minimal empty scene.");
+                    sceneToLoad = await browser.createX3DFromString('<X3D profile="Immersive" version="4.0"><Scene></Scene></X3D>');
+                }
+
+                if (sceneToLoad) {
+                    console.log("X_ITE Iframe: Replacing world.");
+                    await browser.replaceWorld(sceneToLoad);
+                    console.log("X_ITE Iframe: World replaced successfully.");
+                } else {
+                    console.error("X_ITE Iframe: Scene creation from XML string failed (sceneToLoad is null/undefined).");
+                }
+            } catch (e) {
+                console.error(`X_ITE Iframe: Error during XML content loading or world replacement:`, e);
+                try {
+                    const errorXml = `<X3D profile="Immersive" version="4.0"><Scene><Transform translation="0 0 -5"><Shape><Text string='"X_ITE Error: ${String(e.message).replace(/"/g, "'")}"'/><Appearance><Material diffuseColor="1 0 0"/></Appearance></Shape></Transform></Scene></X3D>`;
+                    const errorScene = await browser.createX3DFromString(errorXml);
+                    if (errorScene) await browser.replaceWorld(errorScene);
+                } catch (e2) { console.error("X_ITE Iframe: Failed to display error scene.", e2); }
+            }
+        }
+
+        async function getSceneAsJsonString() {
+            console.log("X_ITE Iframe: getSceneAsJsonString called.");
+            const browser = await getXiteBrowser(); // Ensure browser is available
+            if (browser && typeof browser.toJSONString === 'function' && isXiteReady) {
+                try {
+                    const jsonString = browser.toJSONString();
+                    console.log("X_ITE Iframe: Scene successfully converted to JSON string.");
+                    return jsonString;
+                } catch (e) {
+                    console.error("X_ITE Iframe: Error calling browser.toJSONString():", e);
+                    return null;
+                }
+            } else {
+                let reason = "X_ITE Iframe: ";
+                if (!isXiteReady) reason += "not fully ready (internal 'load' event). ";
+                else if (!browser) reason += "browser instance not obtained. ";
+                else if (typeof browser.toJSONString !== 'function') reason += "toJSONString method not found. ";
+                console.warn(reason + "Cannot get JSON string.");
+                return null;
+            }
+        }
+    </script>
+</body>
+</html>
