@@ -40,7 +40,7 @@
                 </Appearance>
                 <Text string='"Layer 1" "Overlay Text"' solid="false">
                   <FontStyle 
-                    family='"Arial" "Helvetica" "SANS"' 
+                    family='"SANS"' 
                     style="PLAIN" 
                     spacing="0.95" 
                     justify='"MIDDLE" "MIDDLE"' 

@@ -31,7 +31,7 @@
                <Script DEF='MB1'>
                     <field name='translation' accessType='inputOutput' type='SFVec3f' value='50 50 0'/>
                     <field name='old' accessType='inputOutput' type='SFVec3f' value='0 0 0'/>
-                    <field name='set_location' accessType='inputOnly' type='SFTime'/>
+                    <field name='set_location' accessType='inputOutput' type='SFTime'/>
                     <field name='keyValue' accessType='inputOutput' type='MFVec3f' value="0 0 0 0 5 0"/>
 <![CDATA[ecmascript:
 		function set_location(value) {
@@ -53,10 +53,10 @@
     
     <ProtoDeclare name='x3dconnector'>
     <ProtoInterface>
-        <field accessType='initializeOnly' name='startnode' type='SFNode'/>
-        <field accessType='initializeOnly' name='endnode' type='SFNode'/>
-        <field accessType='inputOnly' name='set_startpoint' type='SFVec3f'/>
-        <field accessType='inputOnly' name='set_endpoint' type='SFVec3f'/>
+        <field accessType='inputOutput' name='startnode' type='SFNode'/>
+        <field accessType='inputOutput' name='endnode' type='SFNode'/>
+        <field accessType='inputOutput' name='set_startpoint' type='SFVec3f'/>
+        <field accessType='inputOutput' name='set_endpoint' type='SFVec3f'/>
     </ProtoInterface>
     <ProtoBody>
       <Group>
@@ -69,16 +69,16 @@
         </Transform>
         </Transform>
         <Script DEF='S1'>
-            <field accessType='initializeOnly' name='startnode' type='SFNode'/>
-            <field accessType='initializeOnly' name='endnode' type='SFNode'/>
+            <field accessType='inputOutput' name='startnode' type='SFNode'/>
+            <field accessType='inputOutput' name='endnode' type='SFNode'/>
             <field accessType='inputOutput' name='position' type='SFNode'>
             	<Transform USE='trans'/>
 	    </field>
             <field accessType='inputOutput' name='rotscale' type='SFNode'>
             	<Transform USE='rotscale'/>
 	    </field>
-            <field accessType='inputOnly' name='set_startpoint' type='SFVec3f'/>
-            <field accessType='inputOnly' name='set_endpoint' type='SFVec3f'/>
+            <field accessType='inputOutput' name='set_startpoint' type='SFVec3f'/>
+            <field accessType='inputOutput' name='set_endpoint' type='SFVec3f'/>
             <IS>
                 <connect nodeField='startnode' protoField='startnode'/>
                 <connect nodeField='endnode' protoField='endnode'/>
