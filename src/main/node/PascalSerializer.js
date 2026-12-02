@@ -13,6 +13,7 @@ export default function PascalSerializer() {
 	this.DEFnumbers = {};
 	this.DEFvars = {};
 	this.protos = {};
+	this.protoDecls = {};
 	this.nodeMeta = new WeakMap();
 	this.statements = [];
 	this.compiledScripts = [];
@@ -23,7 +24,12 @@ export default function PascalSerializer() {
 	this.usesMatrix4Double = false;
 	this.rootVarName = "X3D0";
 	this.usesPrototypes = false;
+	this.usesExternalPrototypes = false;
 	this.enableCompiledECMAScript = true;
+	// Names of generated units whose PROTOs may stand in for EXTERNPROTOs (see findExternProtoLink).
+	// Example: ["ArtDecoPrototypes"]. Env X3D_EXTERN_PROTO_UNITS (comma separated) is also honoured.
+	this.externProtoUnits = [];
+	this.linkedExternUnits = new Map();
 	this.debug = false;
 	// Limits for each generated Init procedure. Lower them if FPC still runs out of
 	// registers / memory; raise them for fewer, larger procedures.
@@ -311,9 +317,11 @@ PascalSerializer.prototype = {
 		this.DEFnumbers = {};
 		this.DEFvars = {};
 		this.protos = {};
+		this.protoDecls = {};
 		this.nodeMeta = new WeakMap();
 		this.statements = [];
 		this.compiledScripts = [];
+		this.linkedExternUnits = new Map();
 		this.usesExtrusionSpineRoute = false;
 		this.usesGeoViewpoint = false;
 		this.usesRGBAImage = false;
@@ -398,6 +406,7 @@ PascalSerializer.prototype = {
 		const implUses = [];
 		if (this.usesPrototypes) {
 			implUses.push("Classes", "SysUtils", "X3DLoad", "CastleVectors");
+			for (const linkedUnit of this.linkedExternUnits.keys()) implUses.push(linkedUnit);
 		} else {
 			if (hasCompiledScripts || hasExtrusionHelper) implUses.push("SysUtils");
 			implUses.push("CastleVectors");
@@ -415,6 +424,9 @@ PascalSerializer.prototype = {
 		}
 		if (this.usesRGBAImage) {
 			implUses.push("CastleImages");
+		}
+		if (this.usesExternalPrototypes) {
+			implUses.push("CastleDownload");
 		}
 		str += "uses " + implUses.join(", ") + ";\n\n";
 
@@ -442,6 +454,31 @@ PascalSerializer.prototype = {
 				"  finally",
 				"    FreeAndNil(Stream);",
 				"  end;",
+				"end;",
+				""
+			].join("\n") + "\n";
+		}
+		if (this.linkedExternUnits.size > 0) {
+			str += [
+				"function CopyLinkedPrototype(const SourceRoot: TX3DRootNode; const AName: String): TX3DPrototype;",
+				"var",
+				"  I: Integer;",
+				"  CopyState: TX3DNodeDeepCopyState;",
+				"begin",
+				"  Result := nil;",
+				"  for I := 0 to SourceRoot.PrototypesCount - 1 do",
+				"    if (SourceRoot.Prototypes[I] is TX3DPrototype) and (SourceRoot.Prototypes[I].X3DName = AName) then",
+				"    begin",
+				"      CopyState := TX3DNodeDeepCopyState.Create;",
+				"      try",
+				"        Result := SourceRoot.Prototypes[I].DeepCopy(CopyState) as TX3DPrototype;",
+				"      finally",
+				"        FreeAndNil(CopyState);",
+				"      end;",
+				"      Break;",
+				"    end;",
+				"  if Result = nil then",
+				"    raise Exception.CreateFmt('Linked prototype \"%s\" not found', [AName]);",
 				"end;",
 				""
 			].join("\n") + "\n";
@@ -511,6 +548,8 @@ PascalSerializer.prototype = {
 			}
 			if (hasCompiledScripts) {
 				str += "  " + binderClassName + " = class\n";
+				str += "  private\n";
+				str += "    FBound: array of TScriptNode;\n";
 				str += "  public\n";
 				str += "    procedure BindNode(Node: TX3DNode);\n";
 				str += "  end;\n\n";
@@ -554,6 +593,10 @@ PascalSerializer.prototype = {
 			str += "  Idx: Integer;\n";
 			str += "begin\n";
 			str += "  S := Node as TScriptNode;\n";
+			str += "  for Idx := 0 to High(FBound) do\n";
+			str += "    if FBound[Idx] = S then Exit;\n";
+			str += "  SetLength(FBound, Length(FBound) + 1);\n";
+			str += "  FBound[High(FBound)] := S;\n";
 			str += "  if S.FdUrl.Items.Count = 0 then Exit;\n";
 			str += "  UrlText := S.FdUrl.Items.Text;\n";
 			for (const cs of this.compiledScripts) {
@@ -632,6 +675,9 @@ PascalSerializer.prototype = {
 			str += "  _i: Integer;\n";
 		}
 		str += "begin\n";
+		if (this.usesExternalPrototypes) {
+			str += "  EnableBlockingDownloads := True;\n";
+		}
 		if (hasCompiledScripts) {
 			for (const cs of this.compiledScripts) {
 				str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
@@ -654,6 +700,9 @@ PascalSerializer.prototype = {
 			str += "  FreeAndNil(" + extrusionHelperVar + ");\n";
 			str += "  " + extrusionHelperVar + " := " + extrusionHelperClass + ".Create;\n";
 			str += "  " + this.rootVarName + ".EnumerateNodes(TExtrusionNode, {$ifdef FPC}@{$endif}" + extrusionHelperVar + ".BindNode, False);\n";
+		}
+		for (const linkedVar of this.linkedExternUnits.values()) {
+			str += "  FreeAndNil(" + linkedVar + ");\n";
 		}
 		str += "  Result := " + this.rootVarName + ";\n";
 		str += "end;\n\n";
@@ -741,19 +790,24 @@ PascalSerializer.prototype = {
 
 		if (numpersub > 1 && attrType.startsWith("MF")) {
 			const newArrays = [];
+			const doubleSuffix = attrType.endsWith("d") ? "Double" : "";
 			for (let k = 0; k + numpersub <= values.length; k += numpersub) {
 				const newArray = values.slice(k, k + numpersub);
 				let params = "";
 				if (
-					attrType === "MFRotation" ||
-					attrType.endsWith("RGBA") ||
-					attrType.indexOf("4") > 0
+					numpersub === 4 &&
+					(attrType === "MFRotation" ||
+						attrType.endsWith("RGBA") ||
+						attrType.indexOf("4") > 0)
 				) {
-					params = "Vector4(" + newArray.join(j) + ")";
-				} else if (attrType.endsWith("Color") || attrType.indexOf("3") > 0) {
-					params = "Vector3(" + newArray.join(j) + ")";
-				} else if (attrType.indexOf("2") > 0) {
-					params = "Vector2(" + newArray.join(j) + ")";
+					params = "Vector4" + doubleSuffix + "(" + newArray.join(j) + ")";
+				} else if (
+					numpersub === 3 &&
+					(attrType.endsWith("Color") || attrType.indexOf("3") > 0)
+				) {
+					params = "Vector3" + doubleSuffix + "(" + newArray.join(j) + ")";
+				} else if (numpersub === 2 && attrType.indexOf("2") > 0) {
+					params = "Vector2" + doubleSuffix + "(" + newArray.join(j) + ")";
 				} else {
 					params = "(" + newArray.join(j) + ")";
 				}
@@ -905,6 +959,37 @@ PascalSerializer.prototype = {
 		}
 		if (parentName === "GeoLOD" && method === "RootNode") {
 			method = "RootNode.Add";
+			addpre = "Fd";
+		}
+		if (
+			parentName === "RigidBody" &&
+			!childName.startsWith("Metadata") &&
+			childName !== "IS" &&
+			(method === "Geometry" || childName === "CollidableShape" || childName === "CollidableOffset")
+		) {
+			method = "Geometry.Add";
+			addpre = "Fd";
+		}
+		if (
+			parentName === "RigidBodyCollection" &&
+			!childName.startsWith("Metadata") &&
+			childName !== "IS"
+		) {
+			if (method === "Bodies" || childName === "RigidBody") {
+				method = "Bodies.Add";
+				addpre = "Fd";
+			} else if (method === "Joints" || childName.endsWith("Joint")) {
+				method = "Joints.Add";
+				addpre = "Fd";
+			}
+		}
+		if (
+			(parentName === "CollisionCollection" || parentName === "CollisionSpace") &&
+			!childName.startsWith("Metadata") &&
+			childName !== "IS" &&
+			(method === "Collidables" || childName.startsWith("Collidable") || childName === "CollisionSpace")
+		) {
+			method = "Collidables.Add";
 			addpre = "Fd";
 		}
 		if (method === "Child") {
@@ -1087,13 +1172,16 @@ PascalSerializer.prototype = {
 			return this.printSubArray(attrType, "float", splitTokens(), FLOAT_SUFFIX + ", ", "", FLOAT_SUFFIX, 9, attr);
 		} else if (attrType === "MFMatrix4f" || attrType === "SFMatrix4f") {
 			return this.printSubArray(attrType, "float", splitTokens(), FLOAT_SUFFIX + ", ", "", FLOAT_SUFFIX, 16, attr);
+		} else if (attrType === "MFVec2d") {
+			return this.printSubArray(attrType, "double", splitTokens(), DOUBLE_SUFFIX + ", ", "", DOUBLE_SUFFIX, 2, attr);
+		} else if (attrType === "MFVec3d") {
+			return this.printSubArray(attrType, "double", splitTokens(), DOUBLE_SUFFIX + ", ", "", DOUBLE_SUFFIX, 3, attr);
+		} else if (attrType === "MFVec4d") {
+			return this.printSubArray(attrType, "double", splitTokens(), DOUBLE_SUFFIX + ", ", "", DOUBLE_SUFFIX, 4, attr);
 		} else if (
 			attrType === "SFVec2d" ||
 			attrType === "SFVec3d" ||
 			attrType === "SFVec4d" ||
-			attrType === "MFVec2d" ||
-			attrType === "MFVec3d" ||
-			attrType === "MFVec4d" ||
 			attrType === "MFDouble"
 		) {
 			const sub = this.printSubArray(attrType, "double", splitTokens(), DOUBLE_SUFFIX + ", ", "", DOUBLE_SUFFIX, 1, attr);
@@ -1157,7 +1245,7 @@ PascalSerializer.prototype = {
 	},
 
 	createCopy: function (instanceName) {
-		const declaration = this.DEFretrieve(instanceName);
+		const declaration = this.protoDecls[instanceName] || this.DEFretrieve(instanceName);
 		const interfaceStatement = declaration ? declaration["$interface$"] : null;
 
 		if (!this.protos[instanceName] || typeof this.protos[instanceName] !== "object") {
@@ -1198,30 +1286,21 @@ PascalSerializer.prototype = {
 	},
 
 	setProto: function (protoStatement) {
-		for (const protoName of getDeclarations(protoStatement)) {
-			this.DEFassign(protoName, protoStatement);
-			for (const node of Array.from(protoStatement.childNodes || [])) {
-				if (protoStatement.nodeName === "ProtoDeclare" && node.nodeName === "ProtoInterface") {
-					protoStatement["$interface$"] = this.setInterface(node, protoName);
-				}
-				if (protoStatement.nodeName === "ProtoDeclare" && node.nodeName === "ProtoBody") {
-					protoStatement["$body$"] = this.setBody(node, protoName);
-				}
+		const protoName = getAttribute(protoStatement, "name");
+		if (!protoName) return;
+		this.protoDecls[protoName] = protoStatement;
+		for (const node of Array.from(protoStatement.childNodes || [])) {
+			if (protoStatement.nodeName === "ProtoDeclare" && node.nodeName === "ProtoInterface") {
+				protoStatement["$interface$"] = this.setInterface(node, protoName);
 			}
-			if (
-				protoStatement.nodeName === "ExternProtoDeclare" ||
-				(protoStatement.nodeName &&
-					(protoStatement.nodeName.endsWith("Script") ||
-						protoStatement.nodeName.endsWith("ComposedShader") ||
-						protoStatement.nodeName === "Effect" ||
-						protoStatement.nodeName === "PackagedShader" ||
-						protoStatement.nodeName === "ShaderProgram"))
-			) {
-				protoStatement["$interface$"] = this.setInterface(protoStatement, protoName);
+			if (protoStatement.nodeName === "ProtoDeclare" && node.nodeName === "ProtoBody") {
+				protoStatement["$body$"] = this.setBody(node, protoName);
 			}
 		}
+		if (protoStatement.nodeName === "ExternProtoDeclare") {
+			protoStatement["$interface$"] = this.setInterface(protoStatement, protoName);
+		}
 	},
-
 	setInterface: function (interfaceStatement, protoName) {
 		if (!protoName) {
 			console.error("setInterface: protoName is null");
@@ -1266,7 +1345,8 @@ PascalSerializer.prototype = {
 		// TX3DPrototypeBase is not a TX3DNode, so prototype interface fields use nil as ParentNode
 		const fieldParentArg = isPrototype ? "nil" : ownerVar;
 
-		const parentName = getDeclaration(ownerElement);
+		// const parentName = getDeclaration(ownerElement);
+		const parentName = isPrototype ? getAttribute(ownerElement, "name") : null;
 		const fieldType =
 			getAttribute(fieldNode, "type") ||
 			(parentName ? this.getInterfaceType(parentName, fieldName) : null) ||
@@ -1335,6 +1415,68 @@ PascalSerializer.prototype = {
 		}
 	},
 
+	// EXTERNPROTO whose url names a unit we generated (e.g. "../data/ArtDecoPrototypes.x3dj#ArtDeco00"
+	// with externProtoUnits containing "ArtDecoPrototypes") is replaced by a copy of that unit's PROTO,
+	// so nothing has to be loaded from disk or the network at runtime.
+	findExternProtoLink: function (node) {
+		let units = Array.isArray(this.externProtoUnits) ? this.externProtoUnits.slice() : [];
+		if (typeof process !== "undefined" && process.env && process.env.X3D_EXTERN_PROTO_UNITS) {
+			units = units.concat(process.env.X3D_EXTERN_PROTO_UNITS.split(",").map((u) => u.trim()).filter(Boolean));
+		}
+		if (units.length === 0) return null;
+		const raw = getAttribute(node, "url");
+		if (!raw) return null;
+		for (const u of parseMFString(raw)) {
+			const hash = u.indexOf("#");
+			const path = hash >= 0 ? u.slice(0, hash) : u;
+			const frag = hash >= 0 ? u.slice(hash + 1) : "";
+			const base = path.split(/[\\/]/).pop().replace(/\.[^.]*$/, "");
+			if (units.includes(base)) {
+				return { unit: base, proto: frag || getAttribute(node, "name") };
+			}
+		}
+		return null;
+	},
+
+	linkedRootVar: function (unit) {
+		if (!this.linkedExternUnits.has(unit)) {
+			const v = "LinkedRoot" + unit;
+			this.code.push(v + ": TX3DRootNode;");
+			this.statements.push(v + " := Create" + unit + ";\n");
+			this.linkedExternUnits.set(unit, v);
+		}
+		return this.linkedExternUnits.get(unit);
+	},
+
+	// A ProtoInstance must be instantiated exactly once. The instance (not the raw
+	// TX3DPrototypeNode, which the instance owns as PrototypeInstanceSourceNode and frees in its
+	// destructor) is what scene graph and SFNode/MFNode fields must reference; a USE refers to the
+	// same instance. Returns the Pascal expression to use for `node`.
+	protoInstanceRef: function (node) {
+		const isUse = this.getMeta(node).isUse;
+		let target = node;
+		if (isUse) {
+			const useAttr = getAttribute(node, "USE");
+			target = useAttr !== null ? this.DEFretrieve(useAttr) : null;
+			if (!target || target.nodeName !== "ProtoInstance") {
+				return this.stackname(node);
+			}
+		}
+		const targetMeta = this.getMeta(target);
+		const rawVar = this.stackname(target);
+		if (!targetMeta.instanceVarName) {
+			if (isUse) {
+				// Not instantiated yet (unusual ordering): keep the old behaviour.
+				return rawVar;
+			}
+			const instVar = rawVar + "Inst";
+			this.code.push(instVar + ": TX3DNode;");
+			this.statements.push(instVar + " := " + rawVar + ".Instantiate;\n");
+			targetMeta.instanceVarName = instVar;
+		}
+		return targetMeta.instanceVarName;
+	},
+
 	emitProtoFieldValue: function (protoInstanceEl, fieldValueNode) {
 		const fieldName = getAttribute(fieldValueNode, "name");
 		if (!fieldName) {
@@ -1348,16 +1490,17 @@ PascalSerializer.prototype = {
 		if (rawValue !== null && fieldType) {
 			let sv = this.stringValue(rawValue, fieldName, fieldType);
 			const pascalType = "T" + fieldType;
+			const fieldExpr = instVar + ".Field(" + escapePascalString(fieldName) + ")";
 			if (fieldType.startsWith("MF")) {
 				if (sv.startsWith("(") && sv.endsWith(")")) {
 					sv = sv.slice(1, -1);
 				}
 				this.statements.push(
-					"(" + instVar + ".Field(" + escapePascalString(fieldName) + ") as " + pascalType + ").Send(" + sv + ");\n"
+					"if " + fieldExpr + " <> nil then (" + fieldExpr + " as " + pascalType + ").Send(" + sv + ");\n"
 				);
 			} else {
 				this.statements.push(
-					"(" + instVar + ".Field(" + escapePascalString(fieldName) + ") as " + pascalType + ").Value := " + sv + ";\n"
+					"if " + fieldExpr + " <> nil then (" + fieldExpr + " as " + pascalType + ").Value := " + sv + ";\n"
 				);
 			}
 		}
@@ -1402,19 +1545,32 @@ PascalSerializer.prototype = {
 			case "ProtoInterface":
 				params = ".Create(nil);";
 				break;
-			case "ExternProtoDeclare":
+			case "ExternProtoDeclare": {
 				this.setProto(node);
-				meta.nodeNameOverride = "X3DExternalPrototype";
-				params = ".Create;";
+				const link = this.findExternProtoLink(node);
+				if (link) {
+					this.usesPrototypes = true;
+					meta.linkedExtern = true;
+					meta.nodeNameOverride = "ProtoDeclare";
+					params =
+						"CopyLinkedPrototype(" + this.linkedRootVar(link.unit) + ", " + escapePascalString(link.proto) + ");";
+				} else {
+					meta.nodeNameOverride = "X3DExternalPrototype";
+					params = ".Create;";
+				}
 				break;
+			}
 			case "ProtoInstance":
 				isNode = "";
 				{
 					const protoName = getAttribute(node, "name");
 					const candidates = protoName ? [protoName, ...getDeclarations(node)] : getDeclarations(node);
 					for (const declName of candidates) {
-						const protoDecl = this.DEFretrieve(declName);
-						if (protoDecl) {
+						const protoDecl = (this.protoDecls && this.protoDecls[declName]) || this.DEFretrieve(declName);
+						if (
+							protoDecl &&
+							(protoDecl.nodeName === "ProtoDeclare" || protoDecl.nodeName === "ExternProtoDeclare")
+						) {
 							params =
 								"TX3DPrototypeNode.CreatePrototypeNode('', '', " +
 								this.stackname(protoDecl) +
@@ -1432,7 +1588,6 @@ PascalSerializer.prototype = {
 			case "Effect":
 			case "PackagedShader":
 			case "ShaderProgram":
-				this.setProto(node);
 				isNode = "Node";
 				params = ".Create;";
 				break;
@@ -1455,6 +1610,7 @@ PascalSerializer.prototype = {
 			if (defTarget) {
 				this.getMeta(childEl).varNameOverride = this.stackname(defTarget);
 				this.getMeta(childEl).isUse = true;
+				this.getMeta(childEl).isCycle = stack.includes(this.getMeta(defTarget).stacknumber);
 			} else {
 				console.error("USE without matching DEF:", useAttr);
 			}
@@ -1488,6 +1644,11 @@ PascalSerializer.prototype = {
 	subSerializeToString: function (element, mapToMethod, fieldTypes, n, stack, parentName) {
 		const elName = this.effectiveNodeName(element);
 		const elVar = this.stackname(element);
+
+		if (this.getMeta(element).linkedExtern) {
+			// Fields, name and url all come from the copied PROTO.
+			return;
+		}
 
 		if (elName === "X3DROUTE") {
 			this.emitRoute(element, parentName);
@@ -1783,10 +1944,13 @@ PascalSerializer.prototype = {
 								if (fc.nodeType === 1) {
 									this.instantiateChildElement(fieldChild, fc, mapToMethod, fieldTypes, n, stack);
 									let fcVar = this.stackname(fc);
-									if (fc.nodeName === "ProtoInstance" && !this.getMeta(fc).isUse) {
-										fcVar = fcVar + ".Instantiate";
+									if (fc.nodeName === "ProtoInstance") {
+										fcVar = this.protoInstanceRef(fc);
 									}
 									if (fType === "SFNode") {
+										if (this.getMeta(fc).isCycle) {
+											this.statements.push(fVar + ".WeakLink := True;\n");
+										}
 										this.statements.push(fVar + ".Value := " + fcVar + ";\n");
 									} else {
 										this.statements.push(fVar + ".Add(" + fcVar + ");\n");
@@ -1807,10 +1971,13 @@ PascalSerializer.prototype = {
 						if (fChild.nodeType === 1) {
 							this.instantiateChildElement(node, fChild, mapToMethod, fieldTypes, n, stack);
 							let fChildVar = this.stackname(fChild);
-							if (fChild.nodeName === "ProtoInstance" && !this.getMeta(fChild).isUse) {
-								fChildVar = fChildVar + ".Instantiate";
+							if (fChild.nodeName === "ProtoInstance") {
+								fChildVar = this.protoInstanceRef(fChild);
 							}
 							if (fType === "SFNode") {
+								if (this.getMeta(fChild).isCycle) {
+									this.statements.push(fVar + ".WeakLink := True;\n");
+								}
 								this.statements.push(fVar + ".Value := " + fChildVar + ";\n");
 							} else {
 								this.statements.push(fVar + ".Add(" + fChildVar + ");\n");
@@ -1832,23 +1999,29 @@ PascalSerializer.prototype = {
 							this.instantiateChildElement(node, fvChild, mapToMethod, fieldTypes, n, stack);
 							if (fvName && fvType) {
 								const instVar = this.stackname(element);
+								const fieldExpr = instVar + ".Field(" + escapePascalString(fvName) + ")";
 								if (fvType !== "SFNode" && !fvCleared) {
 									this.statements.push(
-										"(" + instVar + ".Field(" + escapePascalString(fvName) + ") as TMFNode).Clear;\n"
+										"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TMFNode).Clear;\n"
 									);
 									fvCleared = true;
 								}
 								let fvChildVar = this.stackname(fvChild);
-								if (fvChild.nodeName === "ProtoInstance" && !this.getMeta(fvChild).isUse) {
-									fvChildVar = fvChildVar + ".Instantiate";
+								if (fvChild.nodeName === "ProtoInstance") {
+									fvChildVar = this.protoInstanceRef(fvChild);
 								}
 								if (fvType === "SFNode") {
+									if (this.getMeta(fvChild).isCycle) {
+										this.statements.push(
+											"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TSFNode).WeakLink := True;\n"
+										);
+									}
 									this.statements.push(
-										"(" + instVar + ".Field(" + escapePascalString(fvName) + ") as TSFNode).Value := " + fvChildVar + ";\n"
+										"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TSFNode).Value := " + fvChildVar + ";\n"
 									);
 								} else {
 									this.statements.push(
-										"(" + instVar + ".Field(" + escapePascalString(fvName) + ") as TMFNode).Add(" + fvChildVar + ");\n"
+										"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TMFNode).Add(" + fvChildVar + ");\n"
 									);
 								}
 							}
@@ -1872,7 +2045,7 @@ PascalSerializer.prototype = {
 					const pascalType = this.castleType(node, isNode);
 					const childVar = this.stackname(node);
 					this.code.push(childVar + ": " + pascalType + ";");
-					if (oldNodeName === "ProtoInstance" || oldNodeName === "ProtoDeclare") {
+					if (oldNodeName === "ProtoInstance" || oldNodeName === "ProtoDeclare" || this.getMeta(node).linkedExtern) {
 						this.statements.push(childVar + " := " + params + "\n");
 					} else {
 						const createType = oldNodeName === "GeoViewpoint" ? "TSafeGeoViewpointNode" : pascalType;
@@ -1957,6 +2130,15 @@ PascalSerializer.prototype = {
 					this.statements.push(elVar + ".SetUrl([" + cdataLit + "]);\n");
 				}
 			}
+		}
+		if (elName === "X3DExternalPrototype") {
+			this.usesExternalPrototypes = true;
+			this.statements.push(
+				"if " + this.rootVarName + ".BaseUrl <> '' then " +
+				elVar + ".BaseUrl := " + this.rootVarName + ".BaseUrl " +
+				"else " + elVar + ".BaseUrl := 'castle-data:/';\n"
+			);
+			this.statements.push(elVar + ".LoadReferenced(" + this.rootVarName + ".ForceVersion);\n");
 		}
 	},
 
@@ -2046,21 +2228,26 @@ PascalSerializer.prototype = {
 				target.nodeName === "PackagedShader" ||
 				target.nodeName === "ShaderProgram");
 
-		const resolveCustomFieldExpr = (ownerName, rawField, isSource) => {
+		const resolveCustomFieldExpr = (target, rawField, isSource) => {
+			if (!target) return null;
 			let fieldKey = rawField;
-			let fNode = this.getInterfaceField(ownerName, fieldKey);
+			const findField = (key) =>
+				Array.from(target.childNodes || []).find(
+					(c) => c.nodeType === 1 && c.nodeName === "field" && getAttribute(c, "name") === key
+				) || null;
+			let fNode = findField(fieldKey);
 			if (!fNode && isSource && fieldKey.endsWith("_changed")) {
 				fieldKey = fieldKey.slice(0, -"_changed".length);
-				fNode = this.getInterfaceField(ownerName, fieldKey);
+				fNode = findField(fieldKey);
 			} else if (!fNode && !isSource && fieldKey.startsWith("set_")) {
 				fieldKey = fieldKey.slice("set_".length);
-				fNode = this.getInterfaceField(ownerName, fieldKey);
+				fNode = findField(fieldKey);
 			}
 			if (!fNode || !this.nodeMeta.has(fNode)) {
 				return null;
 			}
 			const varName = this.getMeta(fNode).fieldVarName || this.stackname(fNode);
-			const accessType = this.getInterfaceAccessType(ownerName, fieldKey) || "inputOutput";
+			const accessType = getAttribute(fNode, "accessType") || "inputOutput";
 			if (accessType === "inputOnly" || accessType === "outputOnly") {
 				return varName;
 			}
@@ -2071,17 +2258,17 @@ PascalSerializer.prototype = {
 		if (fromTarget && fromTarget.nodeName === "ProtoInstance") {
 			fromExpr = FromDEF + ".FieldOrEvent(" + escapePascalString(rawFromField) + ")";
 		} else if (isCustomFieldOwner(fromTarget)) {
-			fromExpr = resolveCustomFieldExpr(FromNode, rawFromField, true);
+			fromExpr = resolveCustomFieldExpr(fromTarget, rawFromField, true);
 		}
- 		if (!fromExpr) {
- 			const eventOutFields = new Set([
- 				"isOver", "finalText", "addedEntities", "removedEntities",
+		if (!fromExpr) {
+			const eventOutFields = new Set([
+				"isOver", "finalText", "addedEntities", "removedEntities",
 				"fraction", "enteredText",
 				"isLoaded", "isActive",
- 				"visibilitySwitchSelection", "inputNegate", "inputFalse",
+				"visibilitySwitchSelection", "inputNegate", "inputFalse",
 				"inputTrue", "values", "choice",
 				"enterTime", "exitTime", "cycleTime", "triggerTime", "touchTime"
- 			]);
+			]);
 			if (FromField.endsWith("_changed")) {
 				// "x_changed" is either a real event (PlaneSensor.EventTranslation_changed, interpolators, ...)
 				// or the implicit output of an exposed field (Transform translation_changed -> FdTranslation.EventOut).
@@ -2100,15 +2287,15 @@ PascalSerializer.prototype = {
 		if (toTarget && toTarget.nodeName === "ProtoInstance") {
 			toExpr = ToDEF + ".FieldOrEvent(" + escapePascalString(rawToField) + ")";
 		} else if (isCustomFieldOwner(toTarget)) {
-			toExpr = resolveCustomFieldExpr(ToNode, rawToField, false);
+			toExpr = resolveCustomFieldExpr(toTarget, rawToField, false);
 		}
 		if (!toExpr) {
 			const inputOnlyEvents = new Set([
 				"set_fraction", "set_bind", "set_boolean",
 				"set_coordIndex", "set_colorIndex",
- 				"set_normalIndex", "set_texCoordIndex", "next", "previous",
- 				"addChildren", "removeChildren"
- 			]);
+				"set_normalIndex", "set_texCoordIndex", "next", "previous",
+				"addChildren", "removeChildren"
+			]);
 			const isExtrusionInputOnly =
 				toTarget &&
 				toTarget.nodeName === "Extrusion" &&
@@ -2159,8 +2346,8 @@ PascalSerializer.prototype = {
 
 		const elVar = this.stackname(element);
 		let nodeVar = this.stackname(node);
-		if (nodeName === "ProtoInstance" && !this.getMeta(node).isUse) {
-			nodeVar = nodeVar + ".Instantiate";
+		if (nodeName === "ProtoInstance") {
+			nodeVar = this.protoInstanceRef(node);
 		}
 
 		if (nodeName === "ProtoDeclare" || nodeName === "ExternProtoDeclare") {
