@@ -1,6 +1,6 @@
 {
   "name": "X3DJSONLD",
-  "version": "14.0.2",
+  "version": "14.1.0",
   "private": true,
   "main": "app.js",
   "type": "module",
@@ -31,11 +31,12 @@
     "node-rest-client": "3.1.1",
     "qs": "6.16.1",
     "semver": "7.7.4",
-    "socket.io": "4.8.3",
-    "socket.io-client": "4.8.3",
+    "socket.io": "4.8.4",
+    "socket.io-client": "4.8.4",
     "stream-http": "3.2.0",
     "three": "0.183.2",
     "url": "0.11.4",
+    "ws": "8.23.1",
     "xml2js": "0.6.2",
     "xmlhttprequest": "1.8.0"
   },
