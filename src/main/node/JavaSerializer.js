@@ -96,6 +96,7 @@ JavaSerializer.prototype = {
 			str += "    "+element.nodeName+" model = new "+clz+"().getRootNodeList().get(0); // only get one root node\n";
 			str += "    System.out.print(model.validationReport().trim());\n";
 			str += "    model.toFileX3D(\""+clazz+".new.java.x3d\");\n";
+			str += "    model.toFileClassicVRML(\""+clazz+".new.java.x3dv\");\n";
 			str += "    model.toFileJSON(\""+clazz+".new.java.x3dj\");\n";
 			str += "    }\n";
 			str += "    public List<X3D> getRootNodeList() {\n";

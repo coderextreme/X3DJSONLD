@@ -129,13 +129,13 @@ POSSIBILITY OF SUCH DAMAGE.
                 <!-- default -->
                 <xsl:text>
 import x3d
-from x3d_validator  import validateX3DJSON
+# from x3d_validator  import validateX3DJSON
 </xsl:text>
             </xsl:when>
             <xsl:otherwise>
                 <xsl:text>
 from x3d import *
-from x3d_validator  import validateX3DJSON
+# from x3d_validator  import validateX3DJSON
 </xsl:text>
             </xsl:otherwise>
         </xsl:choose>
@@ -239,7 +239,7 @@ except Exception as err: # usually BaseException
 try:
 #   print('check newModel.JSON() serialization...')
     newModelJSON=newModel.JSON() # test export method JSON() for exceptions during export
-    validateX3DJSON(False, newModelJSON);
+#   validateX3DJSON(False, newModelJSON);
 #   print(prependLineNumbers(newModelJSON)) ### debug</xsl:text>
    <!--<xsl:text>
 # debug ============
@@ -257,7 +257,7 @@ except Exception as err: # usually SyntaxError
     print("*** Python-to-JSON export of JSON output failed:", type(err).__name__, err)
     if newModelJSON: #  check that VRML model was successfully generated
         print(prependLineNumbers(newModelJSON,err.lineno))
-
+X3D0=newModel
 print("python</xsl:text>
         <xsl:if test="(string-length($modelFileName) gt 0)">
             <xsl:text> </xsl:text>

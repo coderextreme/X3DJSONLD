@@ -17,14 +17,14 @@ PythonSerializer.prototype = {
 		this.preno = 0;
 		let stack = [];
 
-		let str = "";
+		let str = "# pylint: disable=missing-module-docstring,line-too-long,invalid-name\n";
 		// str += "# -*- coding: "+json.X3D.encoding+" -*-\n";
 
 		// str += "print('<?xml version=\"1.0\" encoding=\"UTF-8\"?>')\n";
-		str += "print('<!--')\n";
-		str += "import x3d\n";
-		str += "from x3d_validator import validateX3DJSON\n";
-		str += "print('-->')\n";
+		//str += "print('<!--')\n";
+		str += "import x3d\n\n";
+		str += "# from x3d_validator import validateX3DJSON\n";
+		//str += "print('-->')\n";
 
 		stack.unshift(this.preno);
 		this.preno++;
@@ -39,17 +39,17 @@ PythonSerializer.prototype = {
 		bodystr += this.subSerializeToString(element, mapToMethod, fieldTypes, 3, stack);
 
 		str += bodystr;
-		str += "f = open(\""+clazz+".new.python.x3d\", mode=\"w\", encoding=\"utf-8\")\n";
-		str += "f.write("+element.nodeName+stack[0]+".XML())\n";
-		str += "f.close()\n";
-		str += "f = open(\""+clazz+".new.python.x3dv\", mode=\"w\", encoding=\"utf-8\")\n";
-		str += "f.write("+element.nodeName+stack[0]+".VRML())\n";
-		str += "f.close()\n";
-		str += "f = open(\""+clazz+".new.python.x3dj\", mode=\"w\", encoding=\"utf-8\")\n";
-		str += "x3djson = "+element.nodeName+stack[0]+".JSON()\n";
-		str += "f.write(x3djson)\n";
-		str += "validateX3DJSON(False, x3djson)\n";
-		str += "f.close()\n";
+		str += "with open(\""+clazz+".new.python.x3d\", mode=\"w\", encoding=\"utf-8\") as f:\n";
+		str += "    f.write("+element.nodeName+stack[0]+".XML())\n";
+		str += "    f.close()\n";
+		str += "with open(\""+clazz+".new.python.x3dv\", mode=\"w\", encoding=\"utf-8\") as f:\n";
+		str += "    f.write("+element.nodeName+stack[0]+".VRML())\n";
+		str += "    f.close()\n";
+		str += "#with open(\""+clazz+".new.python.x3dj\", mode=\"w\", encoding=\"utf-8\") as f:\n";
+		str += "#    x3djson = "+element.nodeName+stack[0]+".JSON()\n";
+		str += "#    f.write(x3djson)\n";
+		str += "#    validateX3DJSON(False, x3djson)\n";
+		str += "#    f.close()\n";
 		stack.shift();
 		return str;
 	},
@@ -235,6 +235,11 @@ PythonSerializer.prototype = {
 			method = "metadata"
 			addpre = "";
 		}
+		if (element.nodeName === 'field' && node.nodeName === "HAnimJoint") {
+			console.log(element.nodeName, method, node.nodeName);
+			method = "children";
+			addpre = "add";
+		}
 		if (addpre+method === "addChild") {
 			method = "addChildren"
 			addpre = "";
@@ -377,6 +382,8 @@ PythonSerializer.prototype = {
 					if (attr === "xmlns:xsd") {
 						continue;
 					} else if (attr === "xsd:noNamespaceSchemaLocation" ) {
+						continue;
+					} else if (attr === "xsi:noNamespaceSchemaLocation" ) {
 						continue;
 					} else if (attr === 'containerField') {
 						continue;
@@ -529,7 +536,7 @@ PythonSerializer.prototype = {
 					method === ".lineProperties" ||
 					method === ".textureProperties" ||
 					method === ".material" ||
-					method === ".geometry" ||
+					(method === ".geometry" && element.nodeName !== "RigidBody") ||
 					method === ".head" ||
 					method === ".geoOrigin" ||
 					method === ".emitter" ||
