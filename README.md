@@ -12,9 +12,11 @@ cd X3DJSONLD
 ```
 
 * set environmental variables (Windows 11 here)
+run:
 ```
-edit src/main/shell/classpath
+mvn dependency:build-classpath -Dmdep.outputFile=cp.txt
 ```
+or edit src/main/shell/classpath.
 
 * If you want to use node.js as your web server, download and install node.js (npm comes with it).
 

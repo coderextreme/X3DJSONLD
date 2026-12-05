@@ -27,6 +27,7 @@
 		<xml-maven-plugin.version>1.0.2</xml-maven-plugin.version>
 		<!-- Use a recent stable version matching your environment -->
 		<graalvm.version>25.4.4.1.1</graalvm.version>
+    		<maven.compiler.release>21</maven.compiler.release>
 	</properties>
 	<licenses>
 		<license>
@@ -54,7 +55,7 @@
 		</repository>
 	</repositories>
 
-	<dependencies>
+  <dependencies>
 <dependency>
     <groupId>org.clojure</groupId>
     <artifactId>clojure</artifactId>
@@ -184,8 +185,8 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.8.1</version>
 				<configuration>
-					<source>20</source>
-					<target>20</target>
+					<source>25</source>
+					<target>25</target>
 					<fork>true</fork>
 					<maxmem>4096m</maxmem>
 					<executable>/home/yottzumm/Downloads/graalvm-25.4.4.1.1+1.1/bin/javac</executable>
@@ -197,6 +198,7 @@
 
 				</configuration>
 			</plugin>
+			<!-- XSLT
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>xml-maven-plugin</artifactId>
@@ -301,7 +303,6 @@
 								</parameter>
 							</parameters>
 						</transformationSet>
-						<!--
 						<transformationSet>
 							<dir>src/main/data</dir>
 							<stylesheet>src/main/lib/stylesheets/X3dToES5.xslt</stylesheet>
@@ -326,17 +327,15 @@
 								</parameter>
 							</parameters>
 						</transformationSet>
-						-->
 					</transformationSets>
 				        <systemProperties>
 					    <systemProperty>
 						<name>jdk.xml.entityExpansionLimit</name>
-						<value>10000</value> <!-- Or a higher value if needed -->
+						<value>10000</value>
 					    </systemProperty>
 					</systemProperties>
 				</configuration>
 				<dependencies>
-					<!-- https://mvnrepository.com/artifact/net.sf.saxon/Saxon-HE -->
 					<dependency>
 					    <groupId>net.sf.saxon</groupId>
 					    <artifactId>Saxon-HE</artifactId>
@@ -344,6 +343,7 @@
 					</dependency>
 				</dependencies>
 			</plugin>
+			-->
 		</plugins>
 	</build>
 </project>
