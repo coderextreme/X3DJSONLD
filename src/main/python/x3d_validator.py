@@ -900,6 +900,8 @@ def validateX3DJSON(args_json=True, args_input_string=None, args_input_file=None
     if args_input_string is not None:
         try:
                 data = json.loads(args_input_string)
+                for k in ("encoding", "JSON schema", "@xsd:noNamespaceSchemaLocation"):
+                    data["X3D"].pop(k, None)
         except Exception as e:
             print(f"Error parsing input JSON {args_input_string}: {e}", file=sys.stderr)
             sys.exit(1)
