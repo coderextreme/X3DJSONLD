@@ -100,13 +100,13 @@ POSSIBILITY OF SUCH DAMAGE.
     </xsl:variable>
     
     <xsl:variable name="profileConstant">
-        <xsl:text>PROFILE_</xsl:text>
+        <xsl:text>X3D::PROFILE_</xsl:text>
         <xsl:value-of select="upper-case(/X3D/@profile)"/>
     </xsl:variable>
     
     <xsl:variable name="versionConstant">
-        <xsl:text>VERSION_</xsl:text>
-        <xsl:value-of select="translate(/X3D/@version,',','_')"/>
+        <xsl:text>X3D::VERSION_</xsl:text>
+        <xsl:value-of select="translate(/X3D/@version,',.','__')"/>
     </xsl:variable>
     
     <!-- ======================================================= -->
@@ -148,7 +148,11 @@ POSSIBILITY OF SUCH DAMAGE.
                     <xsl:text>name=</xsl:text>
                     <xsl:value-of select="$name"/>
                 </xsl:message> -->
-                <xsl:text>#include "nodes/</xsl:text>
+                <xsl:text>#include "</xsl:text>
+                <xsl:if test="not((local-name() = 'head') or (local-name() = 'meta') or (local-name() = 'component') or (local-name() = 'unit'))">
+                    <xsl:text>nodes/</xsl:text>
+                </xsl:if>
+                
                 <xsl:value-of select="$name"/>
                 <xsl:text>.h"</xsl:text>
                 <xsl:text>&#10;</xsl:text>
@@ -165,7 +169,7 @@ POSSIBILITY OF SUCH DAMAGE.
         <xsl:text>{</xsl:text>        
         <xsl:text>
     // --- X3D root ---
-    X3D x3d(X3D::</xsl:text><xsl:value-of select="$profileConstant"/><xsl:text>, </xsl:text><xsl:value-of select="$versionConstant"/><xsl:text>);
+    X3D x3d(</xsl:text><xsl:value-of select="$profileConstant"/><xsl:text>, </xsl:text><xsl:value-of select="$versionConstant"/><xsl:text>);
 
     // --- head ---
     head head;
@@ -232,7 +236,8 @@ POSSIBILITY OF SUCH DAMAGE.
         
         <xsl:text>
     // --- Scene ---
-    Scene scene;</xsl:text>
+    Scene scene;
+    x3d.setScene(&amp;scene);</xsl:text>
 
         <!-- wave offs, add warnings here and avoid unnecessary error reports in regression-testing logs -->
         <xsl:choose>
@@ -261,6 +266,17 @@ sys.exit()
         
         <!-- recursively process all child elements and comments within Scene -->
         <xsl:apply-templates select="//Scene/* | //Scene/comment()"/>
+        
+        <xsl:text>&#10;</xsl:text>
+        <xsl:text>&#10;</xsl:text>
+        <xsl:text>    // scene graph construction complete</xsl:text>
+        <xsl:text>&#10;</xsl:text>
+        
+        <!-- file exporter code, questionable whether this always needs to get invoked -->
+        <xsl:variable name="cppExportFileName" select="concat($modelName,'_CppExport.x3d')"/>
+        <xsl:text disable-output-escaping="yes"><![CDATA[
+    x3dExporter.exportToFile(&x3d, outputDir + "]]></xsl:text><xsl:value-of select="$cppExportFileName"/><xsl:text disable-output-escaping="yes"><![CDATA[");
+    std::cout << "]]></xsl:text><xsl:value-of select="$modelName"/><xsl:text disable-output-escaping="yes"><![CDATA[ export test written: " << outputDir + "]]></xsl:text><xsl:value-of select="$cppExportFileName"/><xsl:text disable-output-escaping="yes"><![CDATA[" << "\n";]]></xsl:text>
 
         <!-- end of program -->
         <xsl:text>&#10;</xsl:text>
@@ -875,9 +891,10 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
         <xsl:variable name="hasPrecedingSiblingNode" 
                    select="(count(preceding-sibling::*[not(starts-with(local-name(),'Metadata') and (@containerField = 'metadata'))][not(local-name() = 'IS')]) gt 0)"/>
         
-        <!-- debug diagnostic  (local-name() = 'ROUTE') and (position() = last())  and (@DEF = 'TEST'
-                              ((local-name(..) = 'GeoLocation') or (local-name(..) = 'GeoTransform')) and 
-        <xsl:if test="(local-name(..) = 'RigidBodyCollection')">
+        <!-- (local-name() = 'ROUTE') and (position() = last())  and (@DEF = 'TEST'
+                              ((local-name(..) = 'GeoLocation') or (local-name(..) = 'GeoTransform')) and -->
+        <!-- debug diagnostic 
+        <xsl:if test="(local-name() = 'Background')">
             <xsl:message>
                 <xsl:text>*** element </xsl:text>
                 <xsl:value-of select="local-name()"/>
@@ -965,14 +982,21 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
         </xsl:variable>
     
         <xsl:variable name="elementReference">
-            <xsl:value-of select="lower-case(substring(local-name(),1,1))"/>
-            <xsl:value-of select="substring(local-name(),2)"/>
+            <xsl:choose>
+                <xsl:when test="(local-name() = 'ROUTE')">
+                    <xsl:value-of select="local-name()"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="lower-case(substring(local-name(),1,1))"/>
+                    <xsl:value-of select="substring(local-name(),2)"/>
+                </xsl:otherwise>
+            </xsl:choose>
             <xsl:value-of select="$elementIndex"/>
         </xsl:variable>
         
         <xsl:variable name="parentIndex">
             <xsl:variable name="parentName" select="local-name(..)"/>
-            <xsl:value-of select="count(preceding::*[local-name(..) eq $parentName])"/><!-- zero-based -->
+            <xsl:value-of select="count(preceding::*[local-name() eq $parentName])"/><!-- zero-based -->
         </xsl:variable>
     
         <xsl:variable name="parentReference">
@@ -987,10 +1011,11 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:variable>
-    
+
         <xsl:variable name="methodPrefix">
             <xsl:choose>
-                <xsl:when test="$isInMFNodeList">
+                <!-- since we are initializing methods with the full value in the .x3d source, only need 'add' method for MFNode -->
+                <xsl:when test="$isInMFNodeList"><!-- not ($x3dType = 'MFNode') --> <!-- not starts-with($type,'MF') -->
                     <xsl:text>add</xsl:text>
                 </xsl:when>
                 <xsl:otherwise>
@@ -1022,15 +1047,19 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
             <xsl:text>*** debug: processing element </xsl:text>
             <xsl:value-of select="$elementReference"/>
             <xsl:text> with parent </xsl:text>
-            <xsl:value-of select="$parentReference"/>                
-            <xsl:text>, @containerField=</xsl:text>
-            <xsl:value-of select="@containerField"/>
+            <xsl:value-of select="$parentReference"/>      
+            <xsl:if test="(string-length(@containerField) gt 0)">
+                <xsl:text>, @containerField=</xsl:text>
+                <xsl:value-of select="@containerField"/>
+            </xsl:if>          
             <xsl:if test="(string-length($expectedContainerField) gt 0)">
                 <xsl:text>, $expectedContainerField=</xsl:text>
                 <xsl:value-of select="$expectedContainerField"/>
             </xsl:if>
-            <xsl:text>, and methodName </xsl:text>
-            <xsl:value-of select="$methodName"/>
+            <xsl:if test="(local-name() ne 'ROUTE')">
+                <xsl:text>, methodName </xsl:text>
+                <xsl:value-of select="$methodName"/>
+            </xsl:if>
         </xsl:message>
         
         <!-- create node instance -->
@@ -1041,15 +1070,16 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
         <xsl:value-of select="$elementReference"/>
         <xsl:text>;</xsl:text>
         
-        <!-- add to parent -->
+        <!-- add to parent node -->
         <xsl:text>&#10;</xsl:text>
         <xsl:text>    </xsl:text>
         <xsl:value-of select="$parentReference"/>
         <xsl:text>.</xsl:text>
         <xsl:value-of select="$methodName"/>
-        <xsl:text>(</xsl:text>
+        <xsl:text>(&amp;</xsl:text>
         <xsl:value-of select="$elementReference"/>
         <xsl:text>);</xsl:text>
+        <xsl:text> // add to parent</xsl:text>
         
         <!-- debug
         <xsl:message>
@@ -1703,6 +1733,7 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
                 </xsl:when>
             </xsl:choose>
         </xsl:if>
+        
     </xsl:template>
 
     <xsl:template name="fieldNameNormalizedPython">
@@ -2739,7 +2770,8 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
             
             <xsl:variable name="attributeMethodPrefix">
                 <xsl:choose>
-                    <xsl:when test="starts-with($attributeType, 'MF')">
+                <!-- since we are initializing methods with the full value in the .x3d source, 'add' methods not needed -->
+                <xsl:when test="false()"><!-- not $isInMFNodeList --> <!-- not starts-with($type,'MF') -->
                         <xsl:text>add</xsl:text>
                     </xsl:when>
                     <xsl:otherwise>
@@ -4204,9 +4236,9 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
           <xsl:value-of select="substring-before($inputString,',')"/>
           <xsl:choose>
             <xsl:when test="(($index mod $tupleSize) eq 0)">
-                 <xsl:text>)</xsl:text>
+                 <xsl:text>}</xsl:text>
                  <xsl:if test="contains(substring-after($inputString,','),',')">
-                     <xsl:text>,(</xsl:text>
+                     <xsl:text>,{</xsl:text>
                  </xsl:if>
             </xsl:when>
             <xsl:otherwise>

@@ -4876,6 +4876,22 @@ Recommended tools:
                         <xsl:text>'</xsl:text>
                     </xsl:message>
                 </xsl:when>
+                <xsl:when test="(local-name(..)='TimeSensor') and ((local-name()='startTime') or (local-name()='stopTime') or (local-name()='pauseTime') or (local-name()='resumeTime'))">
+                    <!-- omit output value -->
+                    <xsl:message>
+                        <xsl:text disable-output-escaping="yes">*** remove transient value in field, timestamps always vary at user runtime: &lt;</xsl:text>
+                        <xsl:value-of select="local-name(..)"/>
+                        <xsl:text> DEF='</xsl:text>
+                        <xsl:value-of select="../@DEF"/>
+                        <xsl:text> </xsl:text>
+                        <xsl:value-of select="local-name()"/>
+                        <xsl:text>='</xsl:text>
+                        <xsl:value-of select="."/>
+                        <xsl:text disable-output-escaping="yes">'/&gt;</xsl:text>
+                        <xsl:text> omitted</xsl:text>
+                    </xsl:message>
+                </xsl:when>
+                
                 <xsl:otherwise>
         
             <!-- attribute of interest found, show it -->
