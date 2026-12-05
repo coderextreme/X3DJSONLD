@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+
 def scan_directory(dirname):
     if dirname:
         for item in os.scandir(dirname):

@@ -29,8 +29,9 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE
 '''
 
-import sys
 import re
+import sys
+
 from bs4 import BeautifulSoup
 
 # Convert HTML to C/C++/C# by capturing <pre>'s from sys.stdin.  Result C/C++/C# written to sys.stdout

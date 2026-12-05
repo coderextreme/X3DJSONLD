@@ -1,7 +1,6 @@
-import xml.etree.ElementTree
-import sys
-import re
 import datetime
+import sys
+import xml.etree.ElementTree
 
 #"""
 #Web3D Consortium Open-Source License for Models and Software
@@ -196,15 +195,7 @@ class ClassPrinter:
                 try:  # default value
                     if field.get("type") == "SFString":
                         str += '\t\t\t\t\t\t"default":'+'"'+field.get("default")+'",\n'
-                    elif field.get("type") == "SFBool":
-                        str += '\t\t\t\t\t\t"default":'+field.get("default")+',\n'
-                    elif field.get("type") == "SFDouble":
-                        str += '\t\t\t\t\t\t"default":'+field.get("default")+',\n'
-                    elif field.get("type") == "SFTime":
-                        str += '\t\t\t\t\t\t"default":'+field.get("default")+',\n'
-                    elif field.get("type") == "SFFloat":
-                        str += '\t\t\t\t\t\t"default":'+field.get("default")+',\n'
-                    elif field.get("type") == "SFInt32":
+                    elif field.get("type") == "SFBool" or field.get("type") == "SFDouble" or field.get("type") == "SFTime" or field.get("type") == "SFFloat" or field.get("type") == "SFInt32":
                         str += '\t\t\t\t\t\t"default":'+field.get("default")+',\n'
                     elif field.get("type") == "SFNode":
                         str += '__TODO__"\n'
@@ -218,47 +209,23 @@ class ClassPrinter:
                 str += '\t\t\t\t\t\t"type":"'
                 if field.get("type") == "SFBool":
                     str += 'boolean"\n'
-                elif field.get("type") == "SFDouble":
-                    str += 'number"\n'
-                elif field.get("type") == "SFTime":
-                    str += 'number"\n'
-                elif field.get("type") == "SFFloat":
+                elif field.get("type") == "SFDouble" or field.get("type") == "SFTime" or field.get("type") == "SFFloat":
                     str += 'number"\n'
                 elif field.get("type") == "SFInt32":
                     str += 'integer"\n'
                 elif field.get("type") == "SFNode":
                     str += 'object"\n'
-                elif field.get("type") == "SFString":
-                    str += 'string"\n'
-                elif field.get("type") == "MFString" and field.get("name") == "type":
+                elif field.get("type") == "SFString" or field.get("type") == "MFString" and field.get("name") == "type":
                     str += 'string"\n'
                 else:
                     str += 'array",\n'
-            if field.get("type") == "SFBool":
-                pass
-            elif field.get("type") == "SFDouble":
-                pass
-            elif field.get("type") == "SFTime":
-                pass
-            elif field.get("type") == "SFFloat":
-                pass
-            elif field.get("type") == "SFInt32":
-                pass
-            elif field.get("type") == "SFNode":
-                pass
-            elif field.get("type") == "SFString":
-                pass
-            elif field.get("type") == "MFString" and field.get("name") == "type":
+            if field.get("type") == "SFBool" or field.get("type") == "SFDouble" or field.get("type") == "SFTime" or field.get("type") == "SFFloat" or field.get("type") == "SFInt32" or field.get("type") == "SFNode" or field.get("type") == "SFString" or field.get("type") == "MFString" and field.get("name") == "type":
                 pass
             else:
                 str += '\t\t\t\t\t\t"$comment":"'+field.get("type")+' '+field.get("accessType")+'",\n'
                 str += '\t\t\t\t\t\t"type":"'
                 str += 'array",\n'
-                if field.get(namesyn).endswith("url") or field.get(namesyn).endswith("Url"):
-                    str += '\t\t\t\t\t\t"minItems" : 1,\n'
-                elif field.get(namesyn) == "ROUTE":
-                    str += '\t\t\t\t\t\t"minItems" : 1,\n'
-                elif field.get(namesyn) == "Scene":
+                if field.get(namesyn).endswith("url") or field.get(namesyn).endswith("Url") or field.get(namesyn) == "ROUTE" or field.get(namesyn) == "Scene":
                     str += '\t\t\t\t\t\t"minItems" : 1,\n'
                 elif field.get("type") == "SFVec2f":
                     str += '\t\t\t\t\t\t"minItems" : 2,\n'

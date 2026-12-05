@@ -1,6 +1,6 @@
-import json
 import re
-from typing import Dict, Any, Union, List
+from typing import Any
+
 
 class JSONSchemaToTreeSitterConverter:
     def __init__(self):
@@ -30,7 +30,7 @@ class JSONSchemaToTreeSitterConverter:
         }
         return primitive_mappings.get(type_name, 'token()')
 
-    def _process_object_schema(self, schema: Dict[str, Any], name: str) -> List[str]:
+    def _process_object_schema(self, schema: dict[str, Any], name: str) -> list[str]:
         object_rules = []
         type_name = self._sanitize_identifier(name)
         required_props = schema.get('required', [])
@@ -49,14 +49,14 @@ class JSONSchemaToTreeSitterConverter:
         object_rules.extend(prop_rules)
         return object_rules
 
-    def _resolve_schema_type(self, schema: Union[Dict[str, Any], List[Dict[str, Any]]]) -> str:
+    def _resolve_schema_type(self, schema: dict[str, Any] | list[dict[str, Any]]) -> str:
         if isinstance(schema, list):
             return schema[0].get('type', 'any')
         if '$ref' in schema:
             return self._sanitize_identifier(schema['$ref'].split('/')[-1])
         return schema.get('type', 'any')
 
-    def _generate_property_rule(self, schema: Dict[str, Any], rule_name: str, type_name: str, is_required: bool = False) -> List[str]:
+    def _generate_property_rule(self, schema: dict[str, Any], rule_name: str, type_name: str, is_required: bool = False) -> list[str]:
         prop_rules = []
         if type_name == 'object':
             object_rules = self._process_object_schema(schema, rule_name)
@@ -76,7 +76,7 @@ class JSONSchemaToTreeSitterConverter:
         prop_rules.append(prop_rule)
         return prop_rules
 
-    def convert(self, json_schema: Dict[str, Any]) -> str:
+    def convert(self, json_schema: dict[str, Any]) -> str:
         self.grammar_rules = []
         root_type = self._resolve_schema_type(json_schema)
         root_name = self._sanitize_identifier(json_schema.get('title', 'root'))

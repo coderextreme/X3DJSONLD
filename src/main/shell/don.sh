@@ -16,7 +16,7 @@ pushd ../java
 echo "$CLASSPATH"
 javac -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java
 popd
-export DONPATH=net/x3djsonld
+export DONPATH=net/x3djsail
 X3DFILES=($(ls -1 "$@" | grep -v intermediate | grep -v "\.new"))
 echo $X3DFILES
 

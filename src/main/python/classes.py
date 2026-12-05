@@ -1,5 +1,7 @@
-from bs4 import BeautifulSoup
 import re
+
+from bs4 import BeautifulSoup
+
 
 class ClassPrinter:
     def __init__(self, node, metaInfo):
@@ -93,6 +95,6 @@ f = open("../graaljs/net/coderextreme/personal/X3Dautoclass.js", "w")
 f.write(code)
 f.close()
 
-f = open("../graaljs/net/x3djsonld/data/X3Dautoclass.js", "w")
+f = open("../graaljs/net/x3djsail/data/X3Dautoclass.js", "w")
 f.write(code)
 f.close()

@@ -1,5 +1,6 @@
-import xml.etree.ElementTree
 import re
+import xml.etree.ElementTree
+
 
 class ClassPrinter:
     def __init__(self, node, metaInfo):
@@ -91,11 +92,7 @@ class ClassPrinter:
                             pass
                         else:
                             acceptableType = "X3DNode[]"
-                    elif acceptableType in ("RigidBody") and field.get("name") == "bodies":
-                        acceptableType = "X3DNode[]"
-                    elif acceptableType in ("X3DNode") and field.get("name") == "data":
-                        acceptableType = "X3DNode[]"
-                    elif acceptableType in ("X3DMetadataObject") and field.get("name") == "value":
+                    elif acceptableType in ("RigidBody") and field.get("name") == "bodies" or acceptableType in ("X3DNode") and field.get("name") == "data" or acceptableType in ("X3DMetadataObject") and field.get("name") == "value":
                         acceptableType = "X3DNode[]"
                     #elif acceptableType in ("X3DComposableVolumeRenderStyleNode", "X3DNBodyCollidableNode", "X3DSingleTextureCoordinateNode", "X3DSingleTextureNode", "X3DTexture2DNode", "X3DVolumeRenderStyleNode"):
                     elif acceptableType in ("MFNode") and self.node.get('name') == "Scene":

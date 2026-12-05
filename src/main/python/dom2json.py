@@ -1,6 +1,6 @@
-import xml.etree.ElementTree as ET
-import sys
 import json
+import sys
+import xml.etree.ElementTree as ET
 
 PY3 = sys.version_info[0] == 3
 

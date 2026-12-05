@@ -1,6 +1,8 @@
 import json
 import sys
+
 from x3d import *
+
 
 def parse_dict(value, class_name):
     kwargs = {}

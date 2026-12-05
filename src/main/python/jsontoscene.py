@@ -1,12 +1,15 @@
-from x3d import *
 import json
+import numbers
 import pprint
-from xml.etree import ElementTree as ET
+
+from x3d import *
+
+from X3DaccessTypes import X3dAccessTypesLookup
 from X3Dautoclass import X3dClassLookup
+
 # from X3DfieldTypes import X3dFieldTypesLookup
 from X3Dmethods import X3dMethodLookup
-from X3DaccessTypes import X3dAccessTypesLookup
-import numbers
+
 #def etree_to_dict(t):
 #    if type(t) is ET.ElementTree:
 #        return etree_to_dict(t.getroot())
@@ -25,13 +28,7 @@ import numbers
 # pprint.pprint(dictionary)
 
 def buildJson(parentprop=None, prop=None, value=None, childprop=None, childvalue=None, indent=0):
-    if isinstance(value, str):
-        #print(" " * indent, value)
-        jsonout = value
-    elif isinstance(value, int):
-        #print(" " * indent, value)
-        jsonout = value
-    elif isinstance(value, float):
+    if isinstance(value, str) or isinstance(value, int) or isinstance(value, float):
         #print(" " * indent, value)
         jsonout = value
     elif isinstance(value, list):
@@ -75,7 +72,7 @@ def buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent=
                     print("1. Trying to set comment %s = %s" % (x, o))
                     comment = Comment(o)
                     # TODO, this should append to children
-                    setattr(x3dout, "children", comment)
+                    x3dout.children = comment
                 elif x in ("JSON schema", "encoding", "@xsd:noNamespaceSchemaLocation"):
                     continue
                 elif x.startswith("-") or x.startswith("@"):
@@ -88,7 +85,6 @@ def buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent=
                                 setattr(x3dout, x, field);
                     except (X3DTypeError, KeyError):
                         print("Error: %s.%s.%s not found" % (x3dout, x, field))
-                        pass
                 elif tag is not None and not isinstance(tag, numbers.Real) and not tag.startswith("-") and not tag.startswith("@"):
                     print("3. Trying to set %s %s %s %s" % (tag, propertyname, x, o))
                     if X3dMethodLookup[tag] is not None:

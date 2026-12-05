@@ -1,9 +1,7 @@
-import xml.etree.ElementTree
-import xml.etree.ElementTree as ET
-import sys
 import re
-import datetime
-import pprint
+import sys
+import xml.etree.ElementTree
+
 
 def isString(obj):
         return isinstance(obj, str)

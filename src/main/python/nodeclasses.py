@@ -1,5 +1,7 @@
-from bs4 import BeautifulSoup
 import re
+
+from bs4 import BeautifulSoup
+
 
 class ClassPrinter:
     def __init__(self, node, metaInfo):

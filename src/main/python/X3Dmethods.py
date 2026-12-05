@@ -1,6 +1,4 @@
 from x3d import *
-from X3Dautoclass import X3dClassLookup
-
 
 X3dMethodLookup = {
 "AcousticProperties" : {

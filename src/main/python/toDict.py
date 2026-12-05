@@ -1,6 +1,5 @@
-from pprint import pprint
-from xml.etree import ElementTree as ET
 from collections import defaultdict
+from xml.etree import ElementTree as ET
 
 # code is from
 # https://stackoverflow.com/questions/7684333/converting-xml-to-dictionary-using-elementtree

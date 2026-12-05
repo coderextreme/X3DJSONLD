@@ -1,6 +1,7 @@
-import os
-from jschon import create_catalog, JSON, JSONSchema
 import json
+import os
+
+from jschon import JSON, JSONSchema, create_catalog
 
 create_catalog('2020-12')
 

@@ -1,6 +1,8 @@
 import json
+
 from x3d import *
 from x3d import _X3DNode
+
 
 class JSON_X3D(X3D):
     def parseJSON(self, data):
@@ -179,7 +181,7 @@ class JSON_Viewpoint(Viewpoint):
             self.DEF = data["@DEF"]
         if '@centerOfRotation' in data:
             self.centerOfRotation = JSON_SFVec3f()
-            self.centerOfRotation.parseJSON((data["@centerOfRotation"]))
+            self.centerOfRotation.parseJSON(data["@centerOfRotation"])
         if '@description' in data:
             self.description = data["@description"]
         if '@position' in data:

@@ -1,9 +1,11 @@
+import random
+import time
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pynari as anari
-import random
-import time
 from matplotlib.backend_bases import TimerBase
+
 
 def has_method(o, name):
     return callable(getattr(o, name, None))

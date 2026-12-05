@@ -1,5 +1,6 @@
-import sys
 import json
+import sys
+
 import schemaparser30
 
 try:

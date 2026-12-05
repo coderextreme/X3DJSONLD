@@ -1,10 +1,5 @@
-import sys
 import json
-import schemaparser30
-import schemaparser31
-import schemaparser32
-import schemaparser33
-import schemaparser40
+import sys
 
 jsobj = json.loads(sys.stdin.read())
 version = jsobj["X3D"]["@version"].replace(".", "")

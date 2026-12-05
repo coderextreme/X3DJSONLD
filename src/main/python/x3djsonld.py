@@ -2,8 +2,9 @@
 print("#", end=" ")   # comment out output created by importing x3d (see below)
 import json
 import sys
+
 from x3d import *
-from x3d import SFBool
+
 # from x3d import _X3DBoundedObject
 
 def getField(grandparent, parent):
@@ -11,7 +12,7 @@ def getField(grandparent, parent):
         
     try:
         cls = eval(grandparent)()
-    except NameError as ne:
+    except NameError:
         cls = list
     if cls != list:
         fields = cls.FIELD_DECLARATIONS()
@@ -22,7 +23,7 @@ def getField(grandparent, parent):
                 if field[0] == parent and (fieldInfo["fieldType"].startswith("MF") or fieldInfo["fieldType"].startswith("SF")):
                     fieldInfo["tupleSize"] = fieldInfo["fieldClass"].TUPLE_SIZE()
                     break
-            except AttributeError as ae:
+            except AttributeError:
                 #print("AE "+ae, file=sys.stderr)
                 pass
     #if fieldInfo["tupleSize"] > 1:
@@ -65,11 +66,7 @@ def parseArray(lead, trail, grandparent, parent, data, indent, fieldType=None):
             out += '"'
             # print(parent+" "+string, file=sys.stderr)
         else:
-            if fieldType in ("MFFloat"):
-                out += "float("+str(d)+")"
-            elif fieldType in ("MFRotation"):
-                out += "float("+str(d)+")"
-            elif fieldType in ("MFDouble"):
+            if fieldType in ("MFFloat") or fieldType in ("MFRotation") or fieldType in ("MFDouble"):
                 out += "float("+str(d)+")"
             elif fieldType in ("MFInt32"):
                 out += ""+str(d)+""
@@ -81,16 +78,8 @@ def parseArray(lead, trail, grandparent, parent, data, indent, fieldType=None):
         els += 1
         if (tupleSize > 1) and ((tuplecount % tupleSize) == (tupleSize - 1)):
             out += ")"
-        if parent in ("meta") and els < lendata:
+        if parent in ("meta") and els < lendata or parent in ("unit") or parent in ("field") and els < lendata or parent in ("component") or (isinstance(d, dict) or isinstance(d, bool) or isinstance(d, str) or isinstance(d, float) or isinstance(d, int))  and els < lendata:
             out += ","
-        elif parent in ("unit"):
-            out += ","
-        elif parent in ("field") and els < lendata:
-            out += ","
-        elif parent in ("component"):
-            out += ","
-        elif (isinstance(d, dict) or isinstance(d, bool) or isinstance(d, str) or isinstance(d, float) or isinstance(d, int))  and els < lendata:
-                out += ","
         # out += "# KEY3 "+fieldType+" COUNT "+str(tuplecount)+" SIZE "+str(tupleSize)+" "
         if parent in ("head", "meta", "unit", "component", "field", "fieldValue", "connect") and isinstance(d, dict):
             out += "\n"
@@ -160,10 +149,7 @@ def parseObject(parent, data,indent):
             out += "\n"+key
             if key in ("left", "right", "top", "bottom", "front", "back"):
                 out += "Texture"
-            if key in ("fontStyle", "physics", "color", "colorRamp", "normal", "geometry", "appearance", "material", "texture", "textureTransform", "fontStyle", "source", "texCoord", "coord", "skeleton", "viewpoints", "skin", "displacers", "sites", "parts", "displacements", "segments", "shaders", "programs", "texture", "left", "right", "top", "bottom", "front", "back"):
-                out += "="
-            elif key not in ("X3D", "GeoElevationGrid", "ForcePhysicsModel", "WindPhysicsModel", "BoundedPhysicsModel", "AudioClip", "LOD", "PositionInterpolator", "Extrusion", "TextureCoordinate", "MultiTextureCoordinate", "Normal", "FontStyle", "ComposedShader", "ImageTexture", "ShaderProgram", "ShaderPart", "ComposedCubeMapTexture", "WorldInfo", "NavigationInfo", "Viewpoint", "Background", "Transform", "Shape", "Sphere", "Appearance", "Material", "Box", "Group", "Script", "Text", "PixelTexture", "IndexedTriangleSet", "IndexedFaceSet", "HAnimDisplacer", "HAnimSite", "HAnimJoint", "HAnimSegment", "HAnimHumanoid", "ParticleSystem", "ExplosionEmitter", "PointEmitter", "PolylineEmitter", "SurfaceEmitter", "ConeEmitter", "VolumeEmitter", "GeoLOD", "GeoOrigin", "ClipPlane", "MetadataBoolean", "MetadataInteger", "MetadataDouble", "MetadataFloat", "MetadataString", "MetadataSet", "ViewpointGroup", "ProtoInstance", "ProtoDeclare", "ExternProtoDeclare", "TouchSensor", "ProgramShader", "VisibilitySensor", "TimeSensor", "PlaneSensor", "Switch", "Layer", "LineProperties", "AcousticProperties", "Sound", "Cylinder", "ROUTE", "PhysicalMaterial", "ColorRGBA", "Color", "CoordinateInterpolator", "Coordinate", "TextureBackground", "Collision", "LineSet", "IndexedLineSet", "Inline", "Anchor", "TextureTransform", "OrientationInterpolator", "ListenerPointSource", "Cone", "LayerSet", "ProximitySensor", "StringSensor", "IMPORT", "EXPORT", "PointLight", "DirectionalLight", "ChannelSplitter", "ChannelMerger", "BooleanFilter", "BooleanToggle", "BiquadFilter", "Fog", "SpotLight", "MovieTexture", "BooleanSequencer", "IntegerSequencer", "Billboard", "LayoutLayer", "Disk2D", "OrthoViewpoint", "GeoViewpoint", "GeoPositionInterpolator", "TextureProperties", "ColorInterpolator", "StreamAudioDestination", "SpatialSound", "Analyser", "Gain", "ChannelSelector", "Convolver", "Delay", "DynamicsCompressor", "WaveShaper", "BufferAudioSource", "StreamAudioSource", "MicrophoneSource", "OscillatorSource", "Rectangle2D", "ScalarInterpolator", "CADLayer", "CADAssembly", "CADPart", "CADFace", "EspduTransform", "ReceiverPdu", "SignalPdu", "TransmitterPdu", "DISEntityManager", "DISEntityTypeMapping", "LoadSensor", "GeoMetadata", "ImageCubeMapTexture", "ImageTexture3D", "PackagedShader"):
-
+            if key in ("fontStyle", "physics", "color", "colorRamp", "normal", "geometry", "appearance", "material", "texture", "textureTransform", "fontStyle", "source", "texCoord", "coord", "skeleton", "viewpoints", "skin", "displacers", "sites", "parts", "displacements", "segments", "shaders", "programs", "texture", "left", "right", "top", "bottom", "front", "back") or key not in ("X3D", "GeoElevationGrid", "ForcePhysicsModel", "WindPhysicsModel", "BoundedPhysicsModel", "AudioClip", "LOD", "PositionInterpolator", "Extrusion", "TextureCoordinate", "MultiTextureCoordinate", "Normal", "FontStyle", "ComposedShader", "ImageTexture", "ShaderProgram", "ShaderPart", "ComposedCubeMapTexture", "WorldInfo", "NavigationInfo", "Viewpoint", "Background", "Transform", "Shape", "Sphere", "Appearance", "Material", "Box", "Group", "Script", "Text", "PixelTexture", "IndexedTriangleSet", "IndexedFaceSet", "HAnimDisplacer", "HAnimSite", "HAnimJoint", "HAnimSegment", "HAnimHumanoid", "ParticleSystem", "ExplosionEmitter", "PointEmitter", "PolylineEmitter", "SurfaceEmitter", "ConeEmitter", "VolumeEmitter", "GeoLOD", "GeoOrigin", "ClipPlane", "MetadataBoolean", "MetadataInteger", "MetadataDouble", "MetadataFloat", "MetadataString", "MetadataSet", "ViewpointGroup", "ProtoInstance", "ProtoDeclare", "ExternProtoDeclare", "TouchSensor", "ProgramShader", "VisibilitySensor", "TimeSensor", "PlaneSensor", "Switch", "Layer", "LineProperties", "AcousticProperties", "Sound", "Cylinder", "ROUTE", "PhysicalMaterial", "ColorRGBA", "Color", "CoordinateInterpolator", "Coordinate", "TextureBackground", "Collision", "LineSet", "IndexedLineSet", "Inline", "Anchor", "TextureTransform", "OrientationInterpolator", "ListenerPointSource", "Cone", "LayerSet", "ProximitySensor", "StringSensor", "IMPORT", "EXPORT", "PointLight", "DirectionalLight", "ChannelSplitter", "ChannelMerger", "BooleanFilter", "BooleanToggle", "BiquadFilter", "Fog", "SpotLight", "MovieTexture", "BooleanSequencer", "IntegerSequencer", "Billboard", "LayoutLayer", "Disk2D", "OrthoViewpoint", "GeoViewpoint", "GeoPositionInterpolator", "TextureProperties", "ColorInterpolator", "StreamAudioDestination", "SpatialSound", "Analyser", "Gain", "ChannelSelector", "Convolver", "Delay", "DynamicsCompressor", "WaveShaper", "BufferAudioSource", "StreamAudioSource", "MicrophoneSource", "OscillatorSource", "Rectangle2D", "ScalarInterpolator", "CADLayer", "CADAssembly", "CADPart", "CADFace", "EspduTransform", "ReceiverPdu", "SignalPdu", "TransmitterPdu", "DISEntityManager", "DISEntityTypeMapping", "LoadSensor", "GeoMetadata", "ImageCubeMapTexture", "ImageTexture3D", "PackagedShader"):
                 out += "="
             elif parent in ("head") and key in ("children"):
                 pass
@@ -211,18 +197,9 @@ def parseObject(parent, data,indent):
                 out += parseArray("[", "\n", parent, key, v,indent+1, fieldType)
             elif key in ("meta", "unit", "component"):
                 out += ""
-                pass
-            elif key in ("vertexCount", "range", "children", "url", "frontUrl", "backUrl", "bottomUrl", "topUrl", "leftUrl", "rightUrl", "key", "url", "justify", "string", "field", "fieldValue", "connect", "image", "avatarSize", "skyAngle", "groundAngle", "skinCoordWeight", "skinCoordIndex", "colorIndex", "texCoordIndex", "normalIndex", "coordIndex", "family", "stiffness", "llimit", "ulimit", "info", "physics", "skeleton", "viewpoints", "skin", "displacers", "sites", "segments", "parts", "shaders", "programs"):
+            elif key in ("vertexCount", "range", "children", "url", "frontUrl", "backUrl", "bottomUrl", "topUrl", "leftUrl", "rightUrl", "key", "url", "justify", "string", "field", "fieldValue", "connect", "image", "avatarSize", "skyAngle", "groundAngle", "skinCoordWeight", "skinCoordIndex", "colorIndex", "texCoordIndex", "normalIndex", "coordIndex", "family", "stiffness", "llimit", "ulimit", "info", "physics", "skeleton", "viewpoints", "skin", "displacers", "sites", "segments", "parts", "shaders", "programs") or key in ("vector", "groundColor", "skyColor", "spine", "crossSection", "point") or key in ("displacements") or key in ("colorRamp"):
                 out += parseArray("[", "]", parent, key, v,indent+1, fieldType)
-            elif key in ("vector", "groundColor", "skyColor", "spine", "crossSection", "point"):
-                out += parseArray("[", "]", parent, key, v,indent+1, fieldType)
-            elif key in ("displacements"):
-                out += parseArray("[", "]", parent, key, v,indent+1, fieldType)
-            elif key in ("colorRamp"):
-                out += parseArray("[", "]", parent, key, v,indent+1, fieldType)
-            elif key in ("scale"):
-                out += parseArray("(", ")", parent, key, v,indent+1, fieldType)
-            elif key in ("translation", "rotation"):
+            elif key in ("scale") or key in ("translation", "rotation"):
                 out += parseArray("(", ")", parent, key, v,indent+1, fieldType)
             elif key in ("value") and "@type" in data:
                 # print("TYPE "+data["@type"], file=sys.stderr)
@@ -242,9 +219,7 @@ def parseObject(parent, data,indent):
                     out += parseArray("(", ")", parent, key, v,indent+1, fieldType)
                 #elif len(v) == 1 and (isinstance(v[0], float) or isinstance(v[0], int)):
                 #    out += parseArray("", "", parent, key, v,indent+1, fieldType)
-                elif fieldType in ("MFInt32", "MFFloat", "MFString"):
-                    out += parseArray("[", "]", parent, key, v,indent+1, fieldType)
-                elif fieldType.startswith("MF"):
+                elif fieldType in ("MFInt32", "MFFloat", "MFString") or fieldType.startswith("MF"):
                     out += parseArray("[", "]", parent, key, v,indent+1, fieldType)
                 elif parent in ("ProtoInterface", "field", "Script"):
                     out += parseArray("(", ")", parent, key, v,indent+1, fieldType)

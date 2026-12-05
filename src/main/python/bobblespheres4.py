@@ -1,8 +1,9 @@
+import random
+import time
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pynari as anari
-import random
-import time
 from matplotlib.animation import FuncAnimation
 
 if anari.has_cuda_capable_gpu():

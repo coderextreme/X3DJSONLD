@@ -39,7 +39,7 @@ import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import Any
 
 
 class Severity(str, Enum):
@@ -54,11 +54,11 @@ class Diagnostic:
     rule: str
     path: str
     message: str
-    expected: Optional[str] = None
-    actual: Optional[str] = None
-    suggestion: Optional[str] = None
+    expected: str | None = None
+    actual: str | None = None
+    suggestion: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = {
             "severity": self.severity.value,
             "rule": self.rule,
@@ -79,16 +79,16 @@ class X3DFieldSpec:
     name: str
     type: str
     access_type: str
-    synonym: Optional[str] = None
-    min_inclusive: Optional[float] = None
-    max_inclusive: Optional[float] = None
-    min_exclusive: Optional[float] = None
-    max_exclusive: Optional[float] = None
-    min_items: Optional[int] = None
-    max_items: Optional[int] = None
-    acceptable_node_types: Optional[List[str]] = None
-    enums: Optional[List[str]] = None
-    default: Optional[str] = None
+    synonym: str | None = None
+    min_inclusive: float | None = None
+    max_inclusive: float | None = None
+    min_exclusive: float | None = None
+    max_exclusive: float | None = None
+    min_items: int | None = None
+    max_items: int | None = None
+    acceptable_node_types: list[str] | None = None
+    enums: list[str] | None = None
+    default: str | None = None
 
 
 @dataclass
@@ -96,15 +96,15 @@ class X3DNodeSpec:
     name: str
     category: str  # "ConcreteNode", "Statement", "AbstractNodeType"
     appinfo: str
-    ancestors: List[str]
-    fields: Dict[str, X3DFieldSpec] = field(default_factory=dict)
-    container_fields: Dict[str, List[str]] = field(default_factory=dict)
+    ancestors: list[str]
+    fields: dict[str, X3DFieldSpec] = field(default_factory=dict)
+    container_fields: dict[str, list[str]] = field(default_factory=dict)
 
 
 class X3DUOMModel:
     """Precomputes and indexes X3DUOM XML for high-performance semantic validation."""
 
-    VECTOR_DIMS: Dict[str, int] = {
+    VECTOR_DIMS: dict[str, int] = {
         "SFVec2f": 2, "SFVec2d": 2, "MFVec2f": 2, "MFVec2d": 2,
         "SFVec3f": 3, "SFVec3d": 3, "MFVec3f": 3, "MFVec3d": 3,
         "SFColor": 3, "MFColor": 3,
@@ -113,28 +113,28 @@ class X3DUOMModel:
         "SFMatrix4f": 16, "SFMatrix4d": 16
     }
 
-    def __init__(self, xml_source: Union[str, ET.Element]):
+    def __init__(self, xml_source: str | ET.Element):
         if isinstance(xml_source, str):
             tree = ET.parse(xml_source)
             self.root = tree.getroot()
         else:
             self.root = xml_source
 
-        self.nodes: Dict[str, X3DNodeSpec] = {}
-        self.concrete_names: Set[str] = set()
-        self.statement_names: Set[str] = set()
-        self.descendants_map: Dict[str, Set[str]] = {}
+        self.nodes: dict[str, X3DNodeSpec] = {}
+        self.concrete_names: set[str] = set()
+        self.statement_names: set[str] = set()
+        self.descendants_map: dict[str, set[str]] = {}
         self._build_model()
 
     def _build_model(self) -> None:
-        raw_elements: Dict[str, ET.Element] = {}
+        raw_elements: dict[str, ET.Element] = {}
         for tag in ("AbstractNodeType", "AbstractObjectType", "ConcreteNode", "Statement"):
             for el in self.root.iter(tag):
                 raw_elements[el.get("name", "")] = el
 
         # 1. Resolve ancestor hierarchy
-        def get_ancestors(name: str) -> List[str]:
-            res: List[str] = []
+        def get_ancestors(name: str) -> list[str]:
+            res: list[str] = []
             el = raw_elements.get(name)
             if el is not None:
                 for tag in ("Inheritance", "AdditionalInheritance"):
@@ -234,7 +234,7 @@ class X3DUOMModel:
 
             self.nodes[name] = node_spec
 
-    def is_compatible_child(self, parent_node: str, container_field: str, child_node: str) -> Tuple[bool, List[str]]:
+    def is_compatible_child(self, parent_node: str, container_field: str, child_node: str) -> tuple[bool, list[str]]:
         """Check if child_node is valid inside parent_node's container_field."""
         spec = self.nodes.get(parent_node)
         if not spec:
@@ -268,12 +268,12 @@ class X3DValidator:
 
     def __init__(self, model: X3DUOMModel):
         self.model = model
-        self.diagnostics: List[Diagnostic] = []
-        self.symbol_table: Dict[str, Dict[str, Any]] = {}  # def_name -> {type, path, body}
+        self.diagnostics: list[Diagnostic] = []
+        self.symbol_table: dict[str, dict[str, Any]] = {}  # def_name -> {type, path, body}
         # proto name -> {field name -> X3DFieldSpec}, from ProtoDeclare / ExternProtoDeclare
-        self.proto_decls: Dict[str, Dict[str, X3DFieldSpec]] = {}
+        self.proto_decls: dict[str, dict[str, X3DFieldSpec]] = {}
 
-    def validate(self, json_data: Any) -> List[Diagnostic]:
+    def validate(self, json_data: Any) -> list[Diagnostic]:
         self.diagnostics = []
         self.symbol_table = {}
         self.proto_decls = {}
@@ -334,7 +334,7 @@ class X3DValidator:
             for i, item in enumerate(obj):
                 self._collect_symbols(item, f"{path}[{i}]")
 
-    def _validate_node(self, obj: Any, path: str, parent_node: Optional[str], parent_container: Optional[str]) -> None:
+    def _validate_node(self, obj: Any, path: str, parent_node: str | None, parent_container: str | None) -> None:
         if isinstance(obj, dict):
             for node_name, node_body in obj.items():
                 cur_path = f"{path}.{node_name}"
@@ -411,7 +411,7 @@ class X3DValidator:
             for i, item in enumerate(obj):
                 self._validate_node(item, f"{path}[{i}]", parent_node, parent_container)
 
-    def _validate_node_properties(self, node_name: str, body: Dict[str, Any], path: str) -> None:
+    def _validate_node_properties(self, node_name: str, body: dict[str, Any], path: str) -> None:
         spec = self.model.nodes.get(node_name)
         if not spec:
             return
@@ -455,7 +455,7 @@ class X3DValidator:
                     ))
 
             # A USE node should not define field properties (only @USE, optional @containerField, and #comment)
-            illegal_keys = [k for k in body.keys() if k not in ("@USE", "@containerField", "#comment", "-children")]
+            illegal_keys = [k for k in body if k not in ("@USE", "@containerField", "#comment", "-children")]
             if illegal_keys:
                 self.diagnostics.append(Diagnostic(
                     severity=Severity.WARNING,
@@ -643,12 +643,12 @@ class X3DValidator:
                 ))
 
     @staticmethod
-    def _field_specs_from_decls(decls: Any) -> Dict[str, X3DFieldSpec]:
+    def _field_specs_from_decls(decls: Any) -> dict[str, X3DFieldSpec]:
         """Turn a JSON 'field' declaration list (Script, ProtoInterface, ExternProtoDeclare)
         into {name: X3DFieldSpec}."""
         if isinstance(decls, dict):
             decls = [decls]
-        out: Dict[str, X3DFieldSpec] = {}
+        out: dict[str, X3DFieldSpec] = {}
         if not isinstance(decls, list):
             return out
         for d in decls:
@@ -667,7 +667,7 @@ class X3DValidator:
         return out
 
     @classmethod
-    def _declared_fields(cls, body: Any) -> Dict[str, X3DFieldSpec]:
+    def _declared_fields(cls, body: Any) -> dict[str, X3DFieldSpec]:
         """User-declared fields of a Script / ExternProtoDeclare node body."""
         if not isinstance(body, dict):
             return {}
@@ -698,7 +698,7 @@ class X3DValidator:
     # Node types whose ROUTE-able fields include user <field> declarations
     USER_FIELD_NODES = ("Script", "ComposedShader", "PackagedShader", "ShaderProgram")
 
-    def _route_fields(self, info: Dict[str, Any], spec: X3DNodeSpec) -> Optional[Dict[str, X3DFieldSpec]]:
+    def _route_fields(self, info: dict[str, Any], spec: X3DNodeSpec) -> dict[str, X3DFieldSpec] | None:
         """Fields a ROUTE may reference on a DEF'd node, or None if they cannot be determined.
 
         Script / ComposedShader / PackagedShader / ShaderProgram (see USER_FIELD_NODES): built-in fields plus the node's own
@@ -717,7 +717,7 @@ class X3DValidator:
         return spec.fields
 
     @staticmethod
-    def _resolve_route_field(fields: Dict[str, X3DFieldSpec], name: str, direction: str):
+    def _resolve_route_field(fields: dict[str, X3DFieldSpec], name: str, direction: str):
         """Look up a ROUTE field name in a {name: X3DFieldSpec} mapping.
 
         X3D lets an inputOutput field 'foo' be routed to as 'set_foo' and routed
@@ -735,7 +735,7 @@ class X3DValidator:
             return None
         return base if base and base.access_type == "inputOutput" else None
 
-    def _validate_route(self, route_body: Dict[str, Any], path: str) -> None:
+    def _validate_route(self, route_body: dict[str, Any], path: str) -> None:
         from_node = route_body.get("@fromNode")
         from_field = route_body.get("@fromField")
         to_node = route_body.get("@toNode")

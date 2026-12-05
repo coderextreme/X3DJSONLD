@@ -1,8 +1,5 @@
-import xml.etree.ElementTree
 import sys
-import re
-import datetime
-import pprint
+import xml.etree.ElementTree
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -107,9 +104,7 @@ class ClassPrinter:
                     field_name = 'UNIT'
                 elif field_name == 'meta':
                     field_name = 'META'
-                if field_name in ("DEF"):
-                    pass
-                elif field_name in ("USE"):
+                if field_name in ("DEF") or field_name in ("USE"):
                     pass
                 elif field_type.endswith("SFNode"):
                     try:
@@ -194,9 +189,9 @@ for ft in fts:
     classes[ft.get('type')] = ClassPrinter(ft, {}, False)
     if ft.get('regex') is not None and ft.get('type') is not None:
         regex = ft.get('regex')
-        regex = regex.replace("\s",  "(' '|'\\t'|'\\r'|'\\n')")
-        regex = regex.replace("\S", "~(' '|'\\t'|'\\r'|'\\n')")
-        regex = regex.replace("\.", "[.]")
+        regex = regex.replace(r"\s",  "(' '|'\\t'|'\\r'|'\\n')")
+        regex = regex.replace(r"\S", "~(' '|'\\t'|'\\r'|'\\n')")
+        regex = regex.replace(r"\.", "[.]")
         regex = regex.replace("true", "'TRUE'")
         regex = regex.replace("false", "'FALSE'")
         regex = regex.replace(",", "[,]")             # replace commas first, before next 2 lines

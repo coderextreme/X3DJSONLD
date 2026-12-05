@@ -1,5 +1,6 @@
 import xml.etree.ElementTree
 
+
 class ClassPrinter:
     def __init__(self, node, metaInfo):
         self.node = node

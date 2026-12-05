@@ -1,7 +1,7 @@
-import os
-from jsonschema import validate
 import json
+import os
 
+from jsonschema import validate
 
 # validate the X3D Resources examples with draft 2020-12 JSON schema
 # validate one instance "instance" against X3D JSON Schema 4.0

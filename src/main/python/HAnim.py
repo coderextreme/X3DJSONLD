@@ -36,7 +36,7 @@ for elem in joints:
             print("Z:", "z", "m")
         if enum.get('alias') is not None:
             print("Aliases:", enum.get('alias'))
-        print("")
+        print()
 
 print("--------------------------------")
 print("Sites")
@@ -63,7 +63,7 @@ for elem in sites:
             print("Z:", "z", "m")
         if enum.get('alias') is not None:
             print("Aliases:", enum.get('alias'))
-        print("")
+        print()
 
 print("--------------------------------")
 print("Segments")
@@ -79,4 +79,4 @@ for elem in segments:
         print("Index:", enum.get('index'))
         if enum.get('alias') is not None:
             print("Aliases:", enum.get('alias'))
-        print("")
+        print()

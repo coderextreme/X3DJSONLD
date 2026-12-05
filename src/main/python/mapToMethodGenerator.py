@@ -1,6 +1,5 @@
-import xml.etree.ElementTree
-import re
 import sys
+import xml.etree.ElementTree
 
 PY3 = sys.version_info[0] == 3
 
