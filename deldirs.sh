@@ -1,5 +1,5 @@
 rm ./src/main/c/net/coderextreme/data/*
-rm ./src/main/clojure/net/coderextreme/data/*
+rm -r ./src/main/clojure/net/coderextreme/data/*
 rm ./src/main/cplusplus/net/coderextreme/data/*
 rm ./src/main/dart/net/coderextreme/data/*
 rm ./src/main/go/net/coderextreme/data/*
