@@ -4,7 +4,7 @@ IFS=$'\n\t'
 
 # convert JSON files to C++
 
-# accepts files with .json extension
+# accepts files with .x3dj extension
 
 . ../shell/classpath
 

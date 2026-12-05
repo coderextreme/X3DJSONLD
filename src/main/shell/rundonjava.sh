@@ -14,17 +14,17 @@ javac -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java
 popd
 
 echo translating to java
-(ls "$@" | grep -v intermediate | grep -v "\.new") | xargs -P $PROCESSORS java -Xss1g -Xmx19g net.coderextreme.RunSaxon ---overwrite ---silent --../lib/stylesheets/X3dToJava.xslt -java ---../java/net/x3djsonld/data/
+(ls "$@" | grep -v intermediate | grep -v "\.new") | xargs -P $PROCESSORS java -Xss1g -Xmx19g net.coderextreme.RunSaxon ---overwrite ---silent --../lib/stylesheets/X3dToJava.xslt -java ---../java/net/x3djsail/data/
 
 echo compiling
 for FILE in $@
 do
 	X3D=`basename $FILE .x3d`
-	JAVA=../java/net/x3djsonld/data/`basename $FILE .x3d`.java
-	CLASS=net.x3djsonld.data."$X3D"
-	pushd ../java # /net/x3djsonld/data
-	#JAVA=../java/net/x3djsonld/`basename $FILE .x3d`.java
-	#pushd ../java # /net/x3djsonld/data
+	JAVA=../java/net/x3djsail/data/`basename $FILE .x3d`.java
+	CLASS=net.x3djsail.data."$X3D"
+	pushd ../java # /net/x3djsail/data
+	#JAVA=../java/net/x3djsail/`basename $FILE .x3d`.java
+	#pushd ../java # /net/x3djsail/data
 	echo swapping class names
 	perl -p -i -e "s/NeedClassName/$X3D/g" "$JAVA"
 	perl -p -i -e "s/JohnBoy/$X3D/g" "$JAVA"
