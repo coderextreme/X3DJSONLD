@@ -25,5 +25,5 @@ echo translating to json
 #(ls "$@" | grep -v intermediate | grep -v "AnchorMenu") | xargs -P $PROCESSORS java -Xss1g -Xmx19g net.coderextreme.RunSaxon ---overwrite ---silent --../lib/stylesheets/X3dToX3dvClassicVrmlEncoding.xslt -x3dv ---
 #echo translating to Turtle
 #(ls "$@" | grep -v intermediate | grep -v "AnchorMenu") | xargs -P $PROCESSORS java -Xss1g -Xmx19g net.coderextreme.RunSaxon ---overwrite ---silent --../lib/stylesheets/X3dToTurtle.xslt -ttl ---
-#echo translating to python
-#(ls "$@" | grep -v intermediate | grep -v "AnchorMenu" | grep -v Gramps8Final | grep -v 'john{,2,3}.x3d') | xargs -P $PROCESSORS java -Xss1g -Xmx19g net.coderextreme.RunSaxon ---overwrite ---silent --../lib/stylesheets/X3dToPython.xslt -py ---
+echo translating to python
+(echo "$@" | tr ' ' '\n'| tac | grep -v intermediate | grep -v new | grep -v "AnchorMenu" | grep -v Gramps8Final | grep -v 'john{,2,3}.x3d') | xargs -P $PROCESSORS java -Xss1g -Xmx19g net.coderextreme.RunSaxon ---overwrite ---silent --../lib/stylesheets/X3dToPython.xslt -py ---
