@@ -1,7 +1,7 @@
 { "X3D": {
     "encoding":"UTF-8",
     "@class":"x3dModel.class",
-    "@p0:noNamespaceSchemaLocation":"https://www.web3d.org/specifications/x3d-4.0.xsd",
+    "@xsi:noNamespaceSchemaLocation":"https://www.web3d.org/specifications/x3d-4.0.xsd",
     "@profile":"Full",
     "@style":"x3dModel.style",
     "@version":"4.0",
@@ -81,7 +81,7 @@
           },
           {
             "@name":"modified",
-            "@content":"19 June 2026"
+            "@content":"31 October 2026"
           },
           {
             "@name":"generator",
@@ -137,7 +137,7 @@
           },
           {
             "@name":"translated",
-            "@content":"26 November 2026"
+            "@content":"05 December 2026"
           },
           {
             "@name":"generator",
@@ -167,7 +167,7 @@
                     "@farDistance":-1E0,
                     "@fieldOfView":7854E-4,
                     "@nearDistance":-1E0,
-                    "-children":[
+                    "-navigationInfo":[
                       { "NavigationInfo":
                         {
                           "@DEF":"ViewpointChildNavigationInfo",
@@ -497,6 +497,7 @@
                     ],
                     "#sourceCode":[
 "",
+"",
 "ecmascript:",
 "",
 "function colorInput (eventValue) // Example source code",
@@ -508,7 +509,7 @@
 "// TODO check line wrapping when exporting/converting",
 "}",
 "",
-"\t"
+""
 ]
                   }
                 },
@@ -862,6 +863,7 @@
                         },
                         "#sourceCode":[
 "",
+"",
 "ecmascript:",
 "function initialize ()",
 "{",
@@ -886,7 +888,7 @@
 "\t}",
 "}",
 "",
-"\t  "
+""
 ]
                       }
                     }
@@ -1332,7 +1334,7 @@
 "",
 "ecmascript:",
 "/* dummy test source code */",
-"\t\t",
+"",
 ""
 ]
                   }
@@ -1381,7 +1383,7 @@
                     "@farDistance":-1E0,
                     "@fieldOfView":7854E-4,
                     "@nearDistance":-1E0,
-                    "-children":[
+                    "-navigationInfo":[
                       { "NavigationInfo":
                         {
                           "@DEF":"ViewpointChildNavigationInfo",
@@ -1711,6 +1713,7 @@
                     ],
                     "#sourceCode":[
 "",
+"",
 "ecmascript:",
 "",
 "function colorInput (eventValue) // Example source code",
@@ -1722,7 +1725,7 @@
 "// TODO check line wrapping when exporting/converting",
 "}",
 "",
-"\t"
+""
 ]
                   }
                 },
@@ -2076,6 +2079,7 @@
                         },
                         "#sourceCode":[
 "",
+"",
 "ecmascript:",
 "function initialize ()",
 "{",
@@ -2100,7 +2104,7 @@
 "\t}",
 "}",
 "",
-"\t  "
+""
 ]
                       }
                     }
@@ -2546,7 +2550,7 @@
 "",
 "ecmascript:",
 "/* dummy test source code */",
-"\t\t",
+"",
 ""
 ]
                   }

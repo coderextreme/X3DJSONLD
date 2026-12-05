@@ -28,7 +28,7 @@
           },
           {
             "@name":"translated",
-            "@content":"26 November 2026"
+            "@content":"05 December 2026"
           },
           {
             "@name":"generator",
@@ -103,7 +103,7 @@
                       },
                       {
                         "@name":"set_location",
-                        "@accessType":"inputOnly",
+                        "@accessType":"inputOutput",
                         "@type":"SFTime"
                       },
                       {
@@ -218,7 +218,7 @@
                       },
                       {
                         "@name":"set_location",
-                        "@accessType":"inputOnly",
+                        "@accessType":"inputOutput",
                         "@type":"SFTime"
                       },
                       {
@@ -328,10 +328,10 @@
                     "field": [
                       {
                         "@name":"startnode",
-                        "@accessType":"initializeOnly",
+                        "@accessType":"inputOutput",
                         "@type":"SFNode",
                         "-children":[
-                          { "Group":
+                          { "Transform":
                             {
                               "@USE":"DECLpoint_G1_node"
                             }
@@ -340,10 +340,10 @@
                       },
                       {
                         "@name":"endnode",
-                        "@accessType":"initializeOnly",
+                        "@accessType":"inputOutput",
                         "@type":"SFNode",
                         "-children":[
-                          { "Group":
+                          { "Transform":
                             {
                               "@USE":"DECLpoint_G2_node"
                             }
@@ -376,12 +376,12 @@
                       },
                       {
                         "@name":"set_startpoint",
-                        "@accessType":"inputOnly",
+                        "@accessType":"inputOutput",
                         "@type":"SFVec3f"
                       },
                       {
                         "@name":"set_endpoint",
-                        "@accessType":"inputOnly",
+                        "@accessType":"inputOutput",
                         "@type":"SFVec3f"
                       }
                     ],

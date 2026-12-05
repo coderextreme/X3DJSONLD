@@ -156,7 +156,7 @@
           },
           {
             "@name":"translated",
-            "@content":"26 November 2026"
+            "@content":"05 December 2026"
           },
           {
             "@name":"generator",
@@ -183,7 +183,7 @@
                   {
                     "@DEF":"DefaultView",
                     "@description":"Hello X3DJSAIL",
-                    "-children":[
+                    "-navigationInfo":[
                       { "NavigationInfo":
                         {
                           "@DEF":"ViewpointChildNavigationInfo"
@@ -229,13 +229,13 @@
           { "MetadataString":
             {
               "@name":"test",
-              "@DEF":"scene.addChildMetadata",
+              "@DEF":"scene_addChildMetadata",
               "@value":["Top-level root Metadata node beneath Scene needs to be one of '-children' in JSON encoding"]
             }
           },
           { "LayerSet":
             {
-              "@DEF":"scene.addChildLayerSetTest"
+              "@DEF":"scene_addChildLayerSetTest"
             }
           },
           { "Transform":
@@ -275,7 +275,7 @@
                           "-geometry":
                             { "Box":
                               {
-                                "@DEF":"test-NMTOKEN_regex.0123456789",
+                                "@DEF":"test-NMTOKEN_regex_0123456789",
                                 "@class":"untextured"
                               }
                             }
@@ -1458,7 +1458,7 @@
                   {
                     "@DEF":"DefaultView",
                     "@description":"Hello X3DJSAIL",
-                    "-children":[
+                    "-navigationInfo":[
                       { "NavigationInfo":
                         {
                           "@DEF":"ViewpointChildNavigationInfo"
@@ -1504,13 +1504,13 @@
           { "MetadataString":
             {
               "@name":"test",
-              "@DEF":"scene.addChildMetadata",
+              "@DEF":"scene_addChildMetadata",
               "@value":["Top-level root Metadata node beneath Scene needs to be one of '-children' in JSON encoding"]
             }
           },
           { "LayerSet":
             {
-              "@DEF":"scene.addChildLayerSetTest"
+              "@DEF":"scene_addChildLayerSetTest"
             }
           },
           { "Transform":
@@ -1550,7 +1550,7 @@
                           "-geometry":
                             { "Box":
                               {
-                                "@DEF":"test-NMTOKEN_regex.0123456789",
+                                "@DEF":"test-NMTOKEN_regex_0123456789",
                                 "@class":"untextured"
                               }
                             }
