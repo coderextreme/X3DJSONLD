@@ -78,6 +78,7 @@ npm install -g browserify
 mvn clean install
 ./gradlew clean
 bash FixNeedClassName.sh
+mvn dependency:build-classpath -Dmdep.outputFile=cp.txt
 mvn install
 ./gradlew build
 echo Press Return to Continue and run local.sh
