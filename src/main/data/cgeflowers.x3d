@@ -7,11 +7,11 @@
     <component name='Grouping' level='2'/>
     <component name='Scripting' level='1'/>
     <component name='Shaders' level='1'/>
-    <meta name='title' content='allflowers.x3d'/>
+    <meta name='title' content='cgeflowers.x3d'/>
     <meta name='creator' content='John Carlson'/>
     <meta name='created' content='Nov 13 2022'/>
     <meta name='description' content='3 Composed Shaders'/>
-    <meta name='identifier' content='https://coderextreme.net/X3DJSONLD/src/main/data/allflowers.x3d'/>
+    <meta name='identifier' content='https://coderextreme.net/X3DJSONLD/src/main/data/cgeflowers.x3d'/>
     <meta name='modified' content='Fri, 13 Nov 2026 21:19:45 GMT'/>
     <meta name='generator' content='Sunrize X3D Editor V2.6.6, https://create3000.github.io/sunrize/'/>
   </head>
@@ -70,7 +70,7 @@
             </Appearance>
             <Sphere/>
           </Shape>
-          <Script type='text/x-castlescript' DEF='Animate'>
+	  <Script DEF='Animate'> <!-- type='text/x-castlescript' TODO add field to Script -->
             <field accessType='inputOutput' type='SFVec3f' name='translation'/>
             <field accessType='initializeOnly' type='SFInt32' name='choice' value='0'/>
             <field accessType='initializeOnly' type='SFInt32' name='j' value='0'/>

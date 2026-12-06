@@ -10,8 +10,8 @@ IFS=$'\n\t'
 
 # ${PYTHON} ../python/classes.py
 pushd ../java
-echo "javac -cp ${GRAAL_CLASSPATH} -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunPy.java"
-javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunPy.java
+echo "javac -cp ${GRAAL_CLASSPATH} -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java"
+javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
 # sudo pacman -Syu leiningen
 
@@ -20,7 +20,7 @@ STYLESHEETDIR=../lib/stylesheets
 DATATOCLOJURE='s/\/data\//\/clojure\/net\/coderextreme\/data\//' 
 DATATOJAVA='s/\/data\//\/java\/net\/coderextreme\/data\//' 
 DATATONODE='s/\/data\//\/node\/net\/coderextreme\/data\//' 
-DATATOGRAAL='s/\/data\//\/graaljs\/net\/coderextreme\/data\//' 
+DATATOGRAALJS='s/\/data\//\/graaljs\/net\/coderextreme\/data\//' 
 DATATOGRAALPY='s/\/data\//\/graalpy\/net\/coderextreme\/data\//' 
 DATATOPYTHON='s/\/data\//\/python\/net\/coderextreme\/data\//' 
 DATATOTRUFFLERUBY='s/\/data\//\/truffleruby\/net\/coderextreme\/data\//' 
@@ -29,7 +29,7 @@ DATATOJRUBY='s/\/data\//\/jruby\/net\/coderextreme\/data\//'
 PERSONALTOCLOJURE='s/\/personal\//\/clojure\/net\/coderextreme\/personal\//' 
 PERSONALTOJAVA='s/\/personal\//\/java\/net\/coderextreme\/personal\//' 
 PERSONALTONODE='s/\/personal\//\/node\/net\/coderextreme\/personal\//' 
-PERSONALTOGRAAL='s/\/personal\//\/graaljs\/net\/coderextreme\/personal\//' 
+PERSONALTOGRAALJS='s/\/personal\//\/graaljs\/net\/coderextreme\/personal\//' 
 PERSONALTOGRAALPY='s/\/personal\//\/graalpy\/net\/coderextreme\/personal\//' 
 PERSONALTOPYTHON='s/\/personal\//\/python\/net\/coderextreme\/personal\//' 
 PERSONALTOTRUFFLERUBY='s/\/personal\//\/truffleruby\/net\/coderextreme\/personal\//' 
@@ -38,7 +38,7 @@ PERSONALTOJRUBY='s/\/personal\//\/jruby\/net\/coderextreme\/personal\//'
 EXTOCLOJURE='s/\/Library\//\/clojure\/net\/coderextreme\/Library\//' 
 EXTOJAVA='s/\/Library\//\/java\/net\/coderextreme\/Library\//' 
 EXTONODE='s/\/Library\//\/node\/net\/coderextreme\/Library\//' 
-EXTOGRAAL='s/\/Library\//\/graaljs\/net\/coderextreme\/Library\//' 
+EXTOGRAALJS='s/\/Library\//\/graaljs\/net\/coderextreme\/Library\//' 
 EXTOGRAALPY='s/\/Library\//\/graalpy\/net\/coderextreme\/Library\//' 
 EXTOPYTHON='s/\/Library\//\/python\/net\/coderextreme\/Library\//' 
 EXTOTRUFFLERUBY='s/\/Library\//\/truffleruby\/net\/coderextreme\/Library\//' 
@@ -47,7 +47,7 @@ EXTOJRUBY='s/\/Library\//\/jruby\/net\/coderextreme\/Library\//'
 ROOTTOCLOJURE='s/\/x3d_code\/www.web3d.org\//\/clojure\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
 ROOTTOJAVA='s/\/x3d_code\/www.web3d.org\//\/java\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
 ROOTTONODE='s/\/x3d_code\/www.web3d.org\//\/node\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
-ROOTTOGRAAL='s/\/x3d_code\/www.web3d.org\//\/graaljs\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
+ROOTTOGRAALJS='s/\/x3d_code\/www.web3d.org\//\/graaljs\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
 ROOTTOGRAALPY='s/\/x3d_code\/www.web3d.org\//\/graalpy\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
 ROOTTOPYTHON='s/\/x3d_code\/www.web3d.org\//\/python\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
 ROOTTOTRUFFLERUBY='s/\/x3d_code\/www.web3d.org\//\/truffleruby\/net\/coderextreme\/x3d_code\/www_web3d_org\//' 
@@ -218,14 +218,14 @@ do
 	fi
 done
 
-echo Running Graal JavaScript
-for i in `ls -d "$@" | sed 's/\(.*\)/"\1"/' | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d$/.js/' -e 's/^\/c/../' -e "$EXTOGRAAL" -e "$DATATOGRAAL" -e "$ROOTTOGRAAL" -e "$PERSONALTOGRAAL" | xargs ls -d`
+echo "Running Graal JavaScript"
+for i in `ls -d "$@" | sed 's/\(.*\)/"\1"/' | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d$/.js/' -e 's/^\/c/../' -e "$EXTOGRAALJS" -e "$DATATOGRAALJS" -e "$ROOTTOGRAALJS" -e "$PERSONALTOGRAALJS" | xargs ls -d`
 do
 	pushd ../graaljs
 	if [ -e "$i" ]
 	then
-		echo "../shell/jjs.sh $i"
-	      ../shell/jjs.sh "$i"
+		echo "${GRAALJS}" "$i"
+		"${GRAALJS}" "$i"
 	fi
 	popd
 done

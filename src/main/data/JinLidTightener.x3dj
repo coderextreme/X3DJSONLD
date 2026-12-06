@@ -120,8 +120,8 @@
           },
           { "EXPORT":
             {
-              "@localDEF":"JinLidTightener_Clock",
-              "@AS":"JinLidTightener_Clock"
+              "@AS":"JinLidTightener_Clock",
+              "@localDEF":"JinLidTightener_Clock"
             }
           },
           { "ScalarInterpolator":
@@ -134,8 +134,8 @@
           { "HAnimHumanoid":
             {
               "@name":"humanoid",
-              "@version":"2.0",
               "@DEF":"hanim_humanoid",
+              "@version":"2.0",
               "-skeleton":[
                 { "HAnimJoint":
                   {
@@ -3351,10 +3351,10 @@
           },
           { "ROUTE":
             {
-              "@fromNode":"JinLidTightener_Clock",
               "@fromField":"fraction_changed",
-              "@toNode":"AnimationAdapter_JinLidTightener",
-              "@toField":"set_fraction"
+              "@fromNode":"JinLidTightener_Clock",
+              "@toField":"set_fraction",
+              "@toNode":"AnimationAdapter_JinLidTightener"
             }
           }
         ]

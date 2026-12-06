@@ -339,8 +339,8 @@
               "@DEF":"H_Pose",
               "@description":"TODO experimental pose not yet implemented",
               "@enabled":false,
-              "@transitionDuration":1.4,
               "@loa":-1,
+              "@transitionDuration":1.4,
               "-children":[
                 {
                   "#comment":"TODO define poseJoint HAnimJoint nodes"

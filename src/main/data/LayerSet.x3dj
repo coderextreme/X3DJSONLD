@@ -38,7 +38,7 @@
           },
           {
             "@name":"translated",
-            "@content":"05 December 2026"
+            "@content":"06 December 2026"
           },
           {
             "@name":"generator",
@@ -68,8 +68,8 @@
                 { "Layer":
                   {
                     "@DEF":"Layer0",
-                    "@pickable":true,
                     "@objectType":["ALL"],
+                    "@pickable":true,
                     "-children":[
                       { "Background":
                         {
@@ -83,8 +83,8 @@
                       { "Viewpoint":
                         {
                           "@DEF":"VP_XITE",
-                          "@position":[0,0,8],
-                          "@description":"MainVP"
+                          "@description":"MainVP",
+                          "@position":[0,0,8]
                         }
                       },
                       { "Transform":
@@ -121,8 +121,8 @@
                 { "Layer":
                   {
                     "@DEF":"Layer1",
-                    "@pickable":true,
                     "@objectType":["ALL"],
+                    "@pickable":true,
                     "-children":[
                       { "NavigationInfo":
                         {
@@ -132,8 +132,8 @@
                       { "Viewpoint":
                         {
                           "@DEF":"VP_Layer1",
-                          "@position":[0,0,8],
-                          "@description":"Layer1VP"
+                          "@description":"Layer1VP",
+                          "@position":[0,0,8]
                         }
                       },
                       { "Transform":
@@ -162,9 +162,9 @@
                                         { "FontStyle":
                                           {
                                             "@family":["SANS"],
-                                            "@spacing":0.95,
                                             "@justify":["MIDDLE","MIDDLE"],
-                                            "@size":0.45
+                                            "@size":0.45,
+                                            "@spacing":0.95
                                           }
                                         }
                                     }

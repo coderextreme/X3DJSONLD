@@ -30,7 +30,7 @@
         "meta": [
           {
             "@name":"title",
-            "@content":"allflowers.x3d"
+            "@content":"cgeflowers.x3d"
           },
           {
             "@name":"creator",
@@ -46,7 +46,7 @@
           },
           {
             "@name":"identifier",
-            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/allflowers.x3d"
+            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/cgeflowers.x3d"
           },
           {
             "@name":"modified",
@@ -256,8 +256,12 @@
                           },
                           { "Script":
                             {
-                              "@type":"text/x-castlescript",
                               "@DEF":"Animate",
+                              "-children":[
+                                {
+                                  "#comment":"type='text/x-castlescript' TODO add field to Script"
+                                }
+                              ],
                               "field": [
                                 {
                                   "@name":"translation",

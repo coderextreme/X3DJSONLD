@@ -13,8 +13,7 @@ ${PIP} install x3d
 ${PIP} install xmlschema
 # ${PYTHON} ../python/classes.py
 pushd ../java
-echo "$CLASSPATH"
-javac -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java
+javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
 export JOHNPATH=net/coderextreme
 export X3DJSAIL_JSONEXT=json
@@ -68,5 +67,10 @@ for FILE in "${X3DJFILES[@]}"; do
 	pushd ../graalpy
 		echo "find ./$FOLDER -name ${BASE}.py | xargs -L 1 -P $PROCESSORS ${GRAALPY}"
 		find ./"$FOLDER" -name "${BASE}.py" | xargs -L 1 -P "$PROCESSORS" "${GRAALPY}"
+	popd
+
+	pushd ../truffleruby
+		echo "find ./$FOLDER -name ${BASE}.rb | xargs -L 1 -P $PROCESSORS ${TRUFFLERUBY}"
+		find ./"$FOLDER" -name "${BASE}.rb" | xargs -L 1 -P "$PROCESSORS" "${TRUFFLERUBY}"
 	popd
 done

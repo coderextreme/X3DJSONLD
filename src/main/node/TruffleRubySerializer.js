@@ -31,7 +31,8 @@ TruffleRubySerializer.prototype = {
 
 		str += bodystr;
 		str += enn+stack[0]+".toFileX3D \""+clazz+".new.truffleruby.x3d\"\n";
-		str += enn+stack[0]+".toFileJSON \""+clazz+".new.truffleruby.x3dj\"\n";
+		str += enn+stack[0]+".toFileClassicVRML \""+clazz+".new.truffleruby.x3dv\"\n";
+		str += enn+stack[0]+".toFileJSON \""+clazz+".new.truffleruby.json\"\n";
 		stack.shift();
 		return str;
 	},

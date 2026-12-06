@@ -8,12 +8,13 @@ if uname | grep -q "Linux"; then
   export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
   export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD
   export GRAALREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/graalvm
-  export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar:.:../../..:../java:${X3DJSONLD}/target/X3DJSONLD-1.0-SNAPSHOT.jar"
+  export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar:.:../../..:../java:${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar"
   export GRAAL_CLASSPATH="${CLASSPATH}:$(cat ../../../cp.txt)"
-  export GRAALPY=../shell/graalpy.sh
+  export GRAALPY=../shell/graalall.sh
+  export GRAALJS=../shell/graalall.sh
+  export TRUFFLERUBY=../shell/graalall.sh
 
   export JRUBY=jruby
-  export TRUFFLERUBY=${DOWNLOADS}/truffleruby-community-jvm-40.0.0-linux-amd64/bin/truffleruby
   export CLOJURE="clojure"
   source ${X3DJSONLD}/src/main/python/venv/bin/activate
 else
@@ -28,7 +29,7 @@ else
 # export JRUBY=/c/jruby-11.0.0.1/bin/jruby
   export JRUBY=/c/jruby-10.0.2.0/bin/jruby
   export TRUFFLERUBY=truffleruby
-  export GRAAL_CLASSPATH=".;${GRAALX3DJSONLD}/target/X3DJSONLD-1.0-SNAPSHOT.jar;${GRAALX3DJSONLD}/src/main/graaljs;../java;${X3DJSONLD}/X3DJSAIL.4.0.full.jar"
+  export GRAAL_CLASSPATH=".;${GRAALX3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar;${GRAALX3DJSONLD}/src/main/graaljs;../java;${X3DJSONLD}/X3DJSAIL.4.0.full.jar"
   export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar;.;../../..;../java"
   export CLOJURE=clj
   source ${X3DJSONLD}/src/main/python/venv/Scripts/activate

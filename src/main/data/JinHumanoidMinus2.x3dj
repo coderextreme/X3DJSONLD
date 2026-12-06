@@ -137,8 +137,8 @@
           { "Background":
             {
               "@DEF":"Background1",
-              "@skyColor":[0.4,0.4,0.4],
-              "@groundColor":[0.5,0.5,0.5]
+              "@groundColor":[0.5,0.5,0.5],
+              "@skyColor":[0.4,0.4,0.4]
             }
           },
           { "DirectionalLight":
@@ -428,9 +428,9 @@
                                               { "FontStyle":
                                                 {
                                                   "@DEF":"LabelTextFont",
-                                                  "@size":1.25,
                                                   "@family":["SANS"],
-                                                  "@justify":["MIDDLE","MIDDLE"]
+                                                  "@justify":["MIDDLE","MIDDLE"],
+                                                  "@size":1.25
                                                 }
                                               }
                                           }
@@ -20056,8 +20056,8 @@
                                                                                                                                                                       { "Viewpoint":
                                                                                                                                                                         {
                                                                                                                                                                           "@DEF":"hanim_Right_Hand",
-                                                                                                                                                                          "@description":"Humanoid Right Hand View",
                                                                                                                                                                           "@centerOfRotation":[-0.18,0.72,-0.005],
+                                                                                                                                                                          "@description":"Humanoid Right Hand View",
                                                                                                                                                                           "@position":[0,0.7,0.5]
                                                                                                                                                                         }
                                                                                                                                                                       }

@@ -13,8 +13,7 @@ ${PIP} install x3d
 ${PIP} install xmlschema
 # ${PYTHON} ../python/classes.py
 pushd ../java
-echo "$CLASSPATH"
-javac -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java
+javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
 export DONPATH=net/x3djsail
 export X3DJSAIL_JSONEXT=json

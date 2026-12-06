@@ -1,9 +1,18 @@
 package net.claude;
 
 import org.graalvm.polyglot.*;
+import org.graalvm.polyglot.io.ByteSequence;
 import java.nio.file.*;
 
 public class RunScript {
+    static String languageFor(String name) {
+        if (name.endsWith(".py"))   return "python";
+        if (name.endsWith(".rb"))   return "ruby";
+        if (name.endsWith(".wasm")) return "wasm";
+        if (name.endsWith(".js") || name.endsWith(".mjs")) return "js";
+        throw new IllegalArgumentException("Unknown script type: " + name);
+    }
+
     public static void main(String[] args) throws Exception {
         try (Engine engine = Engine.newBuilder()
                 .option("engine.WarnInterpreterOnly", "false").build()) {
@@ -11,23 +20,31 @@ public class RunScript {
             for (String arg : args) {
                 Path script = Paths.get(arg).toAbsolutePath();
                 String name = script.getFileName().toString();
-                boolean py = name.endsWith(".py");
-                String lang = py ? "python" : "js";
+                String lang = languageFor(name);
 
                 Context.Builder b = Context.newBuilder(lang)
                         .engine(engine)
                         .allowAllAccess(true);
-                if (py) {
-                    b.option("python.PythonPath", script.getParent().toString())
-                     .arguments("python", new String[] { script.toString() });
-                } else {
-                    b.option("js.commonjs-require", "true")
-                     .option("js.commonjs-require-cwd", script.getParent().toString());
+                switch (lang) {
+                    case "python" -> b.option("python.PythonPath", script.getParent().toString())
+                                      .arguments("python", new String[] { script.toString() });
+                    case "js"     -> b.option("js.commonjs-require", "true")
+                                      .option("js.commonjs-require-cwd", script.getParent().toString());
+                    case "wasm"   -> b.option("wasm.Builtins", "wasi_snapshot_preview1");
+                    case "ruby"   -> { /* require_relative works via the Source's file path */ }
                 }
                 try (Context ctx = b.build()) {
-                    // .mjs is detected as an ES module by file extension
-                    ctx.eval(Source.newBuilder(lang, script.toFile()).build());
-                } catch (PolyglotException e) {
+                    if (lang.equals("wasm")) {
+                        String mod = name.substring(0, name.lastIndexOf('.'));
+                        byte[] bin = Files.readAllBytes(script);
+                        ctx.eval(Source.newBuilder("wasm", ByteSequence.create(bin), mod).build());
+                        Value m = ctx.getBindings("wasm").getMember(mod);
+                        if (m.hasMember("_initialize"))  m.getMember("_initialize").executeVoid();
+                        else if (m.hasMember("_start"))  m.getMember("_start").executeVoid();
+                    } else {
+                        ctx.eval(Source.newBuilder(lang, script.toFile()).build());
+                    }
+                } catch (Exception e) {
                     failures++;
                     System.err.println(script + ": " + e.getMessage());
                 }

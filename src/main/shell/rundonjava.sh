@@ -20,16 +20,16 @@ echo compiling
 for FILE in $@
 do
 	X3D=`basename $FILE .x3d`
-	JAVA=../java/net/x3djsail/data/`basename $FILE .x3d`.java
+	JAVAFILE=../java/net/x3djsail/data/`basename $FILE .x3d`.java
 	CLASS=net.x3djsail.data."$X3D"
 	pushd ../java # /net/x3djsail/data
-	#JAVA=../java/net/x3djsail/`basename $FILE .x3d`.java
+	#JAVAFILE=../java/net/x3djsail/`basename $FILE .x3d`.java
 	#pushd ../java # /net/x3djsail/data
 	echo swapping class names
-	perl -p -i -e "s/NeedClassName/$X3D/g" "$JAVA"
-	perl -p -i -e "s/JohnBoy/$X3D/g" "$JAVA"
+	perl -p -i -e "s/NeedClassName/$X3D/g" "$JAVAFILE"
+	perl -p -i -e "s/JohnBoy/$X3D/g" "$JAVAFILE"
 
-	find . -name `basename "${JAVA}"` | xargs -L 1 -P $PROCESSORS javac.exe -proc:full -J-Xss1g -J-Xmx19g
+	find . -name `basename "${JAVAFILE}"` | xargs -L 1 -P $PROCESSORS javac.exe -proc:full -J-Xss1g -J-Xmx19g
 
 	echo running java
 	echo java -Xss1g -Xmx19g ${CLASS}

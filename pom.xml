@@ -26,7 +26,10 @@
 		<maven-surefire-plugin.version>2.22.22</maven-surefire-plugin.version>
 		<xml-maven-plugin.version>1.0.2</xml-maven-plugin.version>
 		<!-- Use a recent stable version matching your environment -->
+		<!--
 		<graalvm.version>25.4.4.1.1</graalvm.version>
+		-->
+		<graalvm.version>25.6.5.1</graalvm.version>
     		<maven.compiler.release>21</maven.compiler.release>
 	</properties>
 	<licenses>
@@ -102,20 +105,33 @@
         <version>${graalvm.version}</version>
         <type>pom</type> 
     </dependency>
-    <!--
+    <!-- Source: https://mvnrepository.com/artifact/dev.truffleruby/truffleruby -->
     <dependency>
-        <groupId>org.graalvm.polyglot</groupId>
-        <artifactId>ruby</artifactId>
-        <version>${graalvm.version}</version>
-        <type>pom</type> 
+        <groupId>dev.truffleruby</groupId>
+        <artifactId>truffleruby</artifactId>
+	<version>40.1.1</version>  <!-- TODO map agree with other polyglot languages - different versions -->
+        <type>pom</type>
     </dependency>
-    -->
     <dependency>
         <groupId>org.graalvm.polyglot</groupId>
         <artifactId>java</artifactId>
         <version>${graalvm.version}</version>
         <type>pom</type> 
     </dependency>
+    <dependency>
+        <groupId>org.graalvm.polyglot</groupId>
+        <artifactId>wasm</artifactId>
+        <version>${graalvm.version}</version>
+        <type>pom</type> 
+    </dependency>
+    <!--
+    <dependency>
+        <groupId>org.graalvm.polyglot</groupId>
+        <artifactId>llvm</artifactId>
+        <version>${graalvm.version}</version>
+        <type>pom</type> 
+    </dependency>
+    -->
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
@@ -168,13 +184,6 @@
 		    <artifactId>javax.json</artifactId>
 		    <version>1.0.4</version>
 		</dependency>
-		<!--
-		<dependency>
-		    <groupId>org.graalvm.js</groupId>
-		    <artifactId>js</artifactId>
-		    <version>20.2.0</version>
-		</dependency>
-		-->
 	</dependencies>
 
 	<build>
