@@ -40,8 +40,8 @@ for FILE in "${X3DFILES[@]}"; do
 	echo "converting $FILE to $JSONFILE"
 	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJSON -tofile $X3DJSAIL_JSONFILE"
 	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
-	echo mv "$X3DJSAIL_JSONFILE $JSONFILE"
-	mv "$X3DJSAIL_JSONFILE" "$JSONFILE"
+	echo "cp $X3DJSAIL_JSONFILE $JSONFILE"
+	cp "$X3DJSAIL_JSONFILE" "$JSONFILE"
 
 	echo "converting $FILE to $JAVAFILE"
 	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJava -tofile $JAVAFILE"
