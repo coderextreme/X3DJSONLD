@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: grep, ls, sed, tr, ${NODEDIR}/json2all.js
 set -euo pipefail
 IFS=$'\n\t'
 

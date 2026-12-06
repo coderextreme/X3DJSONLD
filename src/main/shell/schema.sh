@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: java, javac, ../../specifications/X3dUnifiedObjectModel-4.1.xml, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 set -x
 IFS=$'\n\t'
 

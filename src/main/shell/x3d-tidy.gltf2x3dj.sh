@@ -1,4 +1,5 @@
 #!env bash
+# requires:  (local: /), basename, dirname, find, npx, sed
 set -x
 
 . ../shell/classpath

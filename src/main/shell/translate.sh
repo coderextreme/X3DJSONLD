@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: grep, javac, ls, ../node/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
 
 # accepts files with .x3d extension

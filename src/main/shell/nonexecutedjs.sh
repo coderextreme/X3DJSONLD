@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: awk, find, grep, ls, sed, .mjs$/.new.x3d, .new.x3d, /.mjs
 set -euo pipefail
 IFS=$'\n\t'
 

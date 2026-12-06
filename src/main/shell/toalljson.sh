@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: find, grep, javac, sed, tr, ${NODEDIR}/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
 
 # Run the Stylesheet

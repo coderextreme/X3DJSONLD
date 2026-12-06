@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: cat, java, net.claude.RunScript, ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, -Dorg.xml, ../../../cp.txt
 . ../shell/classpath
 echo java --enable-native-access=ALL-UNNAMED \
   -Dpolyglot.engine.WarnInterpreterOnly=false \

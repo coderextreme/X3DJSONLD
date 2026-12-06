@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: find, grep, ls, sed, $/.java
 set -euo pipefail
 IFS=$'\n\t'
 

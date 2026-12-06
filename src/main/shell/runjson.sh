@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: grep, ls, ../node/json23.js, ../node/json2aframe.js, ../node/json2all.js, ../node/json2cpp.js, ../node/json2ecma.js, ../node/json2java.js, ../node/json2js.js, ../node/json2json.js, ../node/json2py.js, ../node/json2x3d.js
 set -euo pipefail
 IFS=$'\n\t'
 

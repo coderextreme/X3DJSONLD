@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: 60, diff, find, grep, sed, ${NODEDIR}/xml2xml.js, .Snew.x3d
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: grep, ls, sed, tr
 IFS=$'\n\t'
 
 # Run the JRuby Test Suite

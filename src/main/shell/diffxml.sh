@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires:  (local: /), .x3d, basename, dirname, find, sed, .new.x3d, xmldiff.js
 set -euo pipefail
 IFS=$'\n\t'
 

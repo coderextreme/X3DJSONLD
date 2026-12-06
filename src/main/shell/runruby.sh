@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: .new.truffleruby.x3d, .x3d, basename, grep, ls, sed, tr, ${NODEDIR}/json2all.js, ${NODEDIR}/xmldiff.js, ../../../X3DJSAIL.4.0.full.jar, .new.truffleruby.x3d
 IFS=$'\n\t'
 
 # Run the Test Suite

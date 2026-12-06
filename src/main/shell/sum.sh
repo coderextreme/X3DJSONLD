@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: expr
 set -euo pipefail
 IFS=$'\n\t'
 

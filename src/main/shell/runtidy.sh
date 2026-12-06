@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: npx, sed
 set -euo pipefail
 IFS=$'\n\t'
 

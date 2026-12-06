@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: noncompiled.sh
+# requires: 20
 set -euo pipefail
 IFS=$'\n\t'
 

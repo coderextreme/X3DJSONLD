@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: x3djsonld.sh
+# requires: find, grep, tr
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: several.sh
+# requires: grep, mv, node, ../data/JinLOA4Canonical.x3d, ../data/JinLOA4Canonical101.x3d, ../node/jin.js, ../node/json2all.js, centers.txt
 set -euo pipefail
 IFS=$'\n\t'
 bash several.sh ../data/JinLOA4Canonical.x3d

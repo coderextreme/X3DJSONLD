@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: java, $i.runerr.txt, $i.runout.txt
 set -euo pipefail
 IFS=$'\n\t'
 

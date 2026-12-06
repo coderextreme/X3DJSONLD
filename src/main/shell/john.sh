@@ -1,5 +1,7 @@
 #!/bin/bash
 # set -euo pipefail
+# depends: reversecp.sh
+# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2all.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
 
 # Run the Test Suite
@@ -35,6 +37,7 @@ for FILE in "${X3DJFILES[@]}"; do
 	echo "package $PACKAGE"
 
 	JAVAFILE=../java/"$FOLDER"/"$BASE".java
+	CLOJUREFILE=../clojure/"$FOLDER"/"$BASE".clj
 	X3DJSAIL_JSONFILE="$CHILDPATH"/"$BASE"."$X3DJSAIL_JSONEXT"
 	JSONFILE="$CHILDPATH"/"$BASE"."$JSONEXT"
 	JSFILE="$CHILDPATH"/"$BASE".js
@@ -73,4 +76,20 @@ for FILE in "${X3DJFILES[@]}"; do
 		echo "find ./$FOLDER -name ${BASE}.rb | xargs -L 1 -P $PROCESSORS ${TRUFFLERUBY}"
 		find ./"$FOLDER" -name "${BASE}.rb" | xargs -L 1 -P "$PROCESSORS" "${TRUFFLERUBY}"
 	popd
+
+	export OLDCP="$CLASSPATH}"
+	unset CLASSPATH
+	pushd ../clojure
+		mkdir -p ./"$FOLDER/$BASE/src/$BASE/"
+		cat ../resources/project.clj.template | sed s/{{MODEL}}/"${BASE}"/g > "$FOLDER/$BASE/project.clj"
+		find ./"$FOLDER" -name "${BASE}.clj" | xargs -L 1 ./reversecp.sh "$FOLDER/$BASE/src/$BASE/core.clj"
+		pushd ./"$FOLDER" 
+			lein new app "$BASE" --force
+		popd
+		pushd "$FOLDER/$BASE"
+			lein run
+		popd
+	popd
+	export CLASSPATH="${OLDCP}"
+	unset OLDCP
 done

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# depends: tojson.sh
+# requires: 1, grep, sed, tr
 bash tojson.sh "$@"
 
 pushd ../go

@@ -1,4 +1,5 @@
 #!/bin/bash -x 
+# requires: sed
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: tottl.sh
+# requires: grep, ls
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: awk, find, grep, ls, sed, .x3d$/.newf.x3d
 set -euo pipefail
 IFS=$'\n\t'
 

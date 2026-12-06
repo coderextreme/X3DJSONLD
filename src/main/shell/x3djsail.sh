@@ -1,5 +1,7 @@
 #!/bin/bash
 # set -euo pipefail
+# depends: local.sh, several.sh, translate.sh
+# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, ls, mkdir, mv, sed, ${BASE}.java, ${BASE}.py, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java, node.js, org.web3d.x3d
 IFS=$'\n\t'
 
 # Run the Test Suite

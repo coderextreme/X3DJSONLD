@@ -1,5 +1,7 @@
 #!/bin/bash
 # set -euo pipefail
+# depends: compile.sh, convert.sh, diffjson.sh, diffxml.sh, execute.sh, noncompiled.sh, nonconverted.sh, nonexecuted.sh, nonexecutedjs.sh, nonserialized.sh, serialize.sh
+# requires: find, wc
 IFS=$'\n\t'
 
 # finish what's not completed

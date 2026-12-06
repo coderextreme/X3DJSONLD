@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# depends: runtidy.sh
+# requires: find, grep, sed, tr, ${NODEDIR}/json2all.js
 . ./classpath
 
 # find ../data -name '*.'${JSONEXT} | grep -v intermediate | grep -v '\.new' | xargs -P "${PROCESSORS}" "${NODE}" "${NODEDIR}/json2all.js"

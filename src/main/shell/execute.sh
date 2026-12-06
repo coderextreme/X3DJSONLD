@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: jjs.sh, nonexecuted.sh, nonexecutedjs.sh
+# requires: 1
 set -euo pipefail
 IFS=$'\n\t'
 

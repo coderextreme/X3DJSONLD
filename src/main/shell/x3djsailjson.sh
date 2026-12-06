@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: grep, javac, ls, pip3, net/coderextreme/RunSaxon.java
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,5 +1,7 @@
 #!/bin/bash
 # set -euo pipefail
+# depends: jjs.sh
+# requires:  (local: /), .x3d, grep, ls, mybasename, mydirname, sed, tr, ${NODEDIR}/json2all.js, ${NODEDIR}/xmldiff.js, .new.graal.x3d, .x3d/.js, .x3d/.new.graal.x3d
 IFS=$'\n\t'
 
 # Run the Test Suite

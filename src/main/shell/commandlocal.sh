@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: commandLine.sh
+# requires: ls
 set -euo pipefail
 IFS=$'\n\t'
 

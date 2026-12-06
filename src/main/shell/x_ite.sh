@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: several.sh
+# requires: find, grep
 set -euo pipefail
 IFS=$'\n\t'
 

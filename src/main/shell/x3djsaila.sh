@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: grep, javac, ls, tac, tr, 3}.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
 
 # Run the Test Suite

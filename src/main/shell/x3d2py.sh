@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: javac, ls, json2py.js, net/coderextreme/RunSaxon.java
 set -euo pipefail
 IFS=$'\n\t'
 

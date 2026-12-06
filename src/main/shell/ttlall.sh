@@ -1,6 +1,8 @@
 #!/bin/bash
 
 # Run examples through test process
+# depends: tottl.sh
+# requires: find
 
 . ./classpath
 

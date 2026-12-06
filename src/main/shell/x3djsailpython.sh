@@ -1,5 +1,6 @@
 #!/bin/bash
 # set -euo pipefail
+# requires: find, grep
 IFS=$'\n\t'
 
 # Run the Test Suite

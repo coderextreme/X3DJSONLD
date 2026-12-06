@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: jsonlint, ../python/etgenerateJSONschema.py, ../schema/x3d-3.0-JSONSchema.json, ../schema/x3d-3.1-JSONSchema.json, ../schema/x3d-3.2-JSONSchema.json, ../schema/x3d-3.3-JSONSchema.json, ../schema/x3d-4.0-JSONSchema.json, ../schema/x3d-4.1-JSONSchema.json, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.0.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.1.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.2.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.3.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-4.0.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-4.1.xml
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires:  (local: /), basename, dirname, find, sed, jsondiff.js
 set -euo pipefail
 IFS=$'\n\t'
 

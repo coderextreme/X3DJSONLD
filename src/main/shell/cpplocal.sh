@@ -2,6 +2,8 @@
 #
 # convert local json files to cpp
 #
+# depends: cpp.sh
+# requires: find, grep
 
 . ../shell/classpath
 

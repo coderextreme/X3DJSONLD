@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires:  (local: /), basename, diff, dirname, grep, ls, tee, ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, ${X3DJSONLD}/saxon-HE-13.1.jar, ${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar, stylesheetout.txt
 set -euo pipefail
 IFS=$'\n\t'
 . ../shell/classpath

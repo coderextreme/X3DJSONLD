@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: noncompiled.sh
+# requires: awk, grep, javac, sed, sort
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,3 +1,4 @@
+# requires: apt, chmod, curl, lein, mkdir
 sudo apt update
 sudo apt install curl rlwrap
 curl -L -O https://github.com/clojure/brew-install/releases/latest/download/linux-install.sh

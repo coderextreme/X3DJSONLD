@@ -1,4 +1,5 @@
 #!/bin/bash -x
+# requires: ls, ${NODEDIR}/PPP.js
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,4 +1,6 @@
+#!/bin/bash
 # set -euo pipefail
+# requires:  (local: /), basename, cat, cp, grep, lein, ls, mybasename, mydirname, sed, tr, ${NODEDIR}/jsondiff.js
 IFS=$'\n\t'
 
 # Run the Test Suite

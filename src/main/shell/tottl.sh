@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: grep, ls
 set -euo pipefail
 IFS=$'\n\t'
 

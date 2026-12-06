@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: nonconverted.sh
+# requires: 8
 set -euo pipefail
 IFS=$'\n\t'
 

@@ -1,4 +1,6 @@
 #!/bin/bash
+# depends: nonserialized.sh, processJsonErrors.sh
+# requires: 10, grep, ${NODEDIR}/json2all.js, jsonerrors.txt
 set -euo pipefail
 IFS=$'\n\t'
 

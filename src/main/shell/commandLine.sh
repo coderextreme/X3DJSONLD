@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: grep, java, ls, org.web3d.x3d
 set -euo pipefail
 IFS=$'\n\t'
 

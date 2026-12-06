@@ -1,5 +1,7 @@
 #!/bin/bash -x
 # set -euo pipefail
+# depends: testjs.sh
+# requires: 1, egrep, find, grep, ls, sed, ${NODEDIR}/CompleteXMLPrototypeExpander.js, ${NODEDIR}/PPP.js, CompleteXMLPrototypeExpander.js, PPP.js, package.json
 IFS=$'\n\t'
 
 # run the proto preprocessor
