@@ -33,7 +33,7 @@ ls -d ../data/*.x3d | xargs -P 4 ./john.sh
 
 For more parallelism on 4 processors.
 
-I haven't tried to run any arguments besides ../<folder>/*.x3d, but it might work.
+I haven't tried to run any arguments besides ../folder/*.x3d, but it might work.
 
 I use maven to set GraalVM classpath, and after installing, you can search ~/X3DJSONLD/build.sh for cp.txt to find the command to build a new cp.txt. (cp stands for classpath).
 
