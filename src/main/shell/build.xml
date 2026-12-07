@@ -1,271 +1,1179 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Ant port of several.sh (X3D test suite), driven mostly by <apply> + <mapper>.
+<project name="shell" default="all" basedir=".">
+  <description>Every target hands ALL selected files to its script in ONE call (&lt;apply parallel="true"&gt;).
+Select files with any mix of:
+    input, input2, input3...   one pattern each, e.g. -Dinput="../data/*.x3d" -Dinput2="../physics/**/*.json"
+    dir, includes, excludes    Ant fileset: -Ddir=.. -Dincludes="data/*.x3d,personal/*.x3dj" -Dexcludes="**/old/**"
+    dir2/includes2/excludes2   (and 3...) further filesets
+    inputlist                  comma-separated literal files (NetBeans multi-select)
+Options:
+    parallel=false             run the script once per file instead
+    maxparallel=N              at most N files per call (long command lines, Windows)
+    failonerror=false          keep going when the script fails
+    script.args                extra arguments placed before the files
+    shell                      interpreter for the scripts (default bash)
+Patterns use Ant syntax (* ? ** , comma-separated); no {a,b} braces. Files reach the script as
+absolute paths. Paths are relative to this folder.
 
-  Requires: Ant 1.10+ and ant-contrib (only used for <if>, <for>, <propertyregex>
-  in the json/clojure stages and a couple of property helpers).
+  ant -projecthelp
+  ant TARGET -Dinput="../data/*.x3d"
+  ant TARGET -Dinput="../data/*.x3d" -Dinput2="../personal/*.x3dj" -Dinput3="../physics/**/*.json"
+  ant TARGET -Ddir=.. -Dincludes="data/*.x3d,personal/*.x3dj,physics/**/*.json"
+  ant TARGET -Dinput="../data/*.x3d" -Dparallel=false -Dscript.args="--verbose"
+  ant list-input -Dinput="../data/*.x3d"           (preview the files that would be passed)
+  ant run-target -Dtarget=TARGET -Dinput=...        (or omit -Dtarget to be prompted)
+  ant all</description>
 
-  Usage:
-     . ./classpath      # provides CLASSPATH, NODE, PYTHON, GRAALPY, TRUFFLERUBY, JRUBY, JSONEXT
-     ant -Dx3d.dir=../x3d-code/www.web3d.org -Dx3d.includes="**/HelloWorld.x3d" all
-     ant java python
--->
-<project name="several" default="all" basedir=".">
-  <taskdef resource="net/sf/antcontrib/antlib.xml"/>
+  <property name="shell" value="bash"/>
+  <property name="inputlist" value=""/>
+  <property name="failonerror" value="true"/>
+  <property name="maxparallel" value="-1"/>
+  <property name="script.args" value=""/>
 
-  <!-- ===== configuration ===== -->
-  <property environment="env"/>
-  <property name="node"         value="node"/>
-  <property name="python"       value="python"/>
-  <property name="HOME"       value="/home/yottzumm"/>
-  <property name="X3DJSONLD"       value="${HOME}/X3DJSONLD"/>
-  <property name="JSONEXT"       value=".x3dj"/>
-  <property name="graalpy"      value="${HOME}/Downloads/graalpy-community-jvm-25.0.2-linux-amd64/bin/graalpy"/>
-  <property name="truffleruby"  value="${HOME}/Downloads/truffleruby-community-jvm-40.0.0-linux-amd64/bin/truffleruby"/>
-  <property name="jruby"        value="jruby"/>
-  <property name="classpath"    value="${X3DJSONLD}/saxon-HE-13.1.jar:${X3DJSONLD}/xmlresolver-6.1.1.jar:${X3DJSONLD}/X3DJSAIL.4.0.full.jar:.:../../..:../java"/>
-  <property name="node.options" value="--max-old-space-size=24576"/>
-  <property name="stylesheetdir" value="../lib/stylesheets"/>
-  <property name="overwrite"     value="---overwrite"/>
-  <if><isset property="${JSONEXT}"/><then><property name="jsonext" value="${JSONEXT}"/></then></if>
-  <property name="jsonext" value="json"/>
+  <!-- -Dinput[N]="dir/pattern" is split into dir[N] and includes[N] (unless those were given with -D) -->
+  <target name="parse-input" if="input">
+    <loadresource property="dir"><string value="${input}"/>
+      <filterchain><tokenfilter><replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\1"/></tokenfilter></filterchain>
+    </loadresource>
+    <loadresource property="includes"><string value="${input}"/>
+      <filterchain><tokenfilter><replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\2"/></tokenfilter></filterchain>
+    </loadresource>
+  </target>
+  <target name="parse-input2" if="input2">
+    <loadresource property="dir2"><string value="${input2}"/>
+      <filterchain><tokenfilter><replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\1"/></tokenfilter></filterchain>
+    </loadresource>
+    <loadresource property="includes2"><string value="${input2}"/>
+      <filterchain><tokenfilter><replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\2"/></tokenfilter></filterchain>
+    </loadresource>
+  </target>
+  <target name="parse-input3" if="input3">
+    <loadresource property="dir3"><string value="${input3}"/>
+      <filterchain><tokenfilter><replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\1"/></tokenfilter></filterchain>
+    </loadresource>
+    <loadresource property="includes3"><string value="${input3}"/>
+      <filterchain><tokenfilter><replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\2"/></tokenfilter></filterchain>
+    </loadresource>
+  </target>
+  <target name="init-selection" depends="parse-input,parse-input2,parse-input3"/>
 
-  <!-- replaces "$@" -->
-  <property name="x3d.dir"      value=".."/>
-  <property name="x3d.includes" value="**/*.x3d"/>
-  <property name="x3d.excludes" value="**/*intermediate*,**/*.new*"/>
-  <property name="x3d.abs" location="${x3d.dir}"/>
-  <propertyregex property="x3d.jsonincludes" input="${x3d.includes}" regexp="\.x3d" replace=".${jsonext}" global="true" defaultValue="${x3d.includes}"/>
-
-  <condition property="is.linux"><os name="Linux"/></condition>
-  <condition property="is.notlinux"><not><os name="Linux"/></not></condition>
-  <fileset id="x3d.files" dir="${x3d.dir}" includes="${x3d.includes}" excludes="${x3d.excludes}"/>
-  <pathconvert property="x3d.list" pathsep="|" refid="x3d.files">
-    <map from="${x3d.abs}" to="${x3d.dir}"/>
-  </pathconvert>
-
-  <!-- ================= macros ================= -->
-
-  <!--
-    Run a tool once per X3D file against the generated program for a language:
-       foo.x3d  ->  <lang>/net/coderextreme/{data|personal|Library|x3d_code/www_web3d_org}/foo<ext>
-    Only files whose target exists are run (<present>). The target path is appended
-    to the command line (<targetfile/>).
-  -->
-  <macrodef name="langrun">
-    <attribute name="tag"/>
-    <attribute name="lang"/>
-    <attribute name="ext"/>
-    <attribute name="exec"/>
-    <attribute name="dir" default="${basedir}"/>
-    <element name="args" optional="true"/>
+  <macrodef name="run-script">
+    <attribute name="script"/>
+    <attribute name="defargs" default=""/>
+    <attribute name="defdir" default=""/>
+    <attribute name="definc" default=""/>
+    <attribute name="defparallel" default="true"/>
     <sequential>
-      <mapper id="map.@{tag}">
-        <chainedmapper>
-          <regexpmapper from="^(.*)$$" to="${x3d.dir}/\1" handledirsep="true"/>
-          <compositemapper>
-            <regexpmapper from="^(.*)/data/(.*)\.x3d$$"     to="\1/@{lang}/net/coderextreme/data/\2@{ext}" handledirsep="true"/>
-            <regexpmapper from="^(.*)/personal/(.*)\.x3d$$" to="\1/@{lang}/net/coderextreme/personal/\2@{ext}" handledirsep="true"/>
-            <regexpmapper from="^(.*)/Library/(.*)\.x3d$$"  to="\1/@{lang}/net/coderextreme/Library/\2@{ext}" handledirsep="true"/>
-            <regexpmapper from="^(.*)/x3d_code/www\.web3d\.org/(.*)\.x3d$$"
-                          to="\1/@{lang}/net/coderextreme/x3d_code/www_web3d_org/\2@{ext}" handledirsep="true"/>
-          </compositemapper>
-        </chainedmapper>
-      </mapper>
-      <apply executable="@{exec}" dir="@{dir}" dest="${basedir}" force="true"
-             addsourcefile="false" failonerror="false" skipemptyfilesets="true">
-        <args/>
-        <targetfile/>
-        <fileset dir="${x3d.dir}" includes="${x3d.includes}" excludes="${x3d.excludes}">
-          <present present="both" targetdir="${basedir}"><mapper refid="map.@{tag}"/></present>
-        </fileset>
-        <mapper refid="map.@{tag}"/>
-      </apply>
-    </sequential>
-  </macrodef>
-
-  <!--
-    Diff an original file against a generated one with ../node/<tool>:
-       foo.x3d -> foo<newsuffix>   (www.web3d.org -> www_web3d_org, like ROOTTOLOCAL)
-    Runs node (with trace-warnings) on ../node/TOOL ORIG NEW, only when both files exist.
-  -->
-  <macrodef name="diffrun">
-    <attribute name="tag"/>
-    <attribute name="tool"/>
-    <attribute name="newsuffix"/>
-    <attribute name="srcext" default="x3d"/>
-    <attribute name="includes" default="${x3d.includes}"/>
-    <sequential>
-      <mapper id="map.@{tag}">
-        <chainedmapper>
-          <regexpmapper from="^(.*)$$" to="${x3d.dir}/\1" handledirsep="true"/>
-          <compositemapper>
-            <regexpmapper from="^(.*)www\.web3d\.org(.*)\.@{srcext}$$" to="\1www_web3d_org\2@{newsuffix}" handledirsep="true"/>
-            <regexpmapper from="^((?!.*www\.web3d\.org).*)\.@{srcext}$$" to="\1@{newsuffix}" handledirsep="true"/>
-          </compositemapper>
-        </chainedmapper>
-      </mapper>
-      <apply executable="${node}" dest="${basedir}" force="true" failonerror="false" skipemptyfilesets="true">
-        <env key="NODE_OPTIONS" value="${node.options}"/>
-        <arg value="--trace-warnings"/>
-        <arg value="../node/@{tool}"/>
+      <local name="eff.dir"/> <local name="eff.inc"/> <local name="eff.exc"/>
+      <condition property="eff.dir" value="${dir}"><and><isset property="dir"/><length string="${dir}" when="greater" length="0"/></and></condition>
+      <condition property="eff.dir" value="@{defdir}"><not><equals arg1="@{defdir}" arg2=""/></not></condition>
+      <property name="eff.dir" value="."/>
+      <condition property="eff.inc" value="${includes}"><isset property="includes"/></condition>
+      <condition property="eff.inc" value="@{definc}"><not><equals arg1="@{definc}" arg2=""/></not></condition>
+      <property name="eff.inc" value="__sh2ant_none__"/>
+      <condition property="eff.exc" value="${excludes}" else=""><isset property="excludes"/></condition>
+      <local name="eff.dir2"/> <local name="eff.inc2"/> <local name="eff.exc2"/>
+      <condition property="eff.dir2" value="${dir2}"><and><isset property="dir2"/><length string="${dir2}" when="greater" length="0"/></and></condition>
+      <property name="eff.dir2" value="."/>
+      <condition property="eff.inc2" value="${includes2}"><isset property="includes2"/></condition>
+      <property name="eff.inc2" value="__sh2ant_none__"/>
+      <condition property="eff.exc2" value="${excludes2}" else=""><isset property="excludes2"/></condition>
+      <local name="eff.dir3"/> <local name="eff.inc3"/> <local name="eff.exc3"/>
+      <condition property="eff.dir3" value="${dir3}"><and><isset property="dir3"/><length string="${dir3}" when="greater" length="0"/></and></condition>
+      <property name="eff.dir3" value="."/>
+      <condition property="eff.inc3" value="${includes3}"><isset property="includes3"/></condition>
+      <property name="eff.inc3" value="__sh2ant_none__"/>
+      <condition property="eff.exc3" value="${excludes3}" else=""><isset property="excludes3"/></condition>
+      <local name="has.selection"/>
+      <condition property="has.selection"><or><not><equals arg1="${eff.inc}" arg2="__sh2ant_none__"/></not><not><equals arg1="${eff.inc2}" arg2="__sh2ant_none__"/></not><not><equals arg1="${eff.inc3}" arg2="__sh2ant_none__"/></not><length string="${inputlist}" when="greater" length="0"/></or></condition>
+      <local name="eff.parallel"/>
+      <condition property="eff.parallel" value="${parallel}"><isset property="parallel"/></condition>
+      <property name="eff.parallel" value="@{defparallel}"/>
+      <local name="eff.skip"/>
+      <condition property="eff.skip" value="true" else="false"><isset property="has.selection"/></condition>
+      <local name="files.missing"/>
+      <pathconvert property="files.missing" pathsep=", " setonempty="false">
+        <difference>
+          <filelist dir="${basedir}" files="${inputlist}"/>
+          <restrict><filelist dir="${basedir}" files="${inputlist}"/><exists/></restrict>
+        </difference>
+      </pathconvert>
+      <fail if="files.missing" message="Not found in -Dinputlist: ${files.missing} (inputlist takes literal files; use -Dinput or -Ddir/-Dincludes for patterns)"/>
+      <local name="eff.count"/>
+      <resourcecount property="eff.count">
+        <union>
+          <fileset dir="${eff.dir}" includes="${eff.inc}" excludes="${eff.exc}" erroronmissingdir="false"/>
+          <fileset dir="${eff.dir2}" includes="${eff.inc2}" excludes="${eff.exc2}" erroronmissingdir="false"/>
+          <fileset dir="${eff.dir3}" includes="${eff.inc3}" excludes="${eff.exc3}" erroronmissingdir="false"/>
+          <restrict><filelist dir="${basedir}" files="${inputlist}"/><exists/></restrict>
+        </union>
+      </resourcecount>
+      <fail message="No files selected. dir=${eff.dir} includes=${eff.inc} inputlist=${inputlist}">
+        <condition><and><isset property="has.selection"/><equals arg1="${eff.count}" arg2="0"/></and></condition>
+      </fail>
+      <apply executable="${shell}" dir="${basedir}" parallel="${eff.parallel}" maxparallel="${maxparallel}"
+             failonerror="${failonerror}" skipemptyfilesets="${eff.skip}" verbose="true">
+        <fileset dir="${eff.dir}" includes="${eff.inc}" excludes="${eff.exc}" erroronmissingdir="false"/>
+        <fileset dir="${eff.dir2}" includes="${eff.inc2}" excludes="${eff.exc2}" erroronmissingdir="false"/>
+        <fileset dir="${eff.dir3}" includes="${eff.inc3}" excludes="${eff.exc3}" erroronmissingdir="false"/>
+        <filelist dir="${basedir}" files="${inputlist}"/>
+        <arg value="@{script}"/>
+        <arg line="@{defargs}"/>
+        <arg line="${script.args}"/>
         <srcfile/>
-        <targetfile/>
-        <fileset dir="${x3d.dir}" includes="@{includes}" excludes="${x3d.excludes}">
-          <present present="both" targetdir="${basedir}"><mapper refid="map.@{tag}"/></present>
-        </fileset>
-        <mapper refid="map.@{tag}"/>
       </apply>
     </sequential>
   </macrodef>
 
-  <!-- foo.x3d -> foo<ext> plus language path rewrites; only used by the Clojure stage -->
-  <macrodef name="derive">
-    <attribute name="file"/>
-    <attribute name="ext"/>
-    <attribute name="lang"/>
-    <attribute name="property"/>
-    <sequential>
-      <propertyregex property="@{property}" input="@{file}" regexp="\.x3d$" replace="@{ext}" override="true" defaultValue="@{file}"/>
-      <propertyregex property="@{property}" input="${@{property}}" regexp="/Library/" replace="/@{lang}/net/coderextreme/Library/" override="true" defaultValue="${@{property}}"/>
-      <propertyregex property="@{property}" input="${@{property}}" regexp="/data/" replace="/@{lang}/net/coderextreme/data/" override="true" defaultValue="${@{property}}"/>
-      <propertyregex property="@{property}" input="${@{property}}" regexp="/personal/" replace="/@{lang}/net/coderextreme/personal/" override="true" defaultValue="${@{property}}"/>
-      <propertyregex property="@{property}" input="${@{property}}" regexp="/x3d_code/www\.web3d\.org/" replace="/@{lang}/net/coderextreme/x3d_code/www_web3d_org/" override="true" defaultValue="${@{property}}"/>
-    </sequential>
-  </macrodef>
-
-  <!-- ================= stages ================= -->
-
-  <target name="compile">
-    <javac srcdir="../java" destdir="../java" includeantruntime="false" fork="true">
-      <include name="net/coderextreme/RunSaxon.java"/>
-      <include name="net/coderextreme/X3DRoots.java"/>
-      <classpath><pathelement path="${classpath}"/></classpath>
-      <compilerarg value="-proc:full"/>
-    </javac>
+  <target name="list-input" depends="init-selection" description="Preview the files selected by -Dinput / -Ddir / -Dinputlist">
+    <local name="eff.dir"/> <local name="eff.inc"/> <local name="eff.exc"/>
+    <condition property="eff.dir" value="${dir}"><and><isset property="dir"/><length string="${dir}" when="greater" length="0"/></and></condition>
+    <condition property="eff.dir" value=""><not><equals arg1="" arg2=""/></not></condition>
+    <property name="eff.dir" value="."/>
+    <condition property="eff.inc" value="${includes}"><isset property="includes"/></condition>
+    <condition property="eff.inc" value=""><not><equals arg1="" arg2=""/></not></condition>
+    <property name="eff.inc" value="__sh2ant_none__"/>
+    <condition property="eff.exc" value="${excludes}" else=""><isset property="excludes"/></condition>
+    <local name="eff.dir2"/> <local name="eff.inc2"/> <local name="eff.exc2"/>
+    <condition property="eff.dir2" value="${dir2}"><and><isset property="dir2"/><length string="${dir2}" when="greater" length="0"/></and></condition>
+    <property name="eff.dir2" value="."/>
+    <condition property="eff.inc2" value="${includes2}"><isset property="includes2"/></condition>
+    <property name="eff.inc2" value="__sh2ant_none__"/>
+    <condition property="eff.exc2" value="${excludes2}" else=""><isset property="excludes2"/></condition>
+    <local name="eff.dir3"/> <local name="eff.inc3"/> <local name="eff.exc3"/>
+    <condition property="eff.dir3" value="${dir3}"><and><isset property="dir3"/><length string="${dir3}" when="greater" length="0"/></and></condition>
+    <property name="eff.dir3" value="."/>
+    <condition property="eff.inc3" value="${includes3}"><isset property="includes3"/></condition>
+    <property name="eff.inc3" value="__sh2ant_none__"/>
+    <condition property="eff.exc3" value="${excludes3}" else=""><isset property="excludes3"/></condition>
+    <local name="has.selection"/>
+    <condition property="has.selection"><or><not><equals arg1="${eff.inc}" arg2="__sh2ant_none__"/></not><not><equals arg1="${eff.inc2}" arg2="__sh2ant_none__"/></not><not><equals arg1="${eff.inc3}" arg2="__sh2ant_none__"/></not><length string="${inputlist}" when="greater" length="0"/></or></condition>
+    <local name="eff.listing"/>
+    <pathconvert property="eff.listing" pathsep="${line.separator}" setonempty="true">
+      <union>
+        <fileset dir="${eff.dir}" includes="${eff.inc}" excludes="${eff.exc}" erroronmissingdir="false"/>
+        <fileset dir="${eff.dir2}" includes="${eff.inc2}" excludes="${eff.exc2}" erroronmissingdir="false"/>
+        <fileset dir="${eff.dir3}" includes="${eff.inc3}" excludes="${eff.exc3}" erroronmissingdir="false"/>
+        <filelist dir="${basedir}" files="${inputlist}"/>
+      </union>
+    </pathconvert>
+    <echo message="${eff.listing}"/>
   </target>
 
-  <!-- RunSaxon prints the files it created; those names are then fed to json2all.js -->
-  <target name="json" depends="compile">
-    <apply executable="java" parallel="true" outputproperty="saxon.out" failonerror="false" skipemptyfilesets="true">
-      <arg value="-cp"/><arg value="${classpath}"/>
-      <arg value="net.coderextreme.RunSaxon"/>
-      <arg value="---"/><arg value="${overwrite}"/>
-      <arg value="--${stylesheetdir}/X3dToJson.xslt"/>
-      <arg value="-${jsonext}"/>
-      <fileset refid="x3d.files"/>
-    </apply>
-    <for list="${saxon.out}" delimiter="${line.separator}" param="j" trim="true">
-      <sequential>
-        <if>
-          <not><equals arg1="@{j}" arg2=""/></not>
-          <then>
-            <exec executable="${node}" failonerror="false">
-              <env key="NODE_OPTIONS" value="${node.options}"/>
-              <arg value="../node/json2all.js"/><arg value="@{j}"/>
-            </exec>
-          </then>
-        </if>
-      </sequential>
-    </for>
+  <target name="ask-target" unless="target">
+    <input message="Target to run:" addproperty="target" validargs="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,reversecp,john,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,run-with-input,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x3djsonldlocal,x_ite"/>
+  </target>
+  <target name="run-target" depends="ask-target" description="Run -Dtarget=NAME (prompts if unset) on the selected files">
+    <antcall target="${target}" inheritall="true" inheritrefs="true"/>
   </target>
 
-  <!-- lein needs several steps per model, so this stage keeps a loop -->
-  <target name="clojure" if="is.linux">
-    <echo>Running Clojure</echo>
-    <property name="clj.apps" value="../clojure/net/coderextreme/data"/>
-    <for list="${x3d.list}" delimiter="|" param="f">
-      <sequential>
-        <derive file="@{f}" ext=".clj" lang="clojure" property="clj.path"/>
-        <propertyregex property="clj.path" input="${clj.path}" regexp="(data)/(.*)\.clj" replace="\1/\2/\1/\2.clj" override="true" defaultValue="${clj.path}"/>
-        <if>
-          <available file="${clj.path}"/>
-          <then>
-            <basename file="${clj.path}" property="clj.model" suffix=".clj"/>
-            <exec executable="lein" dir="${clj.apps}">
-              <env key="CLASSPATH" value=""/>
-              <arg line="new app ${clj.model} --force"/>
-            </exec>
-            <copy file="../resources/project.clj.template" tofile="${clj.apps}/${clj.model}/project.clj" overwrite="true">
-              <filterchain><replacestring from="{{MODEL}}" to="${clj.model}"/></filterchain>
-            </copy>
-            <copy file="${clj.path}" tofile="${clj.apps}/${clj.model}/src/${clj.model}/${clj.model}.clj" overwrite="true"/>
-            <exec executable="lein" dir="${clj.apps}/${clj.model}">
-              <env key="CLASSPATH" value=""/>
-              <arg value="run"/>
-            </exec>
-            <var name="clj.model" unset="true"/>
-          </then>
-        </if>
-      </sequential>
-    </for>
-    <echo>comparing Clojure created json</echo>
-    <diffrun tag="clj.json" tool="jsondiff.js" srcext="${jsonext}" includes="${x3d.jsonincludes}"
-             newsuffix=".new.clojure.${jsonext}"/>
+  <!-- USEbeforDEF.sh
+       depends=   : none
+       calls      : none
+       tools      : java
+       files      : -notcorrected.x3d, ../data/JinOne.new.java.x3d, ../data/JinOne.new.python.x3d -->
+  <target name="USEbeforDEF" depends="init-selection" description="Runs USEbeforDEF.sh  [-Dinput=PATTERN ...]">
+    <run-script script="USEbeforDEF.sh"/>
   </target>
 
-  <target name="truffleruby" if="is.linux">
-    <echo>Running TruffleRuby</echo>
-    <langrun tag="truffleruby" lang="truffleruby" ext=".rb" exec="${truffleruby}" dir="../truffleruby">
-      <args><arg value="--jvm"/><arg value="--vm.classpath=${classpath}"/></args>
-    </langrun>
+  <!-- several.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .x3d, basename, cat, cp, grep, java, javac, lein, ls, mybasename, mydirname, sed, temp, tr
+       files      : ${i}.java, .${JSONEXT}$/.new.graalpy.x3d, .${JSONEXT}$/.new.python.x3d, .${JSONEXT}$/.py, ../node/json2all.js, ../node/jsondiff.js, ../node/xmldiff.js, .new.graaljs.x3d, .new.graalpy.x3d, .new.java, .new.javaPrettyPrint.intermediate.x3d, .new.python.x3d, .x3d$/.js, .x3d/.class, .x3d/.new.graaljs.x3d, .x3d/.new.graalpy.x3d, .x3d/.new.java, .x3d/.new.javaPrettyPrint.intermediate.x3d, .x3d/.new.python.x3d, .x3d/.x3d, errors.txt, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="several" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="several.sh"/>
   </target>
 
-  <target name="jruby" if="is.notlinux">
-    <echo>Running JRuby</echo>
-    <langrun tag="jruby" lang="jruby" ext=".rb" exec="${jruby}" dir="../jruby">
-      <args><arg value="-J-Xss1g"/><arg value="-J-Xmx19g"/></args>
-    </langrun>
+  <!-- allarchive.sh
+       depends=   : several
+       calls      : several
+       tools      : find
+       files      : none -->
+  <target name="allarchive" depends="init-selection,several" description="Runs allarchive.sh  [-Dinput=PATTERN ...]">
+    <run-script script="allarchive.sh"/>
   </target>
 
-  <target name="xml-roundtrip">
-    <echo>test JSON to XML convertion .${jsonext} to .x3d.new (temp xml)</echo>
-    <diffrun tag="roundtrip" tool="xmldiff.js" newsuffix=".x3d.new"/>
+  <!-- clojure.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, cat, cp, grep, lein, ls, mybasename, mydirname, sed, tr
+       files      : ${NODEDIR}/jsondiff.js -->
+  <target name="clojure" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="clojure.sh"/>
   </target>
 
-  <target name="java" depends="compile">
-    <echo>run java programs</echo>
-    <langrun tag="java" lang="java" ext=".java" exec="java" dir="../java">
-      <args><arg value="-Xss1g"/><arg value="-Xmx4g"/></args>
-    </langrun>
-    <echo>comparing java created json</echo>
-    <diffrun tag="java.json" tool="jsondiff.js" srcext="${jsonext}" includes="${x3d.jsonincludes}"
-             newsuffix=".new.java.${jsonext}"/>
-    <echo>Comparing old xml and pretty printed intermediate xml</echo>
-    <diffrun tag="java.pp" tool="xmldiff.js" newsuffix=".new.javaPrettyPrint.intermediate.x3d"/>
+  <!-- clojurelocal.sh
+       depends=   : clojure
+       calls      : clojure
+       tools      : find
+       files      : none -->
+  <target name="clojurelocal" depends="init-selection,clojure" description="Runs clojurelocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="clojurelocal.sh"/>
   </target>
 
-  <target name="graaljs">
-    <echo>Running Graal JavaScript</echo>
-    <langrun tag="graaljs" lang="graaljs" ext=".js" exec="../shell/jjs.sh" dir="../graaljs"/>
-    <echo>Diffing .new.graaljs.x3d from graalvm with original x3d</echo>
-    <diffrun tag="graaljs.diff" tool="xmldiff.js" newsuffix=".new.graaljs.x3d"/>
+  <!-- combine.sh
+       depends=   : none
+       calls      : none
+       tools      : none
+       files      : none -->
+  <target name="combine" depends="init-selection" description="Runs combine.sh  [-Dinput=PATTERN ...]">
+    <run-script script="combine.sh"/>
   </target>
 
-  <target name="graalpy">
-    <echo file="errors.txt"></echo>
-    <echo>Running graalpy code</echo>
-    <!-- original: 2>&1 | grep -A 4 ERROR >> errors.txt  (here: matching lines only) -->
-    <langrun tag="graalpy" lang="graalpy" ext=".py" exec="${graalpy}">
-      <args>
-        <arg value="--jvm"/><arg value="--vm.cp=${classpath}"/>
-        <redirector output="errors.txt" error="errors.txt" append="true" alwayslog="false">
-          <outputfilterchain><linecontains><contains value="ERROR"/></linecontains></outputfilterchain>
-          <errorfilterchain><linecontains><contains value="ERROR"/></linecontains></errorfilterchain>
-        </redirector>
-      </args>
-    </langrun>
-    <echo>Diffing .new.graalpy.x3d .py with original x3d</echo>
-    <diffrun tag="graalpy.diff" tool="xmldiff.js" newsuffix=".new.graalpy.x3d"/>
+  <!-- commandLine.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, java, ls
+       files      : org.web3d.x3d -->
+  <target name="commandLine" depends="init-selection" description="Runs commandLine.sh  [-Dinput=PATTERN ...]">
+    <run-script script="commandLine.sh"/>
   </target>
 
-  <target name="python">
-    <echo>Running python code</echo>
-    <langrun tag="python" lang="python" ext=".py" exec="${python}"/>
-    <echo>Diffing .new.python.x3d .py with original x3d</echo>
-    <diffrun tag="python.diff" tool="xmldiff.js" newsuffix=".new.python.x3d"/>
+  <!-- commandlocal.sh
+       depends=   : commandLine
+       calls      : commandLine
+       tools      : ls
+       files      : none -->
+  <target name="commandlocal" depends="init-selection,commandLine" description="Runs commandlocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="commandlocal.sh"/>
   </target>
 
-  <target name="all" depends="json,clojure,truffleruby,jruby,xml-roundtrip,java,graaljs,graalpy,python"
-          description="Run the whole test suite"/>
+  <!-- noncompiled.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, find, grep, ls, sed
+       files      : .java$/.class, /.java -->
+  <target name="noncompiled" depends="init-selection" description="Runs noncompiled.sh  [-Dinput=PATTERN ...]">
+    <run-script script="noncompiled.sh"/>
+  </target>
+
+  <!-- compile.sh
+       depends=   : noncompiled
+       calls      : noncompiled
+       tools      : 20
+       files      : none -->
+  <target name="compile" depends="init-selection,noncompiled" description="Runs compile.sh  [-Dinput=PATTERN ...]">
+    <run-script script="compile.sh"/>
+  </target>
+
+  <!-- nonconverted.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, find, grep, ls, sed
+       files      : /.x3d -->
+  <target name="nonconverted" depends="init-selection" description="Runs nonconverted.sh  [-Dinput=PATTERN ...]">
+    <run-script script="nonconverted.sh"/>
+  </target>
+
+  <!-- convert.sh
+       depends=   : nonconverted
+       calls      : nonconverted
+       tools      : 8
+       files      : none -->
+  <target name="convert" depends="init-selection,nonconverted" description="Runs convert.sh  [-Dinput=PATTERN ...]">
+    <run-script script="convert.sh"/>
+  </target>
+
+  <!-- copy.sh
+       depends=   : none
+       calls      : none
+       tools      : cp
+       files      : none -->
+  <target name="copy" depends="init-selection" description="Runs copy.sh  [-Dinput=PATTERN ...]">
+    <run-script script="copy.sh"/>
+  </target>
+
+  <!-- cp1252.sh
+       depends=   : noncompiled
+       calls      : noncompiled
+       tools      : awk, grep, javac, sed, sort
+       files      : none -->
+  <target name="cp1252" depends="init-selection,noncompiled" description="Runs cp1252.sh  [-Dinput=PATTERN ...]">
+    <run-script script="cp1252.sh"/>
+  </target>
+
+  <!-- cpp.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls
+       files      : ${NODEDIR}/json2cpp.js -->
+  <target name="cpp" depends="init-selection" description="Runs cpp.sh  [-Dinput=PATTERN ...]">
+    <run-script script="cpp.sh"/>
+  </target>
+
+  <!-- cpplocal.sh
+       depends=   : cpp
+       calls      : cpp
+       tools      : find, grep
+       files      : none -->
+  <target name="cpplocal" depends="init-selection,cpp" description="convert local json files to cpp  [-Dinput=PATTERN ...]">
+    <run-script script="cpplocal.sh"/>
+  </target>
+
+  <!-- diff.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .x3d, basename, dirname, find, sed
+       files      : ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.x3d -->
+  <target name="diff" depends="init-selection" description="Runs diff.sh  [-Dinput=PATTERN ...]">
+    <run-script script="diff.sh"/>
+  </target>
+
+  <!-- diffjson.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, dirname, find, sed
+       files      : jsondiff.js -->
+  <target name="diffjson" depends="init-selection" description="Runs diffjson.sh  [-Dinput=PATTERN ...]">
+    <run-script script="diffjson.sh"/>
+  </target>
+
+  <!-- diffjsonnew.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, dirname, find, grep
+       files      : ${NODEDIR}/json2all.js, ../node/jsondiff.js -->
+  <target name="diffjsonnew" depends="init-selection" description="Runs diffjsonnew.sh  [-Dinput=PATTERN ...]">
+    <run-script script="diffjsonnew.sh"/>
+  </target>
+
+  <!-- diffxml.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .x3d, basename, dirname, find, sed
+       files      : .new.x3d, xmldiff.js -->
+  <target name="diffxml" depends="init-selection" description="Runs diffxml.sh  [-Dinput=PATTERN ...]">
+    <run-script script="diffxml.sh"/>
+  </target>
+
+  <!-- jjs.sh
+       depends=   : none
+       calls      : none
+       tools      : grep
+       files      : none -->
+  <target name="jjs" depends="init-selection" description="Runs jjs.sh  [-Dinput=PATTERN ...]">
+    <run-script script="jjs.sh"/>
+  </target>
+
+  <!-- nonexecuted.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, find, grep, ls, sed
+       files      : .class$/.new.java, .new.java -->
+  <target name="nonexecuted" depends="init-selection" description="Runs nonexecuted.sh  [-Dinput=PATTERN ...]">
+    <run-script script="nonexecuted.sh"/>
+  </target>
+
+  <!-- nonexecutedjs.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, find, grep, ls, sed
+       files      : .mjs$/.new.x3d, .new.x3d, /.mjs -->
+  <target name="nonexecutedjs" depends="init-selection" description="Runs nonexecutedjs.sh  [-Dinput=PATTERN ...]">
+    <run-script script="nonexecutedjs.sh"/>
+  </target>
+
+  <!-- execute.sh
+       depends=   : jjs, nonexecuted, nonexecutedjs
+       calls      : jjs, nonexecuted, nonexecutedjs
+       tools      : 1
+       files      : none -->
+  <target name="execute" depends="init-selection,jjs,nonexecuted,nonexecutedjs" description="Runs execute.sh  [-Dinput=PATTERN ...]">
+    <run-script script="execute.sh"/>
+  </target>
+
+  <!-- nonserialized.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, default, find, grep, ls, sed, switch
+       files      : $/.java -->
+  <target name="nonserialized" depends="init-selection" description="Runs nonserialized.sh  [-Dinput=PATTERN ...]">
+    <run-script script="nonserialized.sh"/>
+  </target>
+
+  <!-- processJsonErrors.sh
+       depends=   : none
+       calls      : none
+       tools      : sed
+       files      : none -->
+  <target name="processJsonErrors" depends="init-selection" description="Runs processJsonErrors.sh  [-Dinput=PATTERN ...]">
+    <run-script script="processJsonErrors.sh"/>
+  </target>
+
+  <!-- serialize.sh
+       depends=   : nonserialized, processJsonErrors
+       calls      : nonserialized, processJsonErrors
+       tools      : 10, grep
+       files      : ${NODEDIR}/json2all.js, jsonerrors.txt -->
+  <target name="serialize" depends="init-selection,nonserialized,processJsonErrors" description="Runs serialize.sh  [-Dinput=PATTERN ...]">
+    <run-script script="serialize.sh"/>
+  </target>
+
+  <!-- finish.sh
+       depends=   : compile, convert, diffjson, diffxml, execute, noncompiled, nonconverted, nonexecuted, nonexecutedjs, nonserialized, serialize
+       calls      : compile, convert, diffjson, diffxml, execute, noncompiled, nonconverted, nonexecuted, nonexecutedjs, nonserialized, serialize
+       tools      : find, wc
+       files      : none -->
+  <target name="finish" depends="init-selection,compile,convert,diffjson,diffxml,execute,noncompiled,nonconverted,nonexecuted,nonexecutedjs,nonserialized,serialize" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="finish.sh"/>
+  </target>
+
+  <!-- future.nonprocessed.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, find, grep, ls, sed
+       files      : .x3d$/.newf.x3d -->
+  <target name="future.nonprocessed" depends="init-selection" description="Runs future.nonprocessed.sh  [-Dinput=PATTERN ...]">
+    <run-script script="future.nonprocessed.sh"/>
+  </target>
+
+  <!-- generateSchema.sh
+       depends=   : none
+       calls      : none
+       tools      : jsonlint
+       files      : ../python/etgenerateJSONschema.py, ../schema/x3d-3.0-JSONSchema.json, ../schema/x3d-3.1-JSONSchema.json, ../schema/x3d-3.2-JSONSchema.json, ../schema/x3d-3.3-JSONSchema.json, ../schema/x3d-4.0-JSONSchema.json, ../schema/x3d-4.1-JSONSchema.json, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.0.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.1.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.2.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.3.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-4.0.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-4.1.xml -->
+  <target name="generateSchema" depends="init-selection" description="Runs generateSchema.sh  [-Dinput=PATTERN ...]">
+    <run-script script="generateSchema.sh"/>
+  </target>
+
+  <!-- gltf2xml.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, dirname, find, npx
+       files      : none -->
+  <target name="gltf2xml" depends="init-selection" description="Runs gltf2xml.sh  [-Dinput=PATTERN ...]">
+    <run-script script="gltf2xml.sh"/>
+  </target>
+
+  <!-- runtidy.sh
+       depends=   : none
+       calls      : none
+       tools      : npx, sed
+       files      : none -->
+  <target name="runtidy" depends="init-selection" description="Runs runtidy.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runtidy.sh"/>
+  </target>
+
+  <!-- tojson.sh
+       depends=   : runtidy
+       calls      : runtidy
+       tools      : 33, grep, javac, ls, sed, tr
+       files      : ${NODEDIR}/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="tojson" depends="init-selection,runtidy" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="tojson.sh"/>
+  </target>
+
+  <!-- go.sh
+       depends=   : tojson
+       calls      : tojson
+       tools      : 1, grep, sed, tr
+       files      : none -->
+  <target name="go" depends="init-selection,tojson" description="Runs go.sh  [-Dinput=PATTERN ...]">
+    <run-script script="go.sh"/>
+  </target>
+
+  <!-- golocal.sh
+       depends=   : runtidy
+       calls      : runtidy
+       tools      : find, grep, sed, tr
+       files      : ${NODEDIR}/json2all.js -->
+  <target name="golocal" depends="init-selection,runtidy" description="Runs golocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="golocal.sh"/>
+  </target>
+
+  <!-- nogo.sh
+       depends=   : none
+       calls      : none
+       tools      : awk, find, grep, ls, sed, sort, uniq
+       files      : none -->
+  <target name="nogo" depends="init-selection" description="Runs nogo.sh  [-Dinput=PATTERN ...]">
+    <run-script script="nogo.sh"/>
+  </target>
+
+  <!-- gounfinished.sh
+       depends=   : go, nogo
+       calls      : go, nogo
+       tools      : sed
+       files      : s/$/.x3d -->
+  <target name="gounfinished" depends="init-selection,go,nogo" description="Runs gounfinished.sh  [-Dinput=PATTERN ...]">
+    <run-script script="gounfinished.sh"/>
+  </target>
+
+  <!-- graal.sh
+       depends=   : jjs
+       calls      : jjs
+       tools      :  (local: /), .x3d, grep, ls, mybasename, mydirname, sed, tr
+       files      : ${NODEDIR}/json2all.js, ${NODEDIR}/xmldiff.js, .new.graal.x3d, .x3d/.js, .x3d/.new.graal.x3d -->
+  <target name="graal" depends="init-selection,jjs" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="graal.sh"/>
+  </target>
+
+  <!-- graalall.sh
+       depends=   : none
+       calls      : none
+       tools      : cat, java, net.claude.RunScript
+       files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, ../../../cp.txt -->
+  <target name="graalall" depends="init-selection" description="Runs graalall.sh  [-Dinput=PATTERN ...]">
+    <run-script script="graalall.sh"/>
+  </target>
+
+  <!-- graaljs.sh
+       depends=   : jjs
+       calls      : jjs
+       tools      :  (local: /), .x3d, grep, ls, mybasename, mydirname, sed, tr
+       files      : ${NODEDIR}/xmldiff.js, .new.graal.x3d, .x3d/.js, .x3d/.new.graal.x3d -->
+  <target name="graaljs" depends="init-selection,jjs" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="graaljs.sh"/>
+  </target>
+
+  <!-- graallocal.sh
+       depends=   : graal
+       calls      : graal
+       tools      : find, grep, tr
+       files      : none -->
+  <target name="graallocal" depends="init-selection,graal" description="Runs graallocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="graallocal.sh"/>
+  </target>
+
+  <!-- local.sh
+       depends=   : several
+       calls      : several
+       tools      : find, grep, tr
+       files      : none -->
+  <target name="local" depends="init-selection,several" description="Runs local.sh  [-Dinput=PATTERN ...]">
+    <run-script script="local.sh"/>
+  </target>
+
+  <!-- translate.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, javac, ls
+       files      : ../node/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="translate" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="translate.sh"/>
+  </target>
+
+  <!-- x3djsail.sh
+       depends=   : local, several, translate
+       calls      : local, several, translate
+       tools      : 1, basename, cat, cp, dirname, find, grep, java, javac, ls, mkdir, mv, sed
+       files      : ${BASE}.java, ${BASE}.py, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java, node.js, org.web3d.x3d -->
+  <target name="x3djsail" depends="init-selection,local,several,translate" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsail.sh"/>
+  </target>
+
+  <!-- hanim.sh
+       depends=   : several, x3djsail
+       calls      : several, x3djsail
+       tools      : egrep, find, grep, sed, tee
+       files      : foo.txt, foojohn.txt -->
+  <target name="hanim" depends="init-selection,several,x3djsail" description="Runs hanim.sh  [-Dinput=PATTERN ...]">
+    <run-script script="hanim.sh"/>
+  </target>
+
+  <!-- install_clojure.sh
+       depends=   : none
+       calls      : none
+       tools      : apt, chmod, curl, lein, mkdir
+       files      : none -->
+  <target name="install_clojure" depends="init-selection" description="Runs install_clojure.sh  [-Dinput=PATTERN ...]">
+    <run-script script="install_clojure.sh"/>
+  </target>
+
+  <!-- invalid.sh
+       depends=   : several
+       calls      : several
+       tools      : grep, ls
+       files      : ../data/ArchPrototype.x3d, ../data/CameraExamples.x3d, ../data/extrusion.x3d, ../data/flowers.x3d, ../data/flowers2.x3d, ../data/flowers4.x3d -->
+  <target name="invalid" depends="init-selection,several" description="Runs invalid.sh  [-Dinput=PATTERN ...]">
+    <run-script script="invalid.sh"/>
+  </target>
+
+  <!-- runjava.sh
+       depends=   : runtidy
+       calls      : runtidy
+       tools      :  (local: /), .x3d, grep, java, javac, ls, mybasename, mydirname, sed, tr
+       files      : ${NODEDIR}/json2all.js, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.java.x3d, .x3d/.class, .x3d/.java, .x3d/.new.java, .x3d/.new.java.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="runjava" depends="init-selection,runtidy" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="runjava.sh"/>
+  </target>
+
+  <!-- javalocal.sh
+       depends=   : runjava
+       calls      : runjava
+       tools      : find
+       files      : none -->
+  <target name="javalocal" depends="init-selection,runjava" description="Runs javalocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="javalocal.sh"/>
+  </target>
+
+  <!-- jin.sh
+       depends=   : several
+       calls      : several
+       tools      : grep, mv, node
+       files      : ../data/JinLOA4Canonical.x3d, ../data/JinLOA4Canonical101.x3d, ../node/jin.js, ../node/json2all.js, centers.txt -->
+  <target name="jin" depends="init-selection,several" description="Runs jin.sh  [-Dinput=PATTERN ...]">
+    <run-script script="jin.sh"/>
+  </target>
+
+  <!-- reversecp.sh
+       depends=   : none
+       calls      : none
+       tools      : cp
+       files      : none -->
+  <target name="reversecp" depends="init-selection" description="Runs reversecp.sh  [-Dinput=PATTERN ...]">
+    <run-script script="reversecp.sh"/>
+  </target>
+
+  <!-- john.sh
+       depends=   : reversecp
+       calls      : reversecp
+       tools      : 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr
+       files      : ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2all.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="john" depends="init-selection,reversecp" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="john.sh"/>
+  </target>
+
+  <!-- jruby.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls, sed, tr
+       files      : none -->
+  <target name="jruby" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="jruby.sh"/>
+  </target>
+
+  <!-- json2json.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, dirname, grep, ls, sed
+       files      : ${NODEDIR}/dom2json.js, ${NODEDIR}/jsondiff.js -->
+  <target name="json2json" depends="init-selection" description="Runs json2json.sh  [-Dinput=PATTERN ...]">
+    <run-script script="json2json.sh"/>
+  </target>
+
+  <!-- jsonld.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls, sed
+       files      : ${NODEDIR}/json2all.js, s/.x3d -->
+  <target name="jsonld" depends="init-selection" description="Runs jsonld.sh  [-Dinput=PATTERN ...]">
+    <run-script script="jsonld.sh"/>
+  </target>
+
+  <!-- jsonlint.sh
+       depends=   : none
+       calls      : none
+       tools      : jsonlint
+       files      : none -->
+  <target name="jsonlint" depends="init-selection" description="Runs jsonlint.sh  [-Dinput=PATTERN ...]">
+    <run-script script="jsonlint.sh"/>
+  </target>
+
+  <!-- jsonlocal.sh
+       depends=   : tojson
+       calls      : tojson
+       tools      : find
+       files      : none -->
+  <target name="jsonlocal" depends="init-selection,tojson" description="Runs jsonlocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="jsonlocal.sh"/>
+  </target>
+
+  <!-- node.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .x3d, 1, awk, basename, cp, dirname, find, grep, ls, sed, tee
+       files      : ${NODEDIR}/xmldiff.js, .mjs/.new.x3d, .new.x3d, /.mjs, jsdiffs.txt, jserrors.txt, nodeclasses.py -->
+  <target name="node" depends="init-selection" description="Runs node.sh  [-Dinput=PATTERN ...]">
+    <run-script script="node.sh"/>
+  </target>
+
+  <!-- personal.sh
+       depends=   : jjs
+       calls      : jjs
+       tools      :  (local: /), .x3d, basename, dirname, grep, java, javac, ls, mybasename, mydirname, sed, temp, tr
+       files      : ${NODEDIR}/json2all.js, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .${JSONEXT}/.py, .new.java, .new.javaPrettyPrint.intermediate.x3d, .new.node.x3d, .new.python.x3d, .x3d$/.js, .x3d$/.new.javaPrettyPrint.intermediate.x3d, .x3d$/.new.node.x3d, .x3d/.class, .x3d/.java, .x3d/.new.java, .x3d/.new.python.x3d, .x3d/.x3d -->
+  <target name="personal" depends="init-selection,jjs" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="personal.sh"/>
+  </target>
+
+  <!-- perlocal.sh
+       depends=   : personal
+       calls      : personal
+       tools      : grep, ls
+       files      : none -->
+  <target name="perlocal" depends="init-selection,personal" description="Runs perlocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="perlocal.sh"/>
+  </target>
+
+  <!-- python.sh
+       depends=   : none
+       calls      : none
+       tools      : 1, find, grep, ls
+       files      : none -->
+  <target name="python" depends="init-selection" description="Runs python.sh  [-Dinput=PATTERN ...]">
+    <run-script script="python.sh"/>
+  </target>
+
+  <!-- python0.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls, sed
+       files      : $/.py -->
+  <target name="python0" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="python0.sh"/>
+  </target>
+
+  <!-- pythonlocal.sh
+       depends=   : python0
+       calls      : python0
+       tools      : find, grep
+       files      : none -->
+  <target name="pythonlocal" depends="init-selection,python0" description="Runs pythonlocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="pythonlocal.sh"/>
+  </target>
+
+  <!-- quotetest.sh
+       depends=   : several
+       calls      : several
+       tools      : none
+       files      : ../data/CloudsProcedural4.x3d, ../data/MFString.x3d, ../data/TextExamples.x3d, ../data/TextSpecialCharacters.x3d, ../data/X3dHeaderPrototypeSyntaxExamples.x3d, ../data/browser.x3d, ../data/fors2.x3d, ../data/text.x3d -->
+  <target name="quotetest" depends="init-selection,several" description="Runs quotetest.sh  [-Dinput=PATTERN ...]">
+    <run-script script="quotetest.sh"/>
+  </target>
+
+  <!-- replacequote.sh
+       depends=   : several
+       calls      : several
+       tools      : none
+       files      : ../data/browser.x3d -->
+  <target name="replacequote" depends="init-selection,several" description="Runs replacequote.sh  [-Dinput=PATTERN ...]">
+    <run-script script="replacequote.sh"/>
+  </target>
+
+  <!-- roundtrip.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), grep, javac, ls, mybasename, mydirname, sed, temp, tr
+       files      : ../node/json2all.js, ../node/xmldiff.js, .x3d/.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="roundtrip" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="roundtrip.sh"/>
+  </target>
+
+  <!-- routetest.sh
+       depends=   : several
+       calls      : several
+       tools      : none
+       files      : ~/www.web3d.org/x3d/content/examples/Basic/DistributedInteractiveSimulation/AriesEspduPrototype.x3d, ~/www.web3d.org/x3d/content/examples/Basic/DistributedInteractiveSimulation/EspduTransformExample.x3d, ~/www.web3d.org/x3d/content/examples/Basic/StudentProjects/ProjectileInterpolatorArena.x3d, ~/www.web3d.org/x3d/content/examples/Basic/Vrml97Specification/Example16.x3d, ~/www.web3d.org/x3d/content/examples/Basic/X3dSpecifications/Chopper.x3d, ~/www.web3d.org/x3d/content/examples/Basic/development/TestPrototypeInterpolators.x3d, ~/www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Siggraph98Course/Cut.x3d, ~/www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Siggraph98Course/TexturePlane.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter11LightingEnvironmentalEffects/BackgroundKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter11LightingEnvironmentalEffects/FogKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter11LightingEnvironmentalEffects/TextureBackgroundKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/CollisionKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/LoadSensorKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/ProximitySensorKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/VisibilitySensorKelpForestMain.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/HudKelpForest.x3d, ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/KelpForestExhibit/KelpForestMain.x3d -->
+  <target name="routetest" depends="init-selection,several" description="Runs routetest.sh  [-Dinput=PATTERN ...]">
+    <run-script script="routetest.sh"/>
+  </target>
+
+  <!-- runruby.sh
+       depends=   : none
+       calls      : none
+       tools      : .new.truffleruby.x3d, .x3d, basename, grep, ls, sed, tr
+       files      : ${NODEDIR}/json2all.js, ${NODEDIR}/xmldiff.js, ../../../X3DJSAIL.4.0.full.jar, .new.truffleruby.x3d -->
+  <target name="runruby" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="runruby.sh"/>
+  </target>
+
+  <!-- rubylocal.sh
+       depends=   : runruby
+       calls      : runruby
+       tools      : find
+       files      : none -->
+  <target name="rubylocal" depends="init-selection,runruby" description="Runs rubylocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="rubylocal.sh"/>
+  </target>
+
+  <!-- run-with-input.sh
+       depends=   : none
+       calls      : none
+       tools      : got, realpath, shopt
+       files      : none -->
+  <target name="run-with-input" depends="init-selection" description="Generated by sh2ant.py - expands data-file patterns and runs a script on them. run-with-input.sh SCRIPT [FIXED_ARGS...] Environment (set by build.xml): INPUT       shell words: globs, braces, ** and quotes   e.g. '../{data,physics}/*.x3d &quot;my dir/*.json&quot;' INPUTLIST   comma-separated files; globs inside entries are expanded (NetBeans multi-select) ABSOLUTE    true (default) = pass absolute paths, since scripts may cd; false = as given MODE        each (default) | all | list KEEP_GOING  true = in 'each' mode continue after a failure SCRIPT_ARGS extra arguments (shell words) placed before the files SHELLBIN    interpreter for SCRIPT (default bash)  [-Dinput=PATTERN ...]">
+    <run-script script="run-with-input.sh"/>
+  </target>
+
+  <!-- runDIS.sh
+       depends=   : none
+       calls      : none
+       tools      : none
+       files      : ../data/bumpyfreewrlsliders.x3d -->
+  <target name="runDIS" depends="init-selection" description="Runs runDIS.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runDIS.sh"/>
+  </target>
+
+  <!-- runDISlocal.sh
+       depends=   : none
+       calls      : none
+       tools      : none
+       files      : ../data/bumpyfreewrlsliders.x3d -->
+  <target name="runDISlocal" depends="init-selection" description="Runs runDISlocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runDISlocal.sh"/>
+  </target>
+
+  <!-- runJSONverse.sh
+       depends=   : none
+       calls      : none
+       tools      : none
+       files      : //coderextreme.net/X3DJSONLD/src/main/data/bumpyfreewrljsonverse.x3d -->
+  <target name="runJSONverse" depends="init-selection" description='"C:/Program Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d"  -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 1 &amp; "C:/Program Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d"  -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 2 &amp; "C:/Program Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d"  -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 3 &amp; "C:/Program Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d"  -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 4 &amp;  [-Dinput=PATTERN ...]'>
+    <run-script script="runJSONverse.sh"/>
+  </target>
+
+  <!-- runToError.sh
+       depends=   : none
+       calls      : none
+       tools      : java
+       files      : $i.runerr.txt, $i.runout.txt -->
+  <target name="runToError" depends="init-selection" description="Runs runToError.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runToError.sh"/>
+  </target>
+
+  <!-- rungraalpy.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .x3d, grep, javac, ls, mybasename, mydirname, sed, tr
+       files      : ${NODEDIR}/xmldiff.js, .${JSONEXT}/.new.graalpy.x3d, .${JSONEXT}/.py, .new.graalpy.x3d, .x3d/.new.graalpy.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="rungraalpy" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="rungraalpy.sh"/>
+  </target>
+
+  <!-- runjson.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls
+       files      : ../node/json23.js, ../node/json2aframe.js, ../node/json2all.js, ../node/json2cpp.js, ../node/json2ecma.js, ../node/json2java.js, ../node/json2js.js, ../node/json2json.js, ../node/json2py.js, ../node/json2x3d.js -->
+  <target name="runjson" depends="init-selection" description="Runs runjson.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runjson.sh"/>
+  </target>
+
+  <!-- runlein.sh
+       depends=   : none
+       calls      : none
+       tools      : basename, find, grep, lein, ln, ls, sed
+       files      : none -->
+  <target name="runlein" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="runlein.sh"/>
+  </target>
+
+  <!-- testjs.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .good.mjs, basename, dirname, mv, node
+       files      : .good.mjs -->
+  <target name="testjs" depends="init-selection" description="Runs testjs.sh  [-Dinput=PATTERN ...]">
+    <run-script script="testjs.sh"/>
+  </target>
+
+  <!-- runppp.sh
+       depends=   : testjs
+       calls      : testjs
+       tools      : 1, egrep, find, grep, ls, sed
+       files      : ${NODEDIR}/CompleteXMLPrototypeExpander.js, ${NODEDIR}/PPP.js, CompleteXMLPrototypeExpander.js, PPP.js, package.json -->
+  <target name="runppp" depends="init-selection,testjs" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="runppp.sh"/>
+  </target>
+
+  <!-- runsc.sh
+       depends=   : none
+       calls      : none
+       tools      : none
+       files      : SchemaCheck.js -->
+  <target name="runsc" depends="init-selection" description="Runs runsc.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runsc.sh"/>
+  </target>
+
+  <!-- runt1.sh
+       depends=   : none
+       calls      : none
+       tools      : ls
+       files      : ${NODEDIR}/PPP.js -->
+  <target name="runt1" depends="init-selection" description="Runs runt1.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runt1.sh"/>
+  </target>
+
+  <!-- runt2.sh
+       depends=   : none
+       calls      : none
+       tools      : ls
+       files      : ${NODEDIR}/PPP.js -->
+  <target name="runt2" depends="init-selection" description="Runs runt2.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runt2.sh"/>
+  </target>
+
+  <!-- runt3.sh
+       depends=   : none
+       calls      : none
+       tools      : ls
+       files      : ${NODEDIR}/PPP.js -->
+  <target name="runt3" depends="init-selection" description="Runs runt3.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runt3.sh"/>
+  </target>
+
+  <!-- runx3djsailjava.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), .java, .x3d, 1, basename, find, grep, java, javac, ls, mybasename, mydirname, perl, sed, tr
+       files      : ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.java.x3d, .x3d/.new.java, .x3d/.new.java.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="runx3djsailjava" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="runx3djsailjava.sh"/>
+  </target>
+
+  <!-- schema.sh
+       depends=   : none
+       calls      : none
+       tools      : java, javac
+       files      : ../../specifications/X3dUnifiedObjectModel-4.1.xml, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="schema" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="schema.sh"/>
+  </target>
+
+  <!-- schematron.sh
+       depends=   : none
+       calls      : none
+       tools      : java
+       files      : $1.new.schematron.txt, -Djdk.xml, ../../../X3DJSAIL.4.0.full.jar, org.web3d.x3d -->
+  <target name="schematron" depends="init-selection" description="Runs schematron.sh  [-Dinput=PATTERN ...]">
+    <run-script script="schematron.sh"/>
+  </target>
+
+  <!-- schematronsaxon.sh
+       depends=   : none
+       calls      : none
+       tools      : java
+       files      : ${STYLESHEETS}/java/lib/saxon-HE-13.1.jar, ${STYLESHEETS}/lib/xmlresolver-5.3.3-data.jar, ${STYLESHEETS}/lib/xmlresolver-5.3.3.jar, -Djdk.xml, .new.schematron.txt -->
+  <target name="schematronsaxon" depends="init-selection" description="Runs schematronsaxon.sh  [-Dinput=PATTERN ...]">
+    <run-script script="schematronsaxon.sh"/>
+  </target>
+
+  <!-- serialized.sh
+       depends=   : none
+       calls      : none
+       tools      : find, grep, ls, sed
+       files      : $/.java -->
+  <target name="serialized" depends="init-selection" description="Runs serialized.sh  [-Dinput=PATTERN ...]">
+    <run-script script="serialized.sh"/>
+  </target>
+
+  <!-- stripnumbers.sh
+       depends=   : none
+       calls      : none
+       tools      : 60, diff, find, grep, sed
+       files      : ${NODEDIR}/xml2xml.js, .Snew.x3d -->
+  <target name="stripnumbers" depends="init-selection" description="Runs stripnumbers.sh  [-Dinput=PATTERN ...]">
+    <run-script script="stripnumbers.sh"/>
+  </target>
+
+  <!-- stylesheet.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, diff, dirname, grep, ls, tee
+       files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, ${X3DJSONLD}/saxon-HE-13.1.jar, ${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar, stylesheetout.txt -->
+  <target name="stylesheet" depends="init-selection" description="Runs stylesheet.sh  [-Dinput=PATTERN ...]">
+    <run-script script="stylesheet.sh"/>
+  </target>
+
+  <!-- sum.sh
+       depends=   : none
+       calls      : none
+       tools      : expr
+       files      : none -->
+  <target name="sum" depends="init-selection" description="Runs sum.sh  [-Dinput=PATTERN ...]">
+    <run-script script="sum.sh"/>
+  </target>
+
+  <!-- toalljson.sh
+       depends=   : none
+       calls      : none
+       tools      : find, grep, javac, sed, tr
+       files      : ${NODEDIR}/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="toalljson" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="toalljson.sh"/>
+  </target>
+
+  <!-- tottl.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls
+       files      : none -->
+  <target name="tottl" depends="init-selection" description="Runs tottl.sh  [-Dinput=PATTERN ...]">
+    <run-script script="tottl.sh"/>
+  </target>
+
+  <!-- tsc.sh
+       depends=   : none
+       calls      : none
+       tools      : X3DJSAIL.4.0.full.jar (local: ../../../X3DJSAIL.4.0.full.jar), java, saxon-HE-13.1.jar
+       files      : ../../../X3DJSAIL.4.0.full.jar, saxon-HE-13.1.jar, target/X3DJSONLD-14.0-SNAPSHOT.jar, tsc.json -->
+  <target name="tsc" depends="init-selection" description="Runs tsc.sh  [-Dinput=PATTERN ...]">
+    <run-script script="tsc.sh"/>
+  </target>
+
+  <!-- ttlall.sh
+       depends=   : tottl
+       calls      : tottl
+       tools      : find
+       files      : none -->
+  <target name="ttlall" depends="init-selection,tottl" description="Run examples through test process  [-Dinput=PATTERN ...]">
+    <run-script script="ttlall.sh"/>
+  </target>
+
+  <!-- ttllocal.sh
+       depends=   : tottl
+       calls      : tottl
+       tools      : grep, ls
+       files      : none -->
+  <target name="ttllocal" depends="init-selection,tottl" description="Runs ttllocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="ttllocal.sh"/>
+  </target>
+
+  <!-- unknown.sh
+       depends=   : none
+       calls      : none
+       tools      : find, grep, sed, sort
+       files      : runerr.txt -->
+  <target name="unknown" depends="init-selection" description="Runs unknown.sh  [-Dinput=PATTERN ...]">
+    <run-script script="unknown.sh"/>
+  </target>
+
+  <!-- validate.sh
+       depends=   : none
+       calls      : none
+       tools      : X3DJSAIL.4.0.full.jar (local: ../../../X3DJSAIL.4.0.full.jar), find, grep, java
+       files      : ../../../X3DJSAIL.4.0.full.jar -->
+  <target name="validate" depends="init-selection" description="Runs validate.sh  [-Dinput=PATTERN ...]">
+    <run-script script="validate.sh"/>
+  </target>
+
+  <!-- x3d-tidy.gltf2x3dj.sh
+       depends=   : none
+       calls      : none
+       tools      :  (local: /), basename, dirname, find, npx, sed
+       files      : none -->
+  <target name="x3d-tidy.gltf2x3dj" depends="init-selection" description="Runs x3d-tidy.gltf2x3dj.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3d-tidy.gltf2x3dj.sh"/>
+  </target>
+
+  <!-- x3d2py.sh
+       depends=   : none
+       calls      : none
+       tools      : javac, ls
+       files      : json2py.js, net/coderextreme/RunSaxon.java -->
+  <target name="x3d2py" depends="init-selection" description="Runs x3d2py.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3d2py.sh"/>
+  </target>
+
+  <!-- x3djsaila.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, javac, ls, tac, tr
+       files      : 3}.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="x3djsaila" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsaila.sh"/>
+  </target>
+
+  <!-- x3djsailall.sh
+       depends=   : x3djsaila
+       calls      : x3djsaila
+       tools      : find
+       files      : none -->
+  <target name="x3djsailall" depends="init-selection,x3djsaila" description="Runs x3djsailall.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsailall.sh"/>
+  </target>
+
+  <!-- x3djsailjson.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, javac, ls, pip3
+       files      : net/coderextreme/RunSaxon.java -->
+  <target name="x3djsailjson" depends="init-selection" description="Runs x3djsailjson.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsailjson.sh"/>
+  </target>
+
+  <!-- x3djsailalljson.sh
+       depends=   : x3djsailjson
+       calls      : x3djsailjson
+       tools      : find
+       files      : none -->
+  <target name="x3djsailalljson" depends="init-selection,x3djsailjson" description="Runs x3djsailalljson.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsailalljson.sh"/>
+  </target>
+
+  <!-- x3djsailaudio.sh
+       depends=   : x3djsail
+       calls      : x3djsail
+       tools      : find
+       files      : none -->
+  <target name="x3djsailaudio" depends="init-selection,x3djsail" description="Runs x3djsailaudio.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsailaudio.sh"/>
+  </target>
+
+  <!-- x3djsailhanim.sh
+       depends=   : x3djsail
+       calls      : x3djsail
+       tools      : grep, ls
+       files      : ../data/AllenDutton.x3d, ../data/AllenDuttonProtoInstances.x3d, ../data/AllenStandShootRifleM24.x3d, ../data/BoxMan.x3d, ../data/BoxManAnimationPanel.x3d, ../data/Bubbles.x3d, ../data/BvhConversion1.x3d, ../data/BvhConversion1Illustrated.x3d, ../data/BvhConversion1Invisible.x3d, ../data/BvhSeamless3dExport1.x3d, ../data/DiamondManLOA0.x3d, ../data/DiamondManLOA1.x3d, ../data/DiamondManLOA2.x3d, ../data/DiamondManLOA_0.x3d, ../data/DiamondManLOA_1.x3d, ../data/DiamondManLOA_2.x3d, ../data/HAnim1SpecificationLOA3Animation.x3d, ../data/HAnim1SpecificationLOA3Illustrated.x3d, ../data/HAnim1SpecificationLOA3Invisible.x3d, ../data/HAnim2SpecificationLOA3Illustrated.x3d, ../data/HAnim2SpecificationLOA3Invisible.x3d, ../data/HAnimBehaviorPrototypes.x3d, ../data/HAnimModelFootLeft.x3d, ../data/HAnimModelFootRight.x3d, ../data/HAnimModelHandLeft.x3d, ../data/HAnimModelHandRight.x3d, ../data/HAnimModelsHandsFeet.x3d, ../data/HAnimPrototypes.x3d, ../data/InterchangableActorsViaDynamicRoutingPrototypes.x3d, ../data/JinLOA1.x3d, ../data/JinLOA2.x3d, ../data/JinLOA3.x3d, ../data/JinLOA4.x3d, ../data/JoeKick.x3d, ../data/JoeSkinTexcoordDisplacerKick.x3d, ../data/KoreanCharacter01Jin.x3d, ../data/KoreanCharacter02Chul.x3d, ../data/KoreanCharacter03Hyun.x3d, ../data/KoreanCharacter04Young.x3d, ../data/KoreanCharacter05Ju.x3d, ../data/KoreanCharacter06Ga.x3d, ../data/KoreanCharacter07No.x3d, ../data/KoreanCharacter08Da.x3d, ../data/KoreanCharacter09Ru.x3d, ../data/KoreanCharacter10Mi.x3d, ../data/KoreanCharacter11Min.x3d, ../data/KoreanCharacter12Sun.x3d, ../data/KoreanCharacterMotionAnnexC01Jin.x3d, ../data/KoreanCharacterMotionAnnexD01Jin.x3d, ../data/LOA1_JumpAnimation.x3d, ../data/LOA1_KneelAnimation.x3d, ../data/LOA1_RunAnimation.x3d, ../data/LOA1_StandAnimation.x3d, ../data/LOA1_StopAnimation.x3d, ../data/LOA1_SwimmingFlutterKickAnimation.x3d, ../data/LOA1_WalkAnimation.x3d, ../data/Marine.x3d, ../data/MaskAndSnorkel.x3d, ../data/NancyDiving.x3d, ../data/NancyDivingProtoInstances.x3d, ../data/NancyNativeTags.x3d, ../data/NancyPrototypes.x3d, ../data/NancyStandShootRifleM24.x3d, ../data/RotationTests.x3d, ../data/ScubaTank.x3d -->
+  <target name="x3djsailhanim" depends="init-selection,x3djsail" description="Runs x3djsailhanim.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsailhanim.sh"/>
+  </target>
+
+  <!-- x3djsaillocal.sh
+       depends=   : x3djsail
+       calls      : x3djsail
+       tools      : grep, ls
+       files      : none -->
+  <target name="x3djsaillocal" depends="init-selection,x3djsail" description="Runs x3djsaillocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsaillocal.sh"/>
+  </target>
+
+  <!-- x3djsaillocaljson.sh
+       depends=   : x3djsailjson
+       calls      : x3djsailjson
+       tools      : find, grep, tr
+       files      : none -->
+  <target name="x3djsaillocaljson" depends="init-selection,x3djsailjson" description="Runs x3djsaillocaljson.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsaillocaljson.sh"/>
+  </target>
+
+  <!-- x3djsailpython.sh
+       depends=   : none
+       calls      : none
+       tools      : find, grep
+       files      : none -->
+  <target name="x3djsailpython" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsailpython.sh"/>
+  </target>
+
+  <!-- x3djsonld.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls, sed, tr
+       files      : ${NODEDIR}/json2all.js -->
+  <target name="x3djsonld" depends="init-selection" description="Runs x3djsonld.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsonld.sh"/>
+  </target>
+
+  <!-- x3djsonldlocal.sh
+       depends=   : x3djsonld
+       calls      : x3djsonld
+       tools      : find, grep, tr
+       files      : none -->
+  <target name="x3djsonldlocal" depends="init-selection,x3djsonld" description="Runs x3djsonldlocal.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x3djsonldlocal.sh"/>
+  </target>
+
+  <!-- x_ite.sh
+       depends=   : several
+       calls      : several
+       tools      : find, grep
+       files      : none -->
+  <target name="x_ite" depends="init-selection,several" description="Runs x_ite.sh  [-Dinput=PATTERN ...]">
+    <run-script script="x_ite.sh"/>
+  </target>
+
+  <target name="all" depends="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,reversecp,john,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,run-with-input,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x3djsonldlocal,x_ite" description="Run every script in dependency order"/>
 </project>

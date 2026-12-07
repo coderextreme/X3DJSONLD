@@ -10,10 +10,9 @@ IFS=$'\n\t'
 
 . ./classpath
 
-${PYTHON} -m pip install --upgrade pip
-${PIP} install x3d
-${PIP} install xmlschema
-# ${PYTHON} ../python/classes.py
+#${PYTHON} -m pip install --upgrade pip
+#${PIP} install x3d
+#${PIP} install xmlschema
 pushd ../java
 javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
@@ -82,7 +81,7 @@ for FILE in "${X3DJFILES[@]}"; do
 	pushd ../clojure
 		mkdir -p ./"$FOLDER/$BASE/src/$BASE/"
 		cat ../resources/project.clj.template | sed s/{{MODEL}}/"${BASE}"/g > "$FOLDER/$BASE/project.clj"
-		find ./"$FOLDER" -name "${BASE}.clj" | xargs -L 1 ./reversecp.sh "$FOLDER/$BASE/src/$BASE/core.clj"
+		find ./"$FOLDER" -name "${BASE}.clj" | xargs -L 1 ../shell/reversecp.sh "$FOLDER/$BASE/src/$BASE/core.clj"
 		pushd ./"$FOLDER" 
 			lein new app "$BASE" --force
 		popd
