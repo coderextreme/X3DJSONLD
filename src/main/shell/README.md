@@ -1,8 +1,8 @@
-Hope this helps.  I've been rearchitecting my shell scripts, in hopes that I can create parallel batches with xargs. IDK why, my system only has 4 processors.  Maybe for GitHub Actions.
+Hope this helps.  I've been rearchitecting my shell scripts, in hopes that I can create parallel batches with xargs. IDK why, my system only has 4 processors.  Maybe for GitHub Actions.  Actually, what I did was generate an ant script from shell scripts
 
-Here's one:
+Here's one popular shell script:
 
-https://github.com/coderextreme/X3DJSONLD/blob/main/src/main/shell/don.sh
+https://github.com/coderextreme/X3DJSONLD/blob/main/src/main/shell/x3djsail.sh
 
 This one takes the stylesheet approach, but instead of giving a bunch of files to RunSaxon, it applies X3DJSAIL's CommandLine to do conversions.
 
@@ -21,11 +21,12 @@ You would currently use them by cd'ind into
 
 X3DJSONLD/src/main/shell and running them like:
 
-./don.sh ../data/*.x3d
+ant x3djsail -Ddir=../data -Dincludes=*.x3d -Dexcludes=*new*,*intermediate*
 
-Or.
+Or:
 
-./john.sh ./personal/*.x3d
+ant john -Ddir=../data -Dincludes=*.x3d -Dexcludes=*new*,*intermediate*
+
 
 But I could also see someone doing:
 

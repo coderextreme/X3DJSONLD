@@ -161,7 +161,7 @@ absolute paths. Paths are relative to this folder.
   </target>
 
   <target name="ask-target" unless="target">
-    <input message="Target to run:" addproperty="target" validargs="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,reversecp,john,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,run-with-input,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x3djsonldlocal,x_ite"/>
+    <input message="Target to run:" addproperty="target" validargs="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,john,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,run-with-input,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x3djsonldlocal,x_ite"/>
   </target>
   <target name="run-target" depends="ask-target" description="Run -Dtarget=NAME (prompts if unset) on the selected files">
     <antcall target="${target}" inheritall="true" inheritrefs="true"/>
@@ -617,21 +617,10 @@ absolute paths. Paths are relative to this folder.
     <run-script script="jin.sh"/>
   </target>
 
-  <!-- reversecp.sh
-       depends=   : none
-       calls      : none
-       tools      : cp
-       files      : none -->
-  <target name="reversecp" depends="init-selection" description="Runs reversecp.sh  [-Dinput=PATTERN ...]">
-    <run-script script="reversecp.sh"/>
-  </target>
-
   <!-- john.sh
-       depends=   : reversecp
-       calls      : reversecp
        tools      : 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr
        files      : ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2all.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
-  <target name="john" depends="init-selection,reversecp" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+  <target name="john" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
     <run-script script="john.sh"/>
   </target>
 
@@ -1175,5 +1164,5 @@ absolute paths. Paths are relative to this folder.
     <run-script script="x_ite.sh"/>
   </target>
 
-  <target name="all" depends="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,reversecp,john,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,run-with-input,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x3djsonldlocal,x_ite" description="Run every script in dependency order"/>
+  <target name="all" depends="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,john,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,run-with-input,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x3djsonldlocal,x_ite" description="Run every script in dependency order"/>
 </project>
