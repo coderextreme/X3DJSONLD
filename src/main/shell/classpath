@@ -8,7 +8,8 @@ if uname | grep -q "Linux"; then
   export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
   export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD
   export GRAALREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/graalvm
-  export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar:.:../../..:../java:${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar"
+  export WEB3DREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/web3d/x3d/X3DJSAIL
+  export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar:${WEB3DREPO}/4.0.full/X3DJSAIL.4.0.full.jar:${WEB3DREPO}/4.0-full/X3DJSAIL.4.0-full.jar:.:../../..:../java:${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar"
   export GRAAL_CLASSPATH="${CLASSPATH}:$(cat ../../../cp.txt)"
   export GRAALPY=../shell/graalall.sh
   export GRAALJS=../shell/graalall.sh
@@ -38,8 +39,8 @@ fi
 export PIP=pip3
 #export PIP=pipx
 
-${PIP} install x3d
-${PIP} install xmlschema
+#${PIP} install x3d
+#${PIP} install xmlschema
 
 export PYTHONPATH="${PYTHONPATH-"."}:net/coderextreme/data:net/coderextreme/personal"
 export PATH="${HOME}/bin:${JAVA_HOME-/usr/lib/jvm/default-runtime}/bin:${JAVA_HOME-/usr/lib/jvm/default-runtime}/jre/bin/server:${PATH}"
