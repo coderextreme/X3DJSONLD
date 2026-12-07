@@ -9,15 +9,14 @@ IFS=$'\n\t'
 
 . ./classpath
 
-export JOHNPATH=net/coderextreme
-export QUOTEJOHN=$(echo $JOHNPATH | sed 's/\//\\\//g')
+export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
 export QUOTEX3DJSONLD=$(echo "$X3DJSONLD" | sed 's/\//\\\//g')
 
 MAINTODOTDOT="s/${QUOTEX3DJSONLD}\/src\/main/../"
-DATATOCLOJURE="s/\/data\//\/clojure\/${QUOTEJOHN}\/data\//"
-PERSONALTOCLOJURE="s/\/personal\//\/clojure\/${QUOTEJOHN}\/personal\//"
-EXTOCLOJURE="s/\/Library\//\/clojure\/${QUOTEJOHN}\/Library\//" 
-ROOTTOCLOJURE="s/\/x3d_code\/www.web3d.org\//\/clojure\/${QUOTEJOHN}\/x3d_code\/www_web3d_org\//"
+DATATOCLOJURE="s/\/data\//\/clojure\/${QUOTEOUTPUTFOLDER}\/data\//"
+PERSONALTOCLOJURE="s/\/personal\//\/clojure\/${QUOTEOUTPUTFOLDER}\/personal\//"
+EXTOCLOJURE="s/\/Library\//\/clojure\/${QUOTEOUTPUTFOLDER}\/Library\//" 
+ROOTTOCLOJURE="s/\/x3d_code\/www.web3d.org\//\/clojure\/${QUOTEOUTPUTFOLDER}\/x3d_code\/www_web3d_org\//"
 
 function mydirname {
 	#echo DIR OF "$1"
@@ -50,7 +49,7 @@ do
 	echo "Creating model $MODEL"
 	CHILDPATH=`dirname "$i"`
 	PARENTFOLDER=`basename "$CHILDPATH"`
-	APPSFOLDER="../clojure/${JOHNPATH}/${PARENTFOLDER}"
+	APPSFOLDER="../clojure/${OUTPUTFOLDER}/${PARENTFOLDER}"
 	echo "Creating appsfolder $APPSFOLDER"
 	mkdir -p "$APPSFOLDER"
 	pushd "$APPSFOLDER"

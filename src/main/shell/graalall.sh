@@ -17,4 +17,4 @@ java --enable-native-access=ALL-UNNAMED \
   -Djavax.xml.parsers.SAXParserFactory=com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl \
   -Djavax.xml.parsers.DocumentBuilderFactory=com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl \
   -cp "../java:${X3DJSONLD}/X3DJSAIL.4.0.full.jar:$(cat ../../../cp.txt)" \
-  net.claude.RunScript "$@"
+  net.claude.RunScript "$@" 2>&1 | grep -v Unsafe # boring errors

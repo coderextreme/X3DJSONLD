@@ -4,7 +4,7 @@ if uname | grep -q "Linux"; then
   echo "Running on Linux"
   export HOMESFOLDER=/home
   export USERNAME=yottzumm
-  export OUPUTFOLDER=net/coderextreme
+  export OUTPUTFOLDER=net/coderextreme
   export NODE=node
   export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
   export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD
@@ -43,7 +43,7 @@ export PIP=pip3
 #${PIP} install x3d
 #${PIP} install xmlschema
 
-export PYTHONPATH="${PYTHONPATH-"."}:net/coderextreme/data:net/coderextreme/personal"
+export PYTHONPATH="${PYTHONPATH-"."}:${OUTPUTFOLDER}/data:${OUTPUTFOLDER}/personal:${OUTPUTFOLDER}/physics"
 export PATH="${HOME}/bin:${JAVA_HOME-/usr/lib/jvm/default-runtime}/bin:${JAVA_HOME-/usr/lib/jvm/default-runtime}/jre/bin/server:${PATH}"
 
 export PYTHON=python
