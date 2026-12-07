@@ -4,6 +4,7 @@ if uname | grep -q "Linux"; then
   echo "Running on Linux"
   export HOMESFOLDER=/home
   export USERNAME=yottzumm
+  export OUPUTFOLDER=net/coderextreme
   export NODE=node
   export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
   export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD

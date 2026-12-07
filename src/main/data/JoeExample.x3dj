@@ -12,7 +12,7 @@
           },
           {
             "@name":"translated",
-            "@content":"06 December 2026"
+            "@content":"07 December 2026"
           },
           {
             "@name":"generator",
@@ -32,24 +32,24 @@
               "field": [
                 {
                   "@name":"openVault",
-                  "@accessType":"inputOnly",
-                  "@type":"SFTime"
+                  "@type":"SFTime",
+                  "@accessType":"inputOnly"
                 },
                 {
                   "@name":"combinationEntered",
-                  "@accessType":"inputOnly",
-                  "@type":"SFBool"
+                  "@type":"SFBool",
+                  "@accessType":"inputOnly"
                 },
                 {
                   "@name":"vaultUnlocked",
-                  "@accessType":"outputOnly",
-                  "@type":"SFTime"
+                  "@type":"SFTime",
+                  "@accessType":"outputOnly"
                 },
                 {
                   "@name":"unlocked",
-                  "@accessType":"initializeOnly",
                   "@type":"SFBool",
-                  "@value":false
+                  "@value":false,
+                  "@accessType":"initializeOnly"
                 }
               ],
               "#sourceCode":[
@@ -105,8 +105,8 @@
                 { "AudioClip":
                   {
                     "@DEF":"Click",
-                    "@description":"clicking sound",
                     "@stopTime":1,
+                    "@description":"clicking sound",
                     "@url":["../resources/chandubabamusic1.wav"]
                   }
                 }
@@ -119,26 +119,26 @@
           },
           { "ROUTE":
             {
+              "@fromNode":"TS",
               "@fromField":"isOver",
-              "@fromNode":"TS",
-              "@toField":"combinationEntered",
-              "@toNode":"OpenVault"
+              "@toNode":"OpenVault",
+              "@toField":"combinationEntered"
             }
           },
           { "ROUTE":
             {
+              "@fromNode":"TS",
               "@fromField":"touchTime",
-              "@fromNode":"TS",
-              "@toField":"openVault",
-              "@toNode":"OpenVault"
+              "@toNode":"OpenVault",
+              "@toField":"openVault"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"vaultUnlocked",
               "@fromNode":"OpenVault",
-              "@toField":"startTime",
-              "@toNode":"Click"
+              "@fromField":"vaultUnlocked",
+              "@toNode":"Click",
+              "@toField":"startTime"
             }
           }
         ]

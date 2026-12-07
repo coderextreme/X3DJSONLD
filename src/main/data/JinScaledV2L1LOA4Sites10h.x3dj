@@ -98,7 +98,7 @@
           },
           {
             "@name":"translated",
-            "@content":"06 December 2026"
+            "@content":"07 December 2026"
           },
           {
             "@name":"generator",
@@ -320,8 +320,8 @@
           { "Background":
             {
               "@DEF":"Background1",
-              "@groundColor":[0.588,0.588,0.588],
-              "@skyColor":[0.4,0.4,0.4]
+              "@skyColor":[0.4,0.4,0.4],
+              "@groundColor":[0.588,0.588,0.588]
             }
           },
           { "DirectionalLight":
@@ -629,9 +629,9 @@
                                               { "FontStyle":
                                                 {
                                                   "@DEF":"LabelTextFont",
+                                                  "@size":1.25,
                                                   "@family":["SANS"],
-                                                  "@justify":["MIDDLE","MIDDLE"],
-                                                  "@size":1.25
+                                                  "@justify":["MIDDLE","MIDDLE"]
                                                 }
                                               }
                                           }

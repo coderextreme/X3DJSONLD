@@ -68,6 +68,7 @@ export default function convertJSON(options) {
 			} else {
 				file = basefile+".json";
 			}
+			// console.log("basefile 1", basefile);
 			// console.error("Reading", file);
 			var str = null;
 			if (typeof fs === 'object') {
@@ -100,19 +101,17 @@ export default function convertJSON(options) {
 					throw ("Null element returned from loadX3DJS()")
 				}
 				// filename conversion goes here.
-				/*
-				var x3dcodeind = basefile.indexOf(config.x3dcode);
-				if (x3dcodeind === 0) {
-					basefile = basefile.substring(config.x3dcode.length);
+				var shellfolder = basefile.indexOf(config.shellfolder());
+				if (shellfolder === 0) {
+					basefile = basefile.substring(config.shellfolder().length);
 				}
-				*/
-				// console.error("basefile0", basefile);
+				// console.error("basefile2", basefile);
 				basefile = basefile.replace(/^C:\//, "")
 				basefile = basefile.replace(/^\.\.\//, "")
 				basefile = basefile.replace(/-| /g, "_")
 				// handle filenames with leading zeros and java keywords
 				basefile = basefile.replace(/^(.*[\\\/])([0-9].*|default|switch|for)$/, "$1_$2")
-				// console.error(basefile);
+				// console.log("basefile 3", basefile);
 
 				options.forEach((option) => {
 					let actual_serializer = eval(option.serializer);
@@ -130,7 +129,11 @@ export default function convertJSON(options) {
 					if (typeof str !== 'undefined') {
 						var outfile = option.folder+basefile+option.extension
 						if (option.extension === ".clj") {
+							console.log("option.folder", option.folder, "basefile", basefile);
+
+
 							outfile = option.folder+basefile+"/"+basefile+option.extension
+							console.log("outfile", outfile);
 						}
 						try {
 							fs.mkdirSync(outfile.substr(0, outfile.lastIndexOf("/")), { recursive: true });

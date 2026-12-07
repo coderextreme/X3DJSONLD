@@ -110,7 +110,7 @@
           },
           {
             "@name":"translated",
-            "@content":"05 December 2026"
+            "@content":"07 December 2026"
           },
           {
             "@name":"generator",
@@ -1533,9 +1533,9 @@
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_radiocarpal_rb",
-                    "@mass":0.5,
                     "@position":[-7.808,31.46,-0.0585],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_carpal_cs",
@@ -1583,14 +1583,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_elbow_rb",
-                    "@mass":0.5,
                     "@position":[-8.093,40.38,-0.2502],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_forearm_cs",
@@ -1638,14 +1639,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_radiocarpal_rb",
-                    "@mass":0.5,
                     "@position":[7.808,31.46,-0.0585],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_carpal_cs",
@@ -1693,14 +1695,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_elbow_rb",
-                    "@mass":0.5,
                     "@position":[8.093,40.38,-0.2502],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_forearm_cs",
@@ -1748,14 +1751,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_shoulder_rb",
-                    "@mass":0.5,
                     "@position":[-5.975,52,-0.1452],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_upperarm_cs",
@@ -1803,14 +1807,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_shoulder_rb",
-                    "@mass":0.5,
                     "@position":[5.975,52,-0.1452],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_upperarm_cs",
@@ -1858,14 +1863,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_skullbase_rb",
-                    "@mass":0.5,
                     "@position":[0,57.43,-0.6863],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_skull_cs",
@@ -1913,14 +1919,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_metatarsophalangeal_2_rb",
-                    "@mass":0.5,
                     "@position":[-3.854,3.64,0.7402],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_tarsal_proximal_phalanx_2_cs",
@@ -1968,14 +1975,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_talocrural_rb",
-                    "@mass":0.5,
                     "@position":[-3.854,3.939,-0.7038],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_talus_cs",
@@ -2023,14 +2031,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_knee_rb",
-                    "@mass":0.5,
                     "@position":[-4.116,17.26,-0.8639],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_calf_cs",
@@ -2077,14 +2086,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_metatarsophalangeal_2_rb",
-                    "@mass":0.5,
                     "@position":[3.854,3.64,0.7402],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_tarsal_proximal_phalanx_2_cs",
@@ -2132,14 +2142,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_talocrural_rb",
-                    "@mass":0.5,
                     "@position":[3.854,3.939,-0.7038],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_talus_cs",
@@ -2187,14 +2198,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_knee_rb",
-                    "@mass":0.5,
                     "@position":[4.116,17.26,-0.8639],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_calf_cs",
@@ -2241,14 +2253,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_r_hip_rb",
-                    "@mass":0.5,
                     "@position":[-4.207,32.02,-0.8155],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_r_thigh_cs",
@@ -2296,14 +2309,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_l_hip_rb",
-                    "@mass":0.5,
                     "@position":[4.207,32.02,-0.8155],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l_thigh_cs",
@@ -2351,14 +2365,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_vl5_rb",
-                    "@mass":0.5,
                     "@position":[0,40.07,-0.8527],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_l5_cs",
@@ -2406,14 +2421,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_sacroiliac_rb",
-                    "@mass":0.5,
                     "@position":[0,35.8,-0.7076],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_pelvis_cs",
@@ -2460,14 +2476,15 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"hanim_humanoid_root_rb",
-                    "@mass":0.5,
                     "@position":[0,30.53,-0.7076],
-                    "-geometry":
+                    "@mass":0.5,
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"hanim_sacrum_cs",
@@ -2514,13 +2531,14 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
                   {
                     "@DEF":"sphere_rb",
                     "@mass":0,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"sphere_cs",
@@ -2549,6 +2567,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 }
               ],
@@ -2887,146 +2906,146 @@
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_humanoid_root_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_humanoid_root"
+              "@toNode":"hanim_humanoid_root",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_sacroiliac_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_sacroiliac"
+              "@toNode":"hanim_sacroiliac",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_hip_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_hip"
+              "@toNode":"hanim_l_hip",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_knee_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_knee"
+              "@toNode":"hanim_l_knee",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_talocrural_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_talocrural"
+              "@toNode":"hanim_l_talocrural",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_metatarsophalangeal_2_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_metatarsophalangeal_2"
+              "@toNode":"hanim_l_metatarsophalangeal_2",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_hip_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_hip"
+              "@toNode":"hanim_r_hip",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_knee_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_knee"
+              "@toNode":"hanim_r_knee",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_talocrural_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_talocrural"
+              "@toNode":"hanim_r_talocrural",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_metatarsophalangeal_2_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_metatarsophalangeal_2"
+              "@toNode":"hanim_r_metatarsophalangeal_2",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_vl5_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_vl5"
+              "@toNode":"hanim_vl5",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_skullbase_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_skullbase"
+              "@toNode":"hanim_skullbase",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_shoulder_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_shoulder"
+              "@toNode":"hanim_l_shoulder",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_elbow_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_elbow"
+              "@toNode":"hanim_l_elbow",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_l_radiocarpal_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_l_radiocarpal"
+              "@toNode":"hanim_l_radiocarpal",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_shoulder_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_shoulder"
+              "@toNode":"hanim_r_shoulder",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_elbow_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_elbow"
+              "@toNode":"hanim_r_elbow",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           },
           { "ROUTE":
             {
-              "@fromField":"orientation",
               "@fromNode":"hanim_r_radiocarpal_rb",
-              "@toField":"rotation",
-              "@toNode":"hanim_r_radiocarpal"
+              "@toNode":"hanim_r_radiocarpal",
+              "@fromField":"orientation",
+              "@toField":"rotation"
             }
           }
         ]

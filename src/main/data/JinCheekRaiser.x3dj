@@ -90,7 +90,7 @@
           },
           {
             "@name":"translated",
-            "@content":"05 December 2026"
+            "@content":"07 December 2026"
           },
           {
             "@name":"generator",
@@ -120,8 +120,8 @@
           },
           { "EXPORT":
             {
-              "@AS":"JinCheekRaiser_Clock",
-              "@localDEF":"JinCheekRaiser_Clock"
+              "@localDEF":"JinCheekRaiser_Clock",
+              "@AS":"JinCheekRaiser_Clock"
             }
           },
           { "ScalarInterpolator":
@@ -134,8 +134,8 @@
           { "HAnimHumanoid":
             {
               "@name":"humanoid",
-              "@DEF":"hanim_humanoid",
               "@version":"2.0",
+              "@DEF":"hanim_humanoid",
               "-skeleton":[
                 { "HAnimJoint":
                   {
@@ -3353,10 +3353,10 @@
           },
           { "ROUTE":
             {
-              "@fromField":"fraction_changed",
               "@fromNode":"JinCheekRaiser_Clock",
-              "@toField":"set_fraction",
-              "@toNode":"AnimationAdapter_JinCheekRaiser"
+              "@fromField":"fraction_changed",
+              "@toNode":"AnimationAdapter_JinCheekRaiser",
+              "@toField":"set_fraction"
             }
           }
         ]

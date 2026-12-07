@@ -76,19 +76,6 @@ for FILE in "${X3DJFILES[@]}"; do
 		find ./"$FOLDER" -name "${BASE}.rb" | xargs -L 1 -P "$PROCESSORS" "${TRUFFLERUBY}"
 	popd
 
-	export OLDCP="$CLASSPATH}"
-	unset CLASSPATH
-	pushd ../clojure
-		mkdir -p ./"$FOLDER/$BASE/src/$BASE/"
-		cat ../resources/project.clj.template | sed s/{{MODEL}}/"${BASE}"/g > "$FOLDER/$BASE/project.clj"
-		find ./"$FOLDER" -name "${BASE}.clj" | xargs -L 1 ../shell/reversecp.sh "$FOLDER/$BASE/src/$BASE/core.clj"
-		pushd ./"$FOLDER" 
-			lein new app "$BASE" --force
-		popd
-		pushd "$FOLDER/$BASE"
-			lein run
-		popd
-	popd
-	export CLASSPATH="${OLDCP}"
-	unset OLDCP
+	./clojure.sh "$FILE"
+
 done

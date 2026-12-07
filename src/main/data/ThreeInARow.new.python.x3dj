@@ -1,0 +1,102 @@
+{
+    "X3D":,
+    {
+        "encoding":"UTF-8",
+        "$id":   "https://www.web3d.org/specifications/x3d-4.0-JSONSchema.json",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "@version":"4.0",
+        "@profile":"Immersive",
+    "head":
+    {
+        "meta":
+        {
+      {
+        "@content":"ThreeInARow.x3d",
+        "@name":"title"
+      }
+    },
+        "meta":
+        {
+      {
+        "@content":"John Carlson",
+        "@name":"creator"
+      }
+    },
+        "meta":
+        {
+      {
+        "@content":"manual",
+        "@name":"generator"
+      }
+    },
+        "meta":
+        {
+      {
+        "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/ThreeInARow.x3d",
+        "@name":"identifier"
+      }
+    },
+        "meta":
+        {
+      {
+        "@content":"3 boxes",
+        "@name":"description"
+      }
+    },
+    }    "Scene":
+    {
+        "NavigationInfo":
+        {
+      {
+        "@type":""EXAMINE""
+      }
+    },
+        "Viewpoint":
+        {
+      {
+        "@description":"Cubes",
+        "@position":"0 0 12"
+      }
+    },
+        "Transform":
+        {
+      {
+        "@DEF":"first",
+        "@translation":"0 2 0"
+      }
+            "Shape":
+            {
+      {
+        "@DEF":"ball"
+      }
+                "Appearance":
+                {
+                    "Material":
+                    {
+      {
+        "@diffuseColor":"1 1 1"
+      }
+    },
+                }                "Sphere":
+                {
+    },
+            }        }        "Transform":
+        {
+            "Shape":
+            {
+      {
+        "@USE":"ball"
+      }
+    },
+        }        "Transform":
+        {
+      {
+        "@translation":"0 -2 0"
+      }
+            "Shape":
+            {
+      {
+        "@USE":"ball"
+      }
+    },
+        }    }}

@@ -98,7 +98,7 @@
           },
           {
             "@name":"translated",
-            "@content":"06 December 2026"
+            "@content":"07 December 2026"
           },
           {
             "@name":"generator",
@@ -404,8 +404,8 @@
           { "Background":
             {
               "@DEF":"Background1",
-              "@groundColor":[0.5,0.5,0.5],
-              "@skyColor":[0.4,0.4,0.4]
+              "@skyColor":[0.4,0.4,0.4],
+              "@groundColor":[0.5,0.5,0.5]
             }
           },
           { "DirectionalLight":
@@ -650,8 +650,8 @@
                     "-geometry":
                       { "IndexedLineSet":
                         {
-                          "@colorIndex":[0,1,2],
                           "@colorPerVertex":false,
+                          "@colorIndex":[0,1,2],
                           "@coordIndex":[0,1,-1,0,2,-1,0,3,-1],
                           "-color":
                             { "Color":
@@ -726,9 +726,9 @@
                                               { "FontStyle":
                                                 {
                                                   "@DEF":"LabelTextFont",
+                                                  "@size":1.25,
                                                   "@family":["SANS"],
-                                                  "@justify":["MIDDLE","MIDDLE"],
-                                                  "@size":1.25
+                                                  "@justify":["MIDDLE","MIDDLE"]
                                                 }
                                               }
                                           }
@@ -14332,8 +14332,8 @@
                                 "-geometry":
                                   { "IndexedLineSet":
                                     {
-                                      "@colorIndex":[0,1,2],
                                       "@colorPerVertex":false,
+                                      "@colorIndex":[0,1,2],
                                       "@coordIndex":[0,1,-1,0,2,-1,0,3,-1],
                                       "-color":
                                         { "Color":
