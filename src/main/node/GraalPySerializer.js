@@ -36,6 +36,7 @@ GraalPySerializer.prototype = {
 
 		str += bodystr;
 		str += element.nodeName+stack[0]+".toFileX3D(\""+clazz+".new.graalpy.x3d\")\n";
+		str += element.nodeName+stack[0]+".toFileClassicVRML(\""+clazz+".new.graalpy.x3dv\")\n";
 		str += element.nodeName+stack[0]+".toFileJSON(\""+clazz+".new.graalpy.json\")\n";
 		str += "x3djson = "+element.nodeName+stack[0]+".toStringJSON()\n";
 		str += "validateX3DJSON(False, x3djson)\n";                     

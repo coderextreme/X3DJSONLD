@@ -20,7 +20,7 @@ TruffleRubySerializer.prototype = {
 		stack.unshift(this.preno);
 		this.preno++;
 		var bodystr = "";
-		bodystr += "ConfigurationProperties.setDeleteIntermediateFiles(false);\n";
+		bodystr += "ConfigurationProperties.setDeleteIntermediateFiles(true);\n";
 		bodystr += "ConfigurationProperties.setStripTrailingZeroes(true);\n";
 		bodystr += "ConfigurationProperties.setStripDefaultAttributes(true);\n";
 		bodystr += "ConfigurationProperties.setXsltEngine(ConfigurationProperties.XSLT_ENGINE_NATIVE_JAVA);\n";

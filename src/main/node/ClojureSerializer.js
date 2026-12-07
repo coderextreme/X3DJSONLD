@@ -30,7 +30,7 @@ ClojureSerializer.prototype = {
 		this.preno++;
 
 		str += "(org.web3d.x3d.jsail.ConfigurationProperties/setXsltEngine org.web3d.x3d.jsail.ConfigurationProperties/XSLT_ENGINE_NATIVE_JAVA)\n";
-		str += "(org.web3d.x3d.jsail.ConfigurationProperties/setDeleteIntermediateFiles false)\n";
+		str += "(org.web3d.x3d.jsail.ConfigurationProperties/setDeleteIntermediateFiles true)\n";
 		str += "(org.web3d.x3d.jsail.ConfigurationProperties/setStripTrailingZeroes true)\n";
 		str += "(org.web3d.x3d.jsail.ConfigurationProperties/setStripDefaultAttributes true)\n";
 		// str += "(def EXPORT org.web3d.x3d.jsail.Networking.EXPORT)\n"
@@ -43,9 +43,9 @@ ClojureSerializer.prototype = {
 		bodystr += "))\n";
 
 		str += bodystr;
-		str += "(.toFileX3D "+element.nodeName+stack[0]+" \"../../../../"+clazz+".new.clojure.x3d\")\n";
-		str += "(.toFileClassicVRML "+element.nodeName+stack[0]+" \"../../../../"+clazz+".new.clojure.x3dv\")\n";
-		str += "(.toFileJSON "+element.nodeName+stack[0]+" \"../../../../"+clazz+".new.clojure.json\")\n";
+		str += "(.toFileX3D "+element.nodeName+stack[0]+" \"../"+clazz+".new.clojure.x3d\")\n";
+		str += "(.toFileClassicVRML "+element.nodeName+stack[0]+" \"../"+clazz+".new.clojure.x3dv\")\n";
+		str += "(.toFileJSON "+element.nodeName+stack[0]+" \"../"+clazz+".new.clojure.json\")\n";
 		str += "(defn -main []\n";
   		str += '(println "Hello from your clojure.main function!"))';
 		stack.shift();

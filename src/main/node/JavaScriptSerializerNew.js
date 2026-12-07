@@ -42,7 +42,7 @@ JavaScriptSerializer.prototype = {
 		}
 		str += "var ConfigurationProperties = Packages.org.web3d.x3d.jsail.ConfigurationProperties;\n";
 		str += "ConfigurationProperties.setXsltEngine(ConfigurationProperties.XSLT_ENGINE_NATIVE_JAVA);\n";
-		str += "ConfigurationProperties.setDeleteIntermediateFiles(false);\n";
+		str += "ConfigurationProperties.setDeleteIntermediateFiles(true);\n";
 		str += "ConfigurationProperties.setStripTrailingZeroes(true);\n";
 		str += "ConfigurationProperties.setStripDefaultAttributes(true);\n";
 		str += "function doubleToFloat(d) {\n";
@@ -63,6 +63,7 @@ JavaScriptSerializer.prototype = {
 			}
 		}
 		str += "    "+element.nodeName+0+".toFileX3D(\""+clazz+".new.graaljs.x3d\");\n";
+		str += "    "+element.nodeName+0+".toFileClassicVRML(\""+clazz+".new.graaljs.x3dv\");\n";
 		str += "    "+element.nodeName+0+".toFileJSON(\""+clazz+".new.graaljs.json\");\n";
 
 		return str;

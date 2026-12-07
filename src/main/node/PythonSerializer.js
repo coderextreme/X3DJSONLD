@@ -45,11 +45,11 @@ PythonSerializer.prototype = {
 		str += "with open(\""+clazz+".new.python.x3dv\", mode=\"w\", encoding=\"utf-8\") as f:\n";
 		str += "    f.write("+element.nodeName+stack[0]+".VRML())\n";
 		str += "    f.close()\n";
-		str += "#with open(\""+clazz+".new.python.x3dj\", mode=\"w\", encoding=\"utf-8\") as f:\n";
-		str += "#    x3djson = "+element.nodeName+stack[0]+".JSON()\n";
-		str += "#    f.write(x3djson)\n";
+		str += "with open(\""+clazz+".new.python.x3dj\", mode=\"w\", encoding=\"utf-8\") as f:\n";
+		str += "    x3djson = "+element.nodeName+stack[0]+".JSON()\n";
+		str += "    f.write(x3djson)\n";
 		str += "#    validateX3DJSON(False, x3djson)\n";
-		str += "#    f.close()\n";
+		str += "    f.close()\n";
 		stack.shift();
 		return str;
 	},
