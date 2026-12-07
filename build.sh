@@ -29,7 +29,9 @@ ant create.X3DJSAIL
 cp java/jars/*.jar ${X3DJSONLD}
 popd
 mvn install:install-file -Dfile=${X3DJSONLD}/X3DJSAIL.4.0.full.jar -DgroupId=org.web3d.x3d -DartifactId=X3DJSAIL -Dversion=4.0.full -Dpackaging=jar
+mvn install:install-file -Dfile=${X3DJSONLD}/X3DJSAIL.4.0.full.jar -DgroupId=org.web3d.x3d -DartifactId=X3DJSAIL -Dversion=4.0-full -Dpackaging=jar
 mvn install:install-file -Dfile=${X3DJSONLD}/X3DJSAIL.4.0.classes.jar -DgroupId=org.web3d.x3d -DartifactId=X3DJSAIL -Dversion=4.0.classes -Dpackaging=jar
+mvn install:install-file -Dfile=${X3DJSONLD}/X3DJSAIL.4.0.classes.jar -DgroupId=org.web3d.x3d -DartifactId=X3DJSAIL -Dversion=4.0-classes -Dpackaging=jar
 mvn install:install-file -Dfile=${X3DJSONLD}/Saxon-HE-13.1.jar -DgroupId=net.sf.saxon -DartifactId=SAXON-HE -Dversion=13.1 -Dpackaging=jar
 mvn install:install-file -Dfile=${WWW_WEB3D_ORG}/x3d/stylesheets/java/lib/exificient-gui-jar-with-dependencies.jar  -DgroupId=com.siemens.ct.exi -DartifactId=exificient -Dversion=0.9.7-SNAPSHOT-source1.6 -Dpackaging=jar
 
