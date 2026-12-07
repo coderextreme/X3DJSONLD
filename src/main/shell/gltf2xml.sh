@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for gltf2xml
 
 # requires:  (local: /), basename, dirname, find, npx
 . ../shell/classpath

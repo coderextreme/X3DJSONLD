@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for USEbeforDEF
 
 # requires: java, -notcorrected.x3d, ../data/JinOne.new.java.x3d, ../data/JinOne.new.python.x3d
 . ./classpath

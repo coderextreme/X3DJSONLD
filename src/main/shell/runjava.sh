@@ -1,8 +1,8 @@
 #!/bin/bash
-# set -euo pipefail
 # depends: runtidy.sh
 # requires:  (local: /), .x3d, grep, java, javac, ls, mybasename, mydirname, sed, tr, ${NODEDIR}/json2all.js, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.java.x3d, .x3d/.class, .x3d/.java, .x3d/.new.java, .x3d/.new.java.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

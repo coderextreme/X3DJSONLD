@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for javalocal
 
 # depends: runjava.sh
 # requires: find

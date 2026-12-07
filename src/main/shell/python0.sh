@@ -1,7 +1,7 @@
 #!/bin/bash
-# set -euo pipefail
 # requires: grep, ls, sed, $/.py
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

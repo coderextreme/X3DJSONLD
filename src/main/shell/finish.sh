@@ -1,8 +1,8 @@
 #!/bin/bash
-# set -euo pipefail
 # depends: compile.sh, convert.sh, diffjson.sh, diffxml.sh, execute.sh, noncompiled.sh, nonconverted.sh, nonexecuted.sh, nonexecutedjs.sh, nonserialized.sh, serialize.sh
 # requires: find, wc
 IFS=$'\n\t'
+# set -euo pipefail
 
 # finish what's not completed
 find ~/www.web3d.org/x3d/content/examples -name '*.x3d' | wc

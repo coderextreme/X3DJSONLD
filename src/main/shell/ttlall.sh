@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for ttlall
 
 # Run examples through test process
 # depends: tottl.sh

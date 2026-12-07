@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for clojurelocal
 
 # depends: clojure.sh
 # requires: find

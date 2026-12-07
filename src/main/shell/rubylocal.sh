@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for rubylocal
 
 # depends: runruby.sh
 # requires: find

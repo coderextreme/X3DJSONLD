@@ -1,8 +1,8 @@
 #!/bin/bash
-# set -euo pipefail
 # depends: jjs.sh
 # requires:  (local: /), .x3d, basename, dirname, grep, java, javac, ls, mybasename, mydirname, sed, temp, tr, ${NODEDIR}/json2all.js, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .${JSONEXT}/.py, .new.java, .new.javaPrettyPrint.intermediate.x3d, .new.node.x3d, .new.python.x3d, .x3d$/.js, .x3d$/.new.javaPrettyPrint.intermediate.x3d, .x3d$/.new.node.x3d, .x3d/.class, .x3d/.java, .x3d/.new.java, .x3d/.new.python.x3d, .x3d/.x3d
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

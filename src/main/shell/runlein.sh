@@ -1,7 +1,7 @@
 #!/usr/bin/bash -x
-# set -euo pipefail
 # requires: basename, find, grep, lein, ln, ls, sed
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Clojure Test Suite
 

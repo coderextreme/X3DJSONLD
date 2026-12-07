@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for pythonlocal
 
 # depends: python0.sh
 # requires: find, grep

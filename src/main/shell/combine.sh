@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for combine
 set -euo pipefail
 IFS=$'\n\t'
 

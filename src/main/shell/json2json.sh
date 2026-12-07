@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires:  (local: /), basename, dirname, grep, ls, sed, ${NODEDIR}/dom2json.js,
 # requires:  (local: /), basename, dirname, grep, ls, sed, ${NODEDIR}/dom2json.js, ${NODEDIR}/jsondiff.js
 set -euo pipefail
 IFS=$'\n\t'

@@ -1,8 +1,8 @@
 #!/bin/bash
-# set -euo pipefail
 # depends: runtidy.sh
 # requires: 33, grep, javac, ls, sed, tr, ${NODEDIR}/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Stylesheet
 

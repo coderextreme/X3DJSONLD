@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires: java, ${STYLESHEETS}/java/lib/saxon-HE-13.1.jar, ${STYLESHEETS}/lib/xm
 # requires: java, ${STYLESHEETS}/java/lib/saxon-HE-13.1.jar, ${STYLESHEETS}/lib/xmlresolver-5.3.3-data.jar, ${STYLESHEETS}/lib/xmlresolver-5.3.3.jar, -Djdk.xml, .new.schematron.txt
 STYLESHEETS=/home/yottzumm/www.web3d.org/x3d/stylesheets
 TEMP=/tmp/schematron.$$

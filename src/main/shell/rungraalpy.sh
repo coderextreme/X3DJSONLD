@@ -1,7 +1,7 @@
 #!/bin/bash
-# set -euo pipefail
 # requires:  (local: /), .x3d, grep, javac, ls, mybasename, mydirname, sed, tr, ${NODEDIR}/xmldiff.js, .${JSONEXT}/.new.graalpy.x3d, .${JSONEXT}/.py, .new.graalpy.x3d, .x3d/.new.graalpy.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

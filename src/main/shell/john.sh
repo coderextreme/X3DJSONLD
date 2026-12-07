@@ -1,8 +1,8 @@
 #!/bin/bash
-# set -euo pipefail
 # depends: reversecp.sh
 # requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2all.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

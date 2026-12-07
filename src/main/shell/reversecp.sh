@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for reversecp
 
 # requires: cp
 if [ -n "$2" -a -n "$1" ]

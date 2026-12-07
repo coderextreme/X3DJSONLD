@@ -1,4 +1,5 @@
 #!/bin/bash
+# Shell script for jsonlocal
 
 # depends: tojson.sh
 # requires: find

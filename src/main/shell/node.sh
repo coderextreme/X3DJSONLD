@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires:  (local: /), .x3d, 1, awk, basename, cp, dirname, find, grep, ls, sed,
 # requires:  (local: /), .x3d, 1, awk, basename, cp, dirname, find, grep, ls, sed, tee, ${NODEDIR}/xmldiff.js, .mjs/.new.x3d, .new.x3d, /.mjs, jsdiffs.txt, jserrors.txt, nodeclasses.py
 set -euo pipefail
 IFS=$'\n\t'

@@ -1,7 +1,10 @@
 #!/bin/bash
-# set -euo pipefail
+# several.sh - Runs the full test suite to convert .x3d X3D files into JSON and other formats using multiple language runtimes including Clojure, Java, Python, GraalJS, GraalPython, TruffleRuby, and JRuby.
+# The script performs validation, diffs, compilation, execution, and comparison of generated outputs.
+# Accepts .x3d file paths as arguments.
 # requires:  (local: /), .x3d, basename, cat, cp, grep, java, javac, lein, ls, mybasename, mydirname, sed, temp, tr, ${i}.java, .${JSONEXT}$/.new.graalpy.x3d, .${JSONEXT}$/.new.python.x3d, .${JSONEXT}$/.py, ../node/json2all.js, ../node/jsondiff.js, ../node/xmldiff.js, .new.graaljs.x3d, .new.graalpy.x3d, .new.java, .new.javaPrettyPrint.intermediate.x3d, .new.python.x3d, .x3d$/.js, .x3d/.class, .x3d/.new.graaljs.x3d, .x3d/.new.graalpy.x3d, .x3d/.new.java, .x3d/.new.javaPrettyPrint.intermediate.x3d, .x3d/.new.python.x3d, .x3d/.x3d, errors.txt, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

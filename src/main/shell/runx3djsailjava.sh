@@ -1,7 +1,7 @@
 #!/bin/bash
-# set -euo pipefail
 # requires:  (local: /), .java, .x3d, 1, basename, find, grep, java, javac, ls, mybasename, mydirname, perl, sed, tr, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.java.x3d, .x3d/.new.java, .x3d/.new.java.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
+# set -euo pipefail
 
 # Run the Test Suite
 

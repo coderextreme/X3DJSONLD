@@ -1,4 +1,5 @@
 #!/bin/bash
+# requires:  (local: /), .x3d, basename, dirname, find, sed, ${NODEDIR}/jsondiff.j
 # requires:  (local: /), .x3d, basename, dirname, find, sed, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.x3d
 set -euo pipefail
 IFS=$'\n\t'
