@@ -1,4 +1,5 @@
-python sh2ant.py ../shell -o build.xml --md BUILD.md
+python sh2ant.py ../shell -o ../shell/build.xml --md ../shell/BUILD.md
+exit
 python sh2ant.py ./shell -o build.xml --report          # dependencies in build.xml + printed report
 python sh2ant.py ./shell --annotate                     # also write them into each script's header
 python sh2ant.py ./shell --md BUILD.md                  # also write a Markdown table

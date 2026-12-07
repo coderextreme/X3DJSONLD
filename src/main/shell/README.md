@@ -10,7 +10,7 @@ I really should write a whole graphical user interface for this.
 
 Here's another one that takes a similar approach, but uses my serializers at the top, and then compiles and runs the generated files:
 
-https://github.com/coderextreme/X3DJSONLD/blob/main/src/main/shell/john.sh
+https://github.com/coderextreme/X3DJSONLD/blob/main/src/main/shell/x3djsonld.sh
 
 
 I hope to do round-tripping in the next few days, after I've generated XML, JSON and classic VRML from running the serialized code.
@@ -25,12 +25,12 @@ ant x3djsail -Ddir=../data -Dincludes=*.x3d -Dexcludes=*new*,*intermediate*
 
 Or:
 
-ant john -Ddir=../data -Dincludes=*.x3d -Dexcludes=*new*,*intermediate*
+ant x3djsonld -Ddir=../data -Dincludes=*.x3d -Dexcludes=*new*,*intermediate*
 
 
 But I could also see someone doing:
 
-ls -d ../data/*.x3d | xargs -P 4 ./john.sh
+ls -d ../data/*.x3d | xargs -P 4 ./x3djsonld.sh
 
 For more parallelism on 4 processors.
 
