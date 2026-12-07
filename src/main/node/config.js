@@ -11,6 +11,11 @@ function x3dcode() {
 }
 config.x3dcode = x3dcode;
 
+function shellfolder() {
+	return x3dcode()+"X3DJSONLD/src/main/";
+}
+config.shellfolder = shellfolder;
+
 if (typeof module === 'undefined') {
 	var module = {};
 }

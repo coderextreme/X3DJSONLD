@@ -117,3 +117,7 @@ f.close()
 f = open("../clojure/net/coderextreme/personal/X3Dautoclass.clj", "w")
 f.write(code)
 f.close()
+
+f = open("../clojure/net/coderextreme/physics/X3Dautoclass.clj", "w")
+f.write(code)
+f.close()
