@@ -9,14 +9,14 @@ IFS=$'\n\t'
 
 . ./classpath
 
-export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
-export QUOTEX3DJSONLD=$(echo "$X3DJSONLD" | sed 's/\//\\\//g')
+export QUOTEX3DJSONLD=$(echo "${X3DJSONLD}" | sed 's/\//\\\//g')
+export MAINTODOTDOT="s/${QUOTEX3DJSONLD}\/src\/main/../"
 
-MAINTODOTDOT="s/${QUOTEX3DJSONLD}\/src\/main/../"
-DATATOCLOJURE="s/\/data\//\/clojure\/${QUOTEOUTPUTFOLDER}\/data\//"
-PERSONALTOCLOJURE="s/\/personal\//\/clojure\/${QUOTEOUTPUTFOLDER}\/personal\//"
-EXTOCLOJURE="s/\/Library\//\/clojure\/${QUOTEOUTPUTFOLDER}\/Library\//" 
-ROOTTOCLOJURE="s/\/x3d_code\/www.web3d.org\//\/clojure\/${QUOTEOUTPUTFOLDER}\/x3d_code\/www_web3d_org\//"
+export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
+export DATATOCLOJURE="s/\/data\//\/clojure\/${QUOTEOUTPUTFOLDER}\/data\//"
+export PERSONALTOCLOJURE="s/\/personal\//\/clojure\/${QUOTEOUTPUTFOLDER}\/personal\//"
+export EXTOCLOJURE="s/\/Library\//\/clojure\/${QUOTEOUTPUTFOLDER}\/Library\//" 
+export ROOTTOCLOJURE="s/\/x3d_code\/www.web3d.org\//\/clojure\/${QUOTEOUTPUTFOLDER}\/x3d_code\/www_web3d_org\//"
 
 function mydirname {
 	#echo DIR OF "$1"

@@ -135,8 +135,8 @@ ls -d "$@" | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d/.rb/' -e '
 do
 	if [ -e "$i" ]
 	then
-		echo "$TRUFFLERUBY --jvm --vm.classpath='$CLASSPATH' $i"
-		$TRUFFLERUBY --jvm --vm.classpath="$CLASSPATH" "$i"
+		echo "$GRAALRB --jvm --vm.classpath='$CLASSPATH' $i"
+		$GRAALRB --jvm --vm.classpath="$CLASSPATH" "$i"
 	fi
 done
 popd

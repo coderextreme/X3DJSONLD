@@ -4,13 +4,16 @@
       <head>
         <meta name='title' content='BoxEm.x3d'/>
         <meta name='creator' content='John Carlson'/>
+        <meta name='modified' content='Dec 7 2026'/>
         <meta name='generator' content='manual'/>
-	<meta name='identifier' content='https://coderextreme.net/X3DJSONLD/src/main/data/box.x3d'/>
-        <meta name='description' content='3 boxes'/>      
+	<meta name='identifier' content='https://coderextreme.net/X3DJSONLD/src/main/data/BoxEm.x3d'/>
+        <meta name='description' content='4 green boxes in space, one centered over the other 3'/>      
+	<meta name='reference' content='https://coderextreme.net/X3DJSONLD/src/main/data/rubik.x3d'/>
+    	<meta content='../license.html' name='license'/>
       </head>
     <Scene>
         <NavigationInfo type="&quot;EXAMINE&quot;"></NavigationInfo>
-        <Viewpoint description="Cubes on Fire" position="0 0 12"></Viewpoint>
+        <Viewpoint description="Cubes on Ice" position="0 0 12"></Viewpoint>
         <ProtoDeclare name="anyShape">
             <ProtoInterface>
                 <field name="xtranslation" accessType="inputOutput" type="SFVec3f" value="0 0 0"></field>
@@ -50,7 +53,6 @@
                         <connect nodeField="translation" protoField="ytranslation"></connect>
                     </IS>
                     <ProtoInstance name="anyShape">
-                        <fieldValue name="xtranslation" value="0 0 0"></fieldValue>
                         <IS>
                             <connect nodeField="myShape" protoField="myShape"></connect>
                         </IS>
@@ -71,7 +73,6 @@
             </ProtoBody>
         </ProtoDeclare>
         <ProtoInstance name="three" DEF="threepi">
-            <fieldValue name="ytranslation" value="0 0 0"></fieldValue>
             <fieldValue name="myShape">
                 <Shape DEF="box">
                     <Box containerField="geometry" size="1 1 1"></Box>

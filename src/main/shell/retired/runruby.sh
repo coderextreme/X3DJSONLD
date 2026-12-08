@@ -30,8 +30,8 @@ echo Running JRuby
 pushd ../truffleruby
 ls -d "$@" | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d/.rb/' -e 's/^\/c/../' -e "$EXTOTRUFFLERUBY" -e "$DATATOTRUFFLERUBY" -e "$ROOTTOTRUFFLERUBY" -e "$PERSONALTOTRUFFLERUBY"| sed -e 's/\(.*\)/'"\1"'/' -e 's/ /$/g'| tr '\n' '\0' | while read -d $'\0' -r i
 do
-	echo "$TRUFFLERUBY $i"
-	$TRUFFLERUBY --jvm --vm.cp=../../../X3DJSAIL.4.0.full.jar $i
+	echo "$GRAALRB $i"
+	$GRAALRB --jvm --vm.cp=../../../X3DJSAIL.4.0.full.jar $i
 	X3D=../data/`basename $i .rb`.x3d
 	RUBY_X3D=../data/`basename $i .rb`.new.truffleruby.x3d
 	echo "${NODE} ${NODEDIR}/xmldiff.js $X3D $RUBY_X3D"

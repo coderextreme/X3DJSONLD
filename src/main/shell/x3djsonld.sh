@@ -42,21 +42,15 @@ for FILE in "${X3DJFILES[@]}"; do
 	PACKAGE=`echo "${FOLDER}" | sed 's/\//./g'`
 	echo "package $PACKAGE"
 
-	JAVAFILE=../java/"$FOLDER"/"$BASE".java
-	CLOJUREFILE=../clojure/"$FOLDER"/"$BASE".clj
 	X3DJSAIL_JSONFILE="$CHILDPATH"/"$BASE"."$X3DJSAIL_JSONEXT"
 	JSONFILE="$CHILDPATH"/"$BASE"."$JSONEXT"
-	JSFILE="$CHILDPATH"/"$BASE".js
-	PYTHONFILE=../python/"$FOLDER"/"$BASE".py
 
 	echo "cp $JSONFILE $X3DJSAIL_JSONFILE"
 	cp "$JSONFILE" "$X3DJSAIL_JSONFILE"
 
 	pushd ../java
 		echo "compiling java"
-		mkdir -p ./"$FOLDER"
-		#echo "find ./$FOLDER -name ${BASE}.java | xargs -L ${BATCH_SIZE} -P $PROCESSORS javac -cp $CLASSPATH -proc:full -J-Xss1g -J-Xmx4g"
-		#find ./"$FOLDER" -name "${BASE}.java" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" javac -cp "$CLASSPATH" -proc:full -J-Xss1g -J-Xmx4g
+		# mkdir -p ./"$FOLDER"
 		echo "running java"
 		echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}.java"
 		java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}.java"
@@ -105,7 +99,7 @@ fi
 
 export DATATOGRAALRB="s/\/data\//\/truffleruby\/${QUOTEOUTPUTFOLDER}\/data\//"
 export PERSONALTOGRAALRB="s/\/personal\//\/truffleruby\/${QUOTEOUTPUTFOLDER}\/personal\//"
-export PHYSICSTOGRAALRB="s/\/personal\//\/truffleruby\/${QUOTEOUTPUTFOLDER}\/personal\//"
+export PHYSICSTOGRAALRB="s/\/physics\//\/truffleruby\/${QUOTEOUTPUTFOLDER}\/physics\//"
 export EXTOGRAALRB="s/\/Library\//\/truffleruby\/${QUOTEOUTPUTFOLDER}\/Library\//" 
 export ROOTTOGRAALRB="s/\/x3d_code\/www.web3d.org\//\/truffleruby\/${QUOTEOUTPUTFOLDER}\/x3d_code\/www_web3d_org\//"
 

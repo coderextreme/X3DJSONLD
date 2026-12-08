@@ -15,16 +15,24 @@
             "@content":"John Carlson"
           },
           {
+            "@name":"modified",
+            "@content":"Dec 7 2026"
+          },
+          {
             "@name":"generator",
             "@content":"manual"
           },
           {
             "@name":"identifier",
-            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/box.x3d"
+            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/BoxEm.x3d"
           },
           {
             "@name":"description",
-            "@content":"3 boxes"
+            "@content":"4 green boxes in space, one centered over the other 3"
+          },
+          {
+            "@name":"license",
+            "@content":"../license.html"
           },
           {
             "@name":"translated",
@@ -171,12 +179,6 @@
                           { "ProtoInstance":
                             {
                               "@name":"anyShape",
-                              "fieldValue": [
-                                {
-                                  "@name":"xtranslation",
-                                  "@value":[0,0,0]
-                                }
-                              ],
                               "IS": {
                                   "connect": [
                                     {
@@ -237,10 +239,6 @@
               "@name":"three",
               "@DEF":"threepi",
               "fieldValue": [
-                {
-                  "@name":"ytranslation",
-                  "@value":[0,0,0]
-                },
                 {
                   "@name":"myShape",
                   "-children":[
