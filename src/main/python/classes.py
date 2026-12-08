@@ -91,10 +91,22 @@ f = open("../graaljs/net/coderextreme/data/X3Dautoclass.js", "w")
 f.write(code)
 f.close()
 
+f = open("../graaljs/net/coderextreme/physics/X3Dautoclass.js", "w")
+f.write(code)
+f.close()
+
 f = open("../graaljs/net/coderextreme/personal/X3Dautoclass.js", "w")
 f.write(code)
 f.close()
 
 f = open("../graaljs/net/x3djsail/data/X3Dautoclass.js", "w")
+f.write(code)
+f.close()
+
+f = open("../graaljs/net/x3djsail/physics/X3Dautoclass.js", "w")
+f.write(code)
+f.close()
+
+f = open("../graaljs/net/x3djsail/personal/X3Dautoclass.js", "w")
 f.write(code)
 f.close()

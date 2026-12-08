@@ -14,6 +14,7 @@ if uname | grep -q "Linux"; then
   export GRAAL_CLASSPATH="${CLASSPATH}:$(cat ../../../cp.txt)"
   export GRAALPY=../shell/graalall.sh
   export GRAALJS=../shell/graalall.sh
+  export GRAALRB=../shell/graalall.sh
   export TRUFFLERUBY=../shell/graalall.sh
 
   export JRUBY=jruby
@@ -30,7 +31,6 @@ else
   export GRAALPY=${DOWNLOADS}/graalpy-community-jvm-24.2.1-windows-amd64/graalpy-community-24.2.1-windows-amd64/bin/graalpy
 # export JRUBY=/c/jruby-11.0.0.1/bin/jruby
   export JRUBY=/c/jruby-10.0.2.0/bin/jruby
-  export TRUFFLERUBY=truffleruby
   export GRAAL_CLASSPATH=".;${GRAALX3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar;${GRAALX3DJSONLD}/src/main/graaljs;../java;${X3DJSONLD}/X3DJSAIL.4.0.full.jar"
   export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar;.;../../..;../java"
   export CLOJURE=clj

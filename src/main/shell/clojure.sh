@@ -41,7 +41,7 @@ ROOTTOLOCAL='s/www.web3d.org/www_web3d_org/'
 echo Running Clojure
 OLDCLASSPATH=${CLASSPATH}
 unset CLASSPATH
-FILES=($(ls -1d "$@" | tee -a input.txt | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d[jv]*$/.clj/' | sed -e "$EXTOCLOJURE" -e "$DATATOCLOJURE" -e "$ROOTTOCLOJURE" -e "$PERSONALTOCLOJURE" | sed -e 's/\(data\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e 's/\(personal\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e "$MAINTODOTDOT" | tee -a output.txt))
+FILES=($(ls -1d "$@" | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d[jv]*$/.clj/' | sed -e "$EXTOCLOJURE" -e "$DATATOCLOJURE" -e "$ROOTTOCLOJURE" -e "$PERSONALTOCLOJURE" | sed -e 's/\(data\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e 's/\(personal\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e "$MAINTODOTDOT" ))
 for i in "${FILES[@]}"
 do
 	echo "file $i"

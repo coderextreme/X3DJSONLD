@@ -1,0 +1,2033 @@
+<!DOCTYPE HTML>
+<html lang="en">
+   <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>shell - build documentation</title>
+      <style>
+:root{--bg:#fff;--fg:#1d2330;--mut:#5d6677;--line:#dde1e8;--card:#f6f8fb;--acc:#2456c6;--code:#f0f2f6;--tag:#e6edfb}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e4e8ef;--mut:#9aa4b5;--line:#2b313c;--card:#1a1e26;--acc:#7aa2ff;--code:#1f242d;--tag:#243255}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);display:flex}
+nav{position:sticky;top:0;align-self:flex-start;width:260px;min-width:260px;height:100vh;overflow:auto;padding:1.2rem 1rem;border-right:1px solid var(--line);background:var(--card);font-size:14px}
+nav h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:1.2rem 0 .4rem}
+nav a{display:block;padding:2px 0;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
+nav a:hover{color:var(--acc)}
+main{flex:1;min-width:0;max-width:960px;padding:2rem 2.5rem 4rem}
+h1{margin:0 0 .3rem;font-size:2rem}
+h2{margin:2.5rem 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line);font-size:1.4rem}
+h3{margin:0;font-size:1.1rem;font-family:ui-monospace,Consolas,monospace}
+a{color:var(--acc)}
+.mut{color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+th,td{text-align:left;padding:.4rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td:first-child{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;margin:.6rem 0 0}
+.card{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.tag{display:inline-block;background:var(--tag);color:var(--acc);border-radius:99px;padding:0 .6rem;font-size:12px;margin:0 .3rem .2rem 0}
+.tag.def{background:var(--acc);color:var(--bg)}
+.meta{margin:.5rem 0;font-size:14px}
+.meta b{color:var(--mut);font-weight:600;margin-right:.3rem}
+.doc{white-space:pre-line;margin:.5rem 0}
+@media (max-width:800px){body{display:block}nav{position:static;width:auto;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:1.2rem}}
+@media print{nav{display:none}main{max-width:none}}
+        </style>
+   </head>
+   <body>
+      <nav><a href="#top"><b>shell</b></a><h2>Properties</h2><a href="#properties">All properties</a><h2>Macros</h2><a href="#def-run-script">run-script</a><h2>Targets</h2><a href="#t-USEbeforDEF">USEbeforDEF</a><a href="#t-all">all</a><a href="#t-allarchive">allarchive</a><a href="#t-ask-target">ask-target</a><a href="#t-clojure">clojure</a><a href="#t-clojurelocal">clojurelocal</a><a href="#t-combine">combine</a><a href="#t-commandLine">commandLine</a><a href="#t-commandlocal">commandlocal</a><a href="#t-compile">compile</a><a href="#t-convert">convert</a><a href="#t-copy">copy</a><a href="#t-cp1252">cp1252</a><a href="#t-cpp">cpp</a><a href="#t-cpplocal">cpplocal</a><a href="#t-diff">diff</a><a href="#t-diffjson">diffjson</a><a href="#t-diffjsonnew">diffjsonnew</a><a href="#t-diffxml">diffxml</a><a href="#t-execute">execute</a><a href="#t-finish">finish</a><a href="#t-future.nonprocessed">future.nonprocessed</a><a href="#t-generateSchema">generateSchema</a><a href="#t-gltf2xml">gltf2xml</a><a href="#t-go">go</a><a href="#t-golocal">golocal</a><a href="#t-gounfinished">gounfinished</a><a href="#t-graal">graal</a><a href="#t-graalall">graalall</a><a href="#t-graaljs">graaljs</a><a href="#t-graallocal">graallocal</a><a href="#t-hanim">hanim</a><a href="#t-init-selection">init-selection</a><a href="#t-install_clojure">install_clojure</a><a href="#t-invalid">invalid</a><a href="#t-javalocal">javalocal</a><a href="#t-jin">jin</a><a href="#t-jjs">jjs</a><a href="#t-jruby">jruby</a><a href="#t-json2json">json2json</a><a href="#t-jsonld">jsonld</a><a href="#t-jsonlint">jsonlint</a><a href="#t-jsonlocal">jsonlocal</a><a href="#t-list-input">list-input</a><a href="#t-local">local</a><a href="#t-node">node</a><a href="#t-nogo">nogo</a><a href="#t-noncompiled">noncompiled</a><a href="#t-nonconverted">nonconverted</a><a href="#t-nonexecuted">nonexecuted</a><a href="#t-nonexecutedjs">nonexecutedjs</a><a href="#t-nonserialized">nonserialized</a><a href="#t-parse-input">parse-input</a><a href="#t-parse-input2">parse-input2</a><a href="#t-parse-input3">parse-input3</a><a href="#t-perlocal">perlocal</a><a href="#t-personal">personal</a><a href="#t-processJsonErrors">processJsonErrors</a><a href="#t-python">python</a><a href="#t-python0">python0</a><a href="#t-pythonlocal">pythonlocal</a><a href="#t-quotetest">quotetest</a><a href="#t-replacequote">replacequote</a><a href="#t-roundtrip">roundtrip</a><a href="#t-routetest">routetest</a><a href="#t-rubylocal">rubylocal</a><a href="#t-run-target">run-target</a><a href="#t-runDIS">runDIS</a><a href="#t-runDISlocal">runDISlocal</a><a href="#t-runJSONverse">runJSONverse</a><a href="#t-runToError">runToError</a><a href="#t-rungraalpy">rungraalpy</a><a href="#t-runjava">runjava</a><a href="#t-runjson">runjson</a><a href="#t-runlein">runlein</a><a href="#t-runppp">runppp</a><a href="#t-runruby">runruby</a><a href="#t-runsc">runsc</a><a href="#t-runt1">runt1</a><a href="#t-runt2">runt2</a><a href="#t-runt3">runt3</a><a href="#t-runtidy">runtidy</a><a href="#t-runx3djsailjava">runx3djsailjava</a><a href="#t-schema">schema</a><a href="#t-schematron">schematron</a><a href="#t-schematronsaxon">schematronsaxon</a><a href="#t-serialize">serialize</a><a href="#t-serialized">serialized</a><a href="#t-several">several</a><a href="#t-stripnumbers">stripnumbers</a><a href="#t-stylesheet">stylesheet</a><a href="#t-sum">sum</a><a href="#t-testjs">testjs</a><a href="#t-toalljson">toalljson</a><a href="#t-tojson">tojson</a><a href="#t-tottl">tottl</a><a href="#t-translate">translate</a><a href="#t-tsc">tsc</a><a href="#t-ttlall">ttlall</a><a href="#t-ttllocal">ttllocal</a><a href="#t-unknown">unknown</a><a href="#t-validate">validate</a><a href="#t-x3d-tidy.gltf2x3dj">x3d-tidy.gltf2x3dj</a><a href="#t-x3d2py">x3d2py</a><a href="#t-x3djsail">x3djsail</a><a href="#t-x3djsaila">x3djsaila</a><a href="#t-x3djsailall">x3djsailall</a><a href="#t-x3djsailalljson">x3djsailalljson</a><a href="#t-x3djsailaudio">x3djsailaudio</a><a href="#t-x3djsailhanim">x3djsailhanim</a><a href="#t-x3djsailjson">x3djsailjson</a><a href="#t-x3djsaillocal">x3djsaillocal</a><a href="#t-x3djsaillocaljson">x3djsaillocaljson</a><a href="#t-x3djsailpython">x3djsailpython</a><a href="#t-x3djsonld">x3djsonld</a><a href="#t-x_ite">x_ite</a></nav>
+      <main id="top">
+         <h1>shell</h1>
+         <p class="mut">Default target:
+            <a href="#t-all"><code>all</code></a>
+            · basedir <code>.</code> · 116 targets
+            </p>
+         <div class="doc">Every target hands ALL selected files to its script in ONE call (&lt;apply parallel="true"&gt;).
+            Select files with any mix of: input, input2, input3... one pattern each, e.g. -Dinput="../data/*.x3d"
+            -Dinput2="../physics/**/*.json" dir, includes, excludes Ant fileset: -Ddir=.. -Dincludes="data/*.x3d,personal/*.x3dj"
+            -Dexcludes="**/old/**" dir2/includes2/excludes2 (and 3...) further filesets inputlist
+            comma-separated literal files (NetBeans multi-select) Options: parallel=false run
+            the script once per file instead maxparallel=N at most N files per call (long command
+            lines, Windows) failonerror=false keep going when the script fails script.args extra
+            arguments placed before the files shell interpreter for the scripts (default bash)
+            Patterns use Ant syntax (* ? ** , comma-separated); no {a,b} braces. Files reach the
+            script as absolute paths. Paths are relative to this folder. ant -projecthelp ant
+            TARGET -Dinput="../data/*.x3d" ant TARGET -Dinput="../data/*.x3d" -Dinput2="../personal/*.x3dj"
+            -Dinput3="../physics/**/*.json" ant TARGET -Ddir=.. -Dincludes="data/*.x3d,personal/*.x3dj,physics/**/*.json"
+            ant TARGET -Dinput="../data/*.x3d" -Dparallel=false -Dscript.args="--verbose" ant
+            list-input -Dinput="../data/*.x3d" (preview the files that would be passed) ant run-target
+            -Dtarget=TARGET -Dinput=... (or omit -Dtarget to be prompted) ant all</div>
+         <h2 id="properties">Properties</h2>
+         <table>
+            <tr>
+               <th>Name</th>
+               <th>Value</th>
+               <th>Notes</th>
+            </tr>
+            <tr>
+               <td>shell</td>
+               <td>bash</td>
+               <td class="mut"></td>
+            </tr>
+            <tr>
+               <td>inputlist</td>
+               <td></td>
+               <td class="mut"></td>
+            </tr>
+            <tr>
+               <td>failonerror</td>
+               <td>true</td>
+               <td class="mut"></td>
+            </tr>
+            <tr>
+               <td>maxparallel</td>
+               <td>-1</td>
+               <td class="mut"></td>
+            </tr>
+            <tr>
+               <td>script.args</td>
+               <td></td>
+               <td class="mut"></td>
+            </tr>
+         </table>
+         <h2>Macros</h2>
+         <div class="card" id="def-run-script">
+            <h3>run-script<span class="mut"> · macrodef</span></h3>
+            <div class="meta"><b>Attributes</b><span class="tag">script</span><span class="tag">defargs=</span><span class="tag">defdir=</span><span class="tag">definc=</span><span class="tag">defparallel=true</span></div>
+            <pre>&lt;sequential&gt;
+  &lt;local name="eff.dir"/&gt;
+  &lt;local name="eff.inc"/&gt;
+  &lt;local name="eff.exc"/&gt;
+  &lt;condition property="eff.dir" value="${dir}"&gt;
+    &lt;and&gt;
+      &lt;isset property="dir"/&gt;
+      &lt;length string="${dir}" when="greater" length="0"/&gt;
+    &lt;/and&gt;
+  &lt;/condition&gt;
+  &lt;condition property="eff.dir" value="@{defdir}"&gt;
+    &lt;not&gt;
+      &lt;equals arg1="@{defdir}" arg2=""/&gt;
+    &lt;/not&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.dir" value="."/&gt;
+  &lt;condition property="eff.inc" value="${includes}"&gt;
+    &lt;isset property="includes"/&gt;
+  &lt;/condition&gt;
+  &lt;condition property="eff.inc" value="@{definc}"&gt;
+    &lt;not&gt;
+      &lt;equals arg1="@{definc}" arg2=""/&gt;
+    &lt;/not&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.inc" value="__sh2ant_none__"/&gt;
+  &lt;condition property="eff.exc" value="${excludes}" else=""&gt;
+    &lt;isset property="excludes"/&gt;
+  &lt;/condition&gt;
+  &lt;local name="eff.dir2"/&gt;
+  &lt;local name="eff.inc2"/&gt;
+  &lt;local name="eff.exc2"/&gt;
+  &lt;condition property="eff.dir2" value="${dir2}"&gt;
+    &lt;and&gt;
+      &lt;isset property="dir2"/&gt;
+      &lt;length string="${dir2}" when="greater" length="0"/&gt;
+    &lt;/and&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.dir2" value="."/&gt;
+  &lt;condition property="eff.inc2" value="${includes2}"&gt;
+    &lt;isset property="includes2"/&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.inc2" value="__sh2ant_none__"/&gt;
+  &lt;condition property="eff.exc2" value="${excludes2}" else=""&gt;
+    &lt;isset property="excludes2"/&gt;
+  &lt;/condition&gt;
+  &lt;local name="eff.dir3"/&gt;
+  &lt;local name="eff.inc3"/&gt;
+  &lt;local name="eff.exc3"/&gt;
+  &lt;condition property="eff.dir3" value="${dir3}"&gt;
+    &lt;and&gt;
+      &lt;isset property="dir3"/&gt;
+      &lt;length string="${dir3}" when="greater" length="0"/&gt;
+    &lt;/and&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.dir3" value="."/&gt;
+  &lt;condition property="eff.inc3" value="${includes3}"&gt;
+    &lt;isset property="includes3"/&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.inc3" value="__sh2ant_none__"/&gt;
+  &lt;condition property="eff.exc3" value="${excludes3}" else=""&gt;
+    &lt;isset property="excludes3"/&gt;
+  &lt;/condition&gt;
+  &lt;local name="has.selection"/&gt;
+  &lt;condition property="has.selection"&gt;
+    &lt;or&gt;
+      &lt;not&gt;
+        &lt;equals arg1="${eff.inc}" arg2="__sh2ant_none__"/&gt;
+      &lt;/not&gt;
+      &lt;not&gt;
+        &lt;equals arg1="${eff.inc2}" arg2="__sh2ant_none__"/&gt;
+      &lt;/not&gt;
+      &lt;not&gt;
+        &lt;equals arg1="${eff.inc3}" arg2="__sh2ant_none__"/&gt;
+      &lt;/not&gt;
+      &lt;length string="${inputlist}" when="greater" length="0"/&gt;
+    &lt;/or&gt;
+  &lt;/condition&gt;
+  &lt;local name="eff.parallel"/&gt;
+  &lt;condition property="eff.parallel" value="${parallel}"&gt;
+    &lt;isset property="parallel"/&gt;
+  &lt;/condition&gt;
+  &lt;property name="eff.parallel" value="@{defparallel}"/&gt;
+  &lt;local name="eff.skip"/&gt;
+  &lt;condition property="eff.skip" value="true" else="false"&gt;
+    &lt;isset property="has.selection"/&gt;
+  &lt;/condition&gt;
+  &lt;local name="files.missing"/&gt;
+  &lt;pathconvert property="files.missing" pathsep=", " setonempty="false"&gt;
+    &lt;difference&gt;
+      &lt;filelist dir="${basedir}" files="${inputlist}"/&gt;
+      &lt;restrict&gt;
+        &lt;filelist dir="${basedir}" files="${inputlist}"/&gt;
+        &lt;exists/&gt;
+      &lt;/restrict&gt;
+    &lt;/difference&gt;
+  &lt;/pathconvert&gt;
+  &lt;fail if="files.missing" message="Not found in -Dinputlist: ${files.missing} (inputlist takes literal files; use -Dinput or -Ddir/-Dincludes for patterns)"/&gt;
+  &lt;local name="eff.count"/&gt;
+  &lt;resourcecount property="eff.count"&gt;
+    &lt;union&gt;
+      &lt;fileset dir="${eff.dir}" includes="${eff.inc}" excludes="${eff.exc}" erroronmissingdir="false"/&gt;
+      &lt;fileset dir="${eff.dir2}" includes="${eff.inc2}" excludes="${eff.exc2}" erroronmissingdir="false"/&gt;
+      &lt;fileset dir="${eff.dir3}" includes="${eff.inc3}" excludes="${eff.exc3}" erroronmissingdir="false"/&gt;
+      &lt;restrict&gt;
+        &lt;filelist dir="${basedir}" files="${inputlist}"/&gt;
+        &lt;exists/&gt;
+      &lt;/restrict&gt;
+    &lt;/union&gt;
+  &lt;/resourcecount&gt;
+  &lt;fail message="No files selected. dir=${eff.dir} includes=${eff.inc} inputlist=${inputlist}"&gt;
+    &lt;condition&gt;
+      &lt;and&gt;
+        &lt;isset property="has.selection"/&gt;
+        &lt;equals arg1="${eff.count}" arg2="0"/&gt;
+      &lt;/and&gt;
+    &lt;/condition&gt;
+  &lt;/fail&gt;
+  &lt;apply executable="${shell}" dir="${basedir}" parallel="${eff.parallel}" maxparallel="${maxparallel}" failonerror="${failonerror}" skipemptyfilesets="${eff.skip}" verbose="true"&gt;
+    &lt;fileset dir="${eff.dir}" includes="${eff.inc}" excludes="${eff.exc}" erroronmissingdir="false"/&gt;
+    &lt;fileset dir="${eff.dir2}" includes="${eff.inc2}" excludes="${eff.exc2}" erroronmissingdir="false"/&gt;
+    &lt;fileset dir="${eff.dir3}" includes="${eff.inc3}" excludes="${eff.exc3}" erroronmissingdir="false"/&gt;
+    &lt;filelist dir="${basedir}" files="${inputlist}"/&gt;
+    &lt;arg value="@{script}"/&gt;
+    &lt;arg line="@{defargs}"/&gt;
+    &lt;arg line="${script.args}"/&gt;
+    &lt;srcfile/&gt;
+  &lt;/apply&gt;
+&lt;/sequential&gt;
+</pre>
+         </div>
+         <h2>Targets</h2>
+         <div class="card" id="t-parse-input">
+            <h3>parse-input</h3>
+            <div class="meta"><span class="tag">internal</span><span class="tag">if input</span></div>
+            <div class="doc"> -Dinput[N]="dir/pattern" is split into dir[N] and includes[N] (unless those were
+               given with -D) </div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <pre>&lt;loadresource property="dir"&gt;
+  &lt;string value="${input}"/&gt;
+  &lt;filterchain&gt;
+    &lt;tokenfilter&gt;
+      &lt;replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\1"/&gt;
+    &lt;/tokenfilter&gt;
+  &lt;/filterchain&gt;
+&lt;/loadresource&gt;
+&lt;loadresource property="includes"&gt;
+  &lt;string value="${input}"/&gt;
+  &lt;filterchain&gt;
+    &lt;tokenfilter&gt;
+      &lt;replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\2"/&gt;
+    &lt;/tokenfilter&gt;
+  &lt;/filterchain&gt;
+&lt;/loadresource&gt;
+</pre>
+         </div>
+         <div class="card" id="t-parse-input2">
+            <h3>parse-input2</h3>
+            <div class="meta"><span class="tag">internal</span><span class="tag">if input2</span></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <pre>&lt;loadresource property="dir2"&gt;
+  &lt;string value="${input2}"/&gt;
+  &lt;filterchain&gt;
+    &lt;tokenfilter&gt;
+      &lt;replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\1"/&gt;
+    &lt;/tokenfilter&gt;
+  &lt;/filterchain&gt;
+&lt;/loadresource&gt;
+&lt;loadresource property="includes2"&gt;
+  &lt;string value="${input2}"/&gt;
+  &lt;filterchain&gt;
+    &lt;tokenfilter&gt;
+      &lt;replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\2"/&gt;
+    &lt;/tokenfilter&gt;
+  &lt;/filterchain&gt;
+&lt;/loadresource&gt;
+</pre>
+         </div>
+         <div class="card" id="t-parse-input3">
+            <h3>parse-input3</h3>
+            <div class="meta"><span class="tag">internal</span><span class="tag">if input3</span></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <pre>&lt;loadresource property="dir3"&gt;
+  &lt;string value="${input3}"/&gt;
+  &lt;filterchain&gt;
+    &lt;tokenfilter&gt;
+      &lt;replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\1"/&gt;
+    &lt;/tokenfilter&gt;
+  &lt;/filterchain&gt;
+&lt;/loadresource&gt;
+&lt;loadresource property="includes3"&gt;
+  &lt;string value="${input3}"/&gt;
+  &lt;filterchain&gt;
+    &lt;tokenfilter&gt;
+      &lt;replaceregex pattern="^((?:[^*?]*/)?)(.*)$" replace="\2"/&gt;
+    &lt;/tokenfilter&gt;
+  &lt;/filterchain&gt;
+&lt;/loadresource&gt;
+</pre>
+         </div>
+         <div class="card" id="t-init-selection">
+            <h3>init-selection</h3>
+            <div class="meta"><span class="tag">internal</span></div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-parse-input">parse-input</a><a class="tag" href="#t-parse-input2">parse-input2</a><a class="tag" href="#t-parse-input3">parse-input3</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-list-input">list-input</a><a class="tag" href="#t-USEbeforDEF">USEbeforDEF</a><a class="tag" href="#t-several">several</a><a class="tag" href="#t-allarchive">allarchive</a><a class="tag" href="#t-clojure">clojure</a><a class="tag" href="#t-clojurelocal">clojurelocal</a><a class="tag" href="#t-combine">combine</a><a class="tag" href="#t-commandLine">commandLine</a><a class="tag" href="#t-commandlocal">commandlocal</a><a class="tag" href="#t-noncompiled">noncompiled</a><a class="tag" href="#t-compile">compile</a><a class="tag" href="#t-nonconverted">nonconverted</a><a class="tag" href="#t-convert">convert</a><a class="tag" href="#t-copy">copy</a><a class="tag" href="#t-cp1252">cp1252</a><a class="tag" href="#t-cpp">cpp</a><a class="tag" href="#t-cpplocal">cpplocal</a><a class="tag" href="#t-diff">diff</a><a class="tag" href="#t-diffjson">diffjson</a><a class="tag" href="#t-diffjsonnew">diffjsonnew</a><a class="tag" href="#t-diffxml">diffxml</a><a class="tag" href="#t-jjs">jjs</a><a class="tag" href="#t-nonexecuted">nonexecuted</a><a class="tag" href="#t-nonexecutedjs">nonexecutedjs</a><a class="tag" href="#t-execute">execute</a><a class="tag" href="#t-nonserialized">nonserialized</a><a class="tag" href="#t-processJsonErrors">processJsonErrors</a><a class="tag" href="#t-serialize">serialize</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-future.nonprocessed">future.nonprocessed</a><a class="tag" href="#t-generateSchema">generateSchema</a><a class="tag" href="#t-gltf2xml">gltf2xml</a><a class="tag" href="#t-runtidy">runtidy</a><a class="tag" href="#t-tojson">tojson</a><a class="tag" href="#t-go">go</a><a class="tag" href="#t-golocal">golocal</a><a class="tag" href="#t-nogo">nogo</a><a class="tag" href="#t-gounfinished">gounfinished</a><a class="tag" href="#t-graal">graal</a><a class="tag" href="#t-graalall">graalall</a><a class="tag" href="#t-graaljs">graaljs</a><a class="tag" href="#t-graallocal">graallocal</a><a class="tag" href="#t-local">local</a><a class="tag" href="#t-translate">translate</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-hanim">hanim</a><a class="tag" href="#t-install_clojure">install_clojure</a><a class="tag" href="#t-invalid">invalid</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-javalocal">javalocal</a><a class="tag" href="#t-jin">jin</a><a class="tag" href="#t-x3djsonld">x3djsonld</a><a class="tag" href="#t-jruby">jruby</a><a class="tag" href="#t-json2json">json2json</a><a class="tag" href="#t-jsonld">jsonld</a><a class="tag" href="#t-jsonlint">jsonlint</a><a class="tag" href="#t-jsonlocal">jsonlocal</a><a class="tag" href="#t-node">node</a><a class="tag" href="#t-personal">personal</a><a class="tag" href="#t-perlocal">perlocal</a><a class="tag" href="#t-python">python</a><a class="tag" href="#t-python0">python0</a><a class="tag" href="#t-pythonlocal">pythonlocal</a><a class="tag" href="#t-quotetest">quotetest</a><a class="tag" href="#t-replacequote">replacequote</a><a class="tag" href="#t-roundtrip">roundtrip</a><a class="tag" href="#t-routetest">routetest</a><a class="tag" href="#t-runruby">runruby</a><a class="tag" href="#t-rubylocal">rubylocal</a><a class="tag" href="#t-runDIS">runDIS</a><a class="tag" href="#t-runDISlocal">runDISlocal</a><a class="tag" href="#t-runJSONverse">runJSONverse</a><a class="tag" href="#t-runToError">runToError</a><a class="tag" href="#t-rungraalpy">rungraalpy</a><a class="tag" href="#t-runjson">runjson</a><a class="tag" href="#t-runlein">runlein</a><a class="tag" href="#t-testjs">testjs</a><a class="tag" href="#t-runppp">runppp</a><a class="tag" href="#t-runsc">runsc</a><a class="tag" href="#t-runt1">runt1</a><a class="tag" href="#t-runt2">runt2</a><a class="tag" href="#t-runt3">runt3</a><a class="tag" href="#t-runx3djsailjava">runx3djsailjava</a><a class="tag" href="#t-schema">schema</a><a class="tag" href="#t-schematron">schematron</a><a class="tag" href="#t-schematronsaxon">schematronsaxon</a><a class="tag" href="#t-serialized">serialized</a><a class="tag" href="#t-stripnumbers">stripnumbers</a><a class="tag" href="#t-stylesheet">stylesheet</a><a class="tag" href="#t-sum">sum</a><a class="tag" href="#t-toalljson">toalljson</a><a class="tag" href="#t-tottl">tottl</a><a class="tag" href="#t-tsc">tsc</a><a class="tag" href="#t-ttlall">ttlall</a><a class="tag" href="#t-ttllocal">ttllocal</a><a class="tag" href="#t-unknown">unknown</a><a class="tag" href="#t-validate">validate</a><a class="tag" href="#t-x3d-tidy.gltf2x3dj">x3d-tidy.gltf2x3dj</a><a class="tag" href="#t-x3d2py">x3d2py</a><a class="tag" href="#t-x3djsaila">x3djsaila</a><a class="tag" href="#t-x3djsailall">x3djsailall</a><a class="tag" href="#t-x3djsailjson">x3djsailjson</a><a class="tag" href="#t-x3djsailalljson">x3djsailalljson</a><a class="tag" href="#t-x3djsailaudio">x3djsailaudio</a><a class="tag" href="#t-x3djsailhanim">x3djsailhanim</a><a class="tag" href="#t-x3djsaillocal">x3djsaillocal</a><a class="tag" href="#t-x3djsaillocaljson">x3djsaillocaljson</a><a class="tag" href="#t-x3djsailpython">x3djsailpython</a><a class="tag" href="#t-x_ite">x_ite</a></div>
+         </div>
+         <div class="card" id="t-list-input">
+            <h3>list-input</h3>
+            <div class="meta"></div>
+            <div class="doc">Preview the files selected by -Dinput / -Ddir / -Dinputlist</div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <pre>&lt;local name="eff.dir"/&gt;
+&lt;local name="eff.inc"/&gt;
+&lt;local name="eff.exc"/&gt;
+&lt;condition property="eff.dir" value="${dir}"&gt;
+  &lt;and&gt;
+    &lt;isset property="dir"/&gt;
+    &lt;length string="${dir}" when="greater" length="0"/&gt;
+  &lt;/and&gt;
+&lt;/condition&gt;
+&lt;condition property="eff.dir" value=""&gt;
+  &lt;not&gt;
+    &lt;equals arg1="" arg2=""/&gt;
+  &lt;/not&gt;
+&lt;/condition&gt;
+&lt;property name="eff.dir" value="."/&gt;
+&lt;condition property="eff.inc" value="${includes}"&gt;
+  &lt;isset property="includes"/&gt;
+&lt;/condition&gt;
+&lt;condition property="eff.inc" value=""&gt;
+  &lt;not&gt;
+    &lt;equals arg1="" arg2=""/&gt;
+  &lt;/not&gt;
+&lt;/condition&gt;
+&lt;property name="eff.inc" value="__sh2ant_none__"/&gt;
+&lt;condition property="eff.exc" value="${excludes}" else=""&gt;
+  &lt;isset property="excludes"/&gt;
+&lt;/condition&gt;
+&lt;local name="eff.dir2"/&gt;
+&lt;local name="eff.inc2"/&gt;
+&lt;local name="eff.exc2"/&gt;
+&lt;condition property="eff.dir2" value="${dir2}"&gt;
+  &lt;and&gt;
+    &lt;isset property="dir2"/&gt;
+    &lt;length string="${dir2}" when="greater" length="0"/&gt;
+  &lt;/and&gt;
+&lt;/condition&gt;
+&lt;property name="eff.dir2" value="."/&gt;
+&lt;condition property="eff.inc2" value="${includes2}"&gt;
+  &lt;isset property="includes2"/&gt;
+&lt;/condition&gt;
+&lt;property name="eff.inc2" value="__sh2ant_none__"/&gt;
+&lt;condition property="eff.exc2" value="${excludes2}" else=""&gt;
+  &lt;isset property="excludes2"/&gt;
+&lt;/condition&gt;
+&lt;local name="eff.dir3"/&gt;
+&lt;local name="eff.inc3"/&gt;
+&lt;local name="eff.exc3"/&gt;
+&lt;condition property="eff.dir3" value="${dir3}"&gt;
+  &lt;and&gt;
+    &lt;isset property="dir3"/&gt;
+    &lt;length string="${dir3}" when="greater" length="0"/&gt;
+  &lt;/and&gt;
+&lt;/condition&gt;
+&lt;property name="eff.dir3" value="."/&gt;
+&lt;condition property="eff.inc3" value="${includes3}"&gt;
+  &lt;isset property="includes3"/&gt;
+&lt;/condition&gt;
+&lt;property name="eff.inc3" value="__sh2ant_none__"/&gt;
+&lt;condition property="eff.exc3" value="${excludes3}" else=""&gt;
+  &lt;isset property="excludes3"/&gt;
+&lt;/condition&gt;
+&lt;local name="has.selection"/&gt;
+&lt;condition property="has.selection"&gt;
+  &lt;or&gt;
+    &lt;not&gt;
+      &lt;equals arg1="${eff.inc}" arg2="__sh2ant_none__"/&gt;
+    &lt;/not&gt;
+    &lt;not&gt;
+      &lt;equals arg1="${eff.inc2}" arg2="__sh2ant_none__"/&gt;
+    &lt;/not&gt;
+    &lt;not&gt;
+      &lt;equals arg1="${eff.inc3}" arg2="__sh2ant_none__"/&gt;
+    &lt;/not&gt;
+    &lt;length string="${inputlist}" when="greater" length="0"/&gt;
+  &lt;/or&gt;
+&lt;/condition&gt;
+&lt;local name="eff.listing"/&gt;
+&lt;pathconvert property="eff.listing" pathsep="${line.separator}" setonempty="true"&gt;
+  &lt;union&gt;
+    &lt;fileset dir="${eff.dir}" includes="${eff.inc}" excludes="${eff.exc}" erroronmissingdir="false"/&gt;
+    &lt;fileset dir="${eff.dir2}" includes="${eff.inc2}" excludes="${eff.exc2}" erroronmissingdir="false"/&gt;
+    &lt;fileset dir="${eff.dir3}" includes="${eff.inc3}" excludes="${eff.exc3}" erroronmissingdir="false"/&gt;
+    &lt;filelist dir="${basedir}" files="${inputlist}"/&gt;
+  &lt;/union&gt;
+&lt;/pathconvert&gt;
+&lt;echo message="${eff.listing}"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-ask-target">
+            <h3>ask-target</h3>
+            <div class="meta"><span class="tag">internal</span><span class="tag">unless target</span></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-run-target">run-target</a></div>
+            <pre>&lt;input message="Target to run:" addproperty="target" validargs="USEbeforDEF,several,allarchive,clojure,clojurelocal,combine,commandLine,commandlocal,noncompiled,compile,nonconverted,convert,copy,cp1252,cpp,cpplocal,diff,diffjson,diffjsonnew,diffxml,jjs,nonexecuted,nonexecutedjs,execute,nonserialized,processJsonErrors,serialize,finish,future.nonprocessed,generateSchema,gltf2xml,runtidy,tojson,go,golocal,nogo,gounfinished,graal,graalall,graaljs,graallocal,local,translate,x3djsail,hanim,install_clojure,invalid,runjava,javalocal,jin,jruby,json2json,jsonld,jsonlint,jsonlocal,node,personal,perlocal,python,python0,pythonlocal,quotetest,replacequote,roundtrip,routetest,runruby,rubylocal,runDIS,runDISlocal,runJSONverse,runToError,rungraalpy,runjson,runlein,testjs,runppp,runsc,runt1,runt2,runt3,runx3djsailjava,schema,schematron,schematronsaxon,serialized,stripnumbers,stylesheet,sum,toalljson,tottl,tsc,ttlall,ttllocal,unknown,validate,x3d-tidy.gltf2x3dj,x3d2py,x3djsaila,x3djsailall,x3djsailjson,x3djsailalljson,x3djsailaudio,x3djsailhanim,x3djsaillocal,x3djsaillocaljson,x3djsailpython,x3djsonld,x_ite"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-run-target">
+            <h3>run-target</h3>
+            <div class="meta"></div>
+            <div class="doc">Run -Dtarget=NAME (prompts if unset) on the selected files</div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-ask-target">ask-target</a></div>
+            <pre>&lt;antcall target="${target}" inheritall="true" inheritrefs="true"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-USEbeforDEF">
+            <h3>USEbeforDEF</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs USEbeforDEF.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> USEbeforDEF.sh
+               depends=   : none
+               calls      : none
+               tools      : java
+               files      : -notcorrected.x3d, ../data/JinOne.new.java.x3d, ../data/JinOne.new.python.x3d
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="USEbeforDEF.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-several">
+            <h3>several</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> several.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .x3d, basename, cat, cp, grep, java, javac, lein, ls, mybasename,
+               mydirname, sed, temp, tr
+               files      : ${i}.java, .${JSONEXT}$/.new.graalpy.x3d, .${JSONEXT}$/.new.python.x3d,
+               .${JSONEXT}$/.py, ../node/json2all.js, ../node/jsondiff.js, ../node/xmldiff.js, .new.graaljs.x3d,
+               .new.graalpy.x3d, .new.java, .new.javaPrettyPrint.intermediate.x3d, .new.python.x3d,
+               .x3d$/.js, .x3d/.class, .x3d/.new.graaljs.x3d, .x3d/.new.graalpy.x3d, .x3d/.new.java,
+               .x3d/.new.javaPrettyPrint.intermediate.x3d, .x3d/.new.python.x3d, .x3d/.x3d, errors.txt,
+               net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-allarchive">allarchive</a><a class="tag" href="#t-local">local</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-hanim">hanim</a><a class="tag" href="#t-invalid">invalid</a><a class="tag" href="#t-jin">jin</a><a class="tag" href="#t-quotetest">quotetest</a><a class="tag" href="#t-replacequote">replacequote</a><a class="tag" href="#t-routetest">routetest</a><a class="tag" href="#t-x_ite">x_ite</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="several.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-allarchive">
+            <h3>allarchive</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs allarchive.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> allarchive.sh
+               depends=   : several
+               calls      : several
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="allarchive.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-clojure">
+            <h3>clojure</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> clojure.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, cat, cp, grep, lein, ls, mybasename, mydirname,
+               sed, tr
+               files      : ${NODEDIR}/jsondiff.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-clojurelocal">clojurelocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="clojure.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-clojurelocal">
+            <h3>clojurelocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs clojurelocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> clojurelocal.sh
+               depends=   : clojure
+               calls      : clojure
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-clojure">clojure</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="clojurelocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-combine">
+            <h3>combine</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs combine.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> combine.sh
+               depends=   : none
+               calls      : none
+               tools      : none
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="combine.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-commandLine">
+            <h3>commandLine</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs commandLine.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> commandLine.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, java, ls
+               files      : org.web3d.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-commandlocal">commandlocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="commandLine.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-commandlocal">
+            <h3>commandlocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs commandlocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> commandlocal.sh
+               depends=   : commandLine
+               calls      : commandLine
+               tools      : ls
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-commandLine">commandLine</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="commandlocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-noncompiled">
+            <h3>noncompiled</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs noncompiled.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> noncompiled.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, find, grep, ls, sed
+               files      : .java$/.class, /.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-compile">compile</a><a class="tag" href="#t-cp1252">cp1252</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="noncompiled.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-compile">
+            <h3>compile</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs compile.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> compile.sh
+               depends=   : noncompiled
+               calls      : noncompiled
+               tools      : 20
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-noncompiled">noncompiled</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="compile.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-nonconverted">
+            <h3>nonconverted</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs nonconverted.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> nonconverted.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, find, grep, ls, sed
+               files      : /.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-convert">convert</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="nonconverted.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-convert">
+            <h3>convert</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs convert.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> convert.sh
+               depends=   : nonconverted
+               calls      : nonconverted
+               tools      : 8
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-nonconverted">nonconverted</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="convert.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-copy">
+            <h3>copy</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs copy.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> copy.sh
+               depends=   : none
+               calls      : none
+               tools      : cp
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="copy.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-cp1252">
+            <h3>cp1252</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs cp1252.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> cp1252.sh
+               depends=   : noncompiled
+               calls      : noncompiled
+               tools      : awk, grep, javac, sed, sort
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-noncompiled">noncompiled</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="cp1252.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-cpp">
+            <h3>cpp</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs cpp.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> cpp.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, ls
+               files      : ${NODEDIR}/json2cpp.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-cpplocal">cpplocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="cpp.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-cpplocal">
+            <h3>cpplocal</h3>
+            <div class="meta"></div>
+            <div class="doc">convert local json files to cpp  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> cpplocal.sh
+               depends=   : cpp
+               calls      : cpp
+               tools      : find, grep
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-cpp">cpp</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="cpplocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-diff">
+            <h3>diff</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs diff.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> diff.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .x3d, basename, dirname, find, sed
+               files      : ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="diff.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-diffjson">
+            <h3>diffjson</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs diffjson.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> diffjson.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, dirname, find, sed
+               files      : jsondiff.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="diffjson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-diffjsonnew">
+            <h3>diffjsonnew</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs diffjsonnew.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> diffjsonnew.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, dirname, find, grep
+               files      : ${NODEDIR}/json2all.js, ../node/jsondiff.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="diffjsonnew.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-diffxml">
+            <h3>diffxml</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs diffxml.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> diffxml.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .x3d, basename, dirname, find, sed
+               files      : .new.x3d, xmldiff.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="diffxml.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-jjs">
+            <h3>jjs</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs jjs.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> jjs.sh
+               depends=   : none
+               calls      : none
+               tools      : grep
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-execute">execute</a><a class="tag" href="#t-graal">graal</a><a class="tag" href="#t-graaljs">graaljs</a><a class="tag" href="#t-personal">personal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="jjs.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-nonexecuted">
+            <h3>nonexecuted</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs nonexecuted.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> nonexecuted.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, find, grep, ls, sed
+               files      : .class$/.new.java, .new.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-execute">execute</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="nonexecuted.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-nonexecutedjs">
+            <h3>nonexecutedjs</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs nonexecutedjs.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> nonexecutedjs.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, find, grep, ls, sed
+               files      : .mjs$/.new.x3d, .new.x3d, /.mjs </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-execute">execute</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="nonexecutedjs.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-execute">
+            <h3>execute</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs execute.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> execute.sh
+               depends=   : jjs, nonexecuted, nonexecutedjs
+               calls      : jjs, nonexecuted, nonexecutedjs
+               tools      : 1
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-jjs">jjs</a><a class="tag" href="#t-nonexecuted">nonexecuted</a><a class="tag" href="#t-nonexecutedjs">nonexecutedjs</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="execute.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-nonserialized">
+            <h3>nonserialized</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs nonserialized.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> nonserialized.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, default, find, grep, ls, sed, switch
+               files      : $/.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-serialize">serialize</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="nonserialized.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-processJsonErrors">
+            <h3>processJsonErrors</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs processJsonErrors.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> processJsonErrors.sh
+               depends=   : none
+               calls      : none
+               tools      : sed
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-serialize">serialize</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="processJsonErrors.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-serialize">
+            <h3>serialize</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs serialize.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> serialize.sh
+               depends=   : nonserialized, processJsonErrors
+               calls      : nonserialized, processJsonErrors
+               tools      : 10, grep
+               files      : ${NODEDIR}/json2all.js, jsonerrors.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-nonserialized">nonserialized</a><a class="tag" href="#t-processJsonErrors">processJsonErrors</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="serialize.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-finish">
+            <h3>finish</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> finish.sh
+               depends=   : compile, convert, diffjson, diffxml, execute, noncompiled, nonconverted,
+               nonexecuted, nonexecutedjs, nonserialized, serialize
+               calls      : compile, convert, diffjson, diffxml, execute, noncompiled, nonconverted,
+               nonexecuted, nonexecutedjs, nonserialized, serialize
+               tools      : find, wc
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-compile">compile</a><a class="tag" href="#t-convert">convert</a><a class="tag" href="#t-diffjson">diffjson</a><a class="tag" href="#t-diffxml">diffxml</a><a class="tag" href="#t-execute">execute</a><a class="tag" href="#t-noncompiled">noncompiled</a><a class="tag" href="#t-nonconverted">nonconverted</a><a class="tag" href="#t-nonexecuted">nonexecuted</a><a class="tag" href="#t-nonexecutedjs">nonexecutedjs</a><a class="tag" href="#t-nonserialized">nonserialized</a><a class="tag" href="#t-serialize">serialize</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="finish.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-future.nonprocessed">
+            <h3>future.nonprocessed</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs future.nonprocessed.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> future.nonprocessed.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, find, grep, ls, sed
+               files      : .x3d$/.newf.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="future.nonprocessed.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-generateSchema">
+            <h3>generateSchema</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs generateSchema.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> generateSchema.sh
+               depends=   : none
+               calls      : none
+               tools      : jsonlint
+               files      : ../python/etgenerateJSONschema.py, ../schema/x3d-3.0-JSONSchema.json,
+               ../schema/x3d-3.1-JSONSchema.json, ../schema/x3d-3.2-JSONSchema.json, ../schema/x3d-3.3-JSONSchema.json,
+               ../schema/x3d-4.0-JSONSchema.json, ../schema/x3d-4.1-JSONSchema.json, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.0.xml,
+               ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.1.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.2.xml,
+               ~/www.web3d.org/specifications/X3dUnifiedObjectModel-3.3.xml, ~/www.web3d.org/specifications/X3dUnifiedObjectModel-4.0.xml,
+               ~/www.web3d.org/specifications/X3dUnifiedObjectModel-4.1.xml </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="generateSchema.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-gltf2xml">
+            <h3>gltf2xml</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs gltf2xml.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> gltf2xml.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, dirname, find, npx
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="gltf2xml.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runtidy">
+            <h3>runtidy</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runtidy.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runtidy.sh
+               depends=   : none
+               calls      : none
+               tools      : npx, sed
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-tojson">tojson</a><a class="tag" href="#t-golocal">golocal</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runtidy.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-tojson">
+            <h3>tojson</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> tojson.sh
+               depends=   : runtidy
+               calls      : runtidy
+               tools      : 33, grep, javac, ls, sed, tr
+               files      : ${NODEDIR}/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-runtidy">runtidy</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-go">go</a><a class="tag" href="#t-jsonlocal">jsonlocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="tojson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-go">
+            <h3>go</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs go.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> go.sh
+               depends=   : tojson
+               calls      : tojson
+               tools      : 1, grep, sed, tr
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-tojson">tojson</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-gounfinished">gounfinished</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="go.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-golocal">
+            <h3>golocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs golocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> golocal.sh
+               depends=   : runtidy
+               calls      : runtidy
+               tools      : find, grep, sed, tr
+               files      : ${NODEDIR}/json2all.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-runtidy">runtidy</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="golocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-nogo">
+            <h3>nogo</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs nogo.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> nogo.sh
+               depends=   : none
+               calls      : none
+               tools      : awk, find, grep, ls, sed, sort, uniq
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-gounfinished">gounfinished</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="nogo.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-gounfinished">
+            <h3>gounfinished</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs gounfinished.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> gounfinished.sh
+               depends=   : go, nogo
+               calls      : go, nogo
+               tools      : sed
+               files      : s/$/.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-go">go</a><a class="tag" href="#t-nogo">nogo</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="gounfinished.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-graal">
+            <h3>graal</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> graal.sh
+               depends=   : jjs
+               calls      : jjs
+               tools      :  (local: /), .x3d, grep, ls, mybasename, mydirname, sed, tr
+               files      : ${NODEDIR}/json2all.js, ${NODEDIR}/xmldiff.js, .new.graal.x3d, .x3d/.js,
+               .x3d/.new.graal.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-jjs">jjs</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-graallocal">graallocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="graal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-graalall">
+            <h3>graalall</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs graalall.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> graalall.sh
+               depends=   : none
+               calls      : none
+               tools      : cat, java, net.claude.RunScript
+               files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, ../../../cp.txt
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="graalall.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-graaljs">
+            <h3>graaljs</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> graaljs.sh
+               depends=   : jjs
+               calls      : jjs
+               tools      :  (local: /), .x3d, grep, ls, mybasename, mydirname, sed, tr
+               files      : ${NODEDIR}/xmldiff.js, .new.graal.x3d, .x3d/.js, .x3d/.new.graal.x3d
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-jjs">jjs</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="graaljs.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-graallocal">
+            <h3>graallocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs graallocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> graallocal.sh
+               depends=   : graal
+               calls      : graal
+               tools      : find, grep, tr
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-graal">graal</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="graallocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-local">
+            <h3>local</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs local.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> local.sh
+               depends=   : several
+               calls      : several
+               tools      : find, grep, tr
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="local.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-translate">
+            <h3>translate</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> translate.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, javac, ls
+               files      : ../node/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="translate.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsail">
+            <h3>x3djsail</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsail.sh
+               depends=   : local, several, translate
+               calls      : local, several, translate
+               tools      : 1, basename, cat, cp, dirname, find, grep, java, javac, ls, mkdir, mv,
+               sed
+               files      : ${BASE}.java, ${BASE}.py, net/claude/RunScript.java, net/coderextreme/RunSaxon.java,
+               net/coderextreme/X3DRoots.java, node.js, org.web3d.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-local">local</a><a class="tag" href="#t-several">several</a><a class="tag" href="#t-translate">translate</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-hanim">hanim</a><a class="tag" href="#t-x3djsailaudio">x3djsailaudio</a><a class="tag" href="#t-x3djsailhanim">x3djsailhanim</a><a class="tag" href="#t-x3djsaillocal">x3djsaillocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsail.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-hanim">
+            <h3>hanim</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs hanim.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> hanim.sh
+               depends=   : several, x3djsail
+               calls      : several, x3djsail
+               tools      : egrep, find, grep, sed, tee
+               files      : foo.txt, foojohn.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a><a class="tag" href="#t-x3djsail">x3djsail</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="hanim.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-install_clojure">
+            <h3>install_clojure</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs install_clojure.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> install_clojure.sh
+               depends=   : none
+               calls      : none
+               tools      : apt, chmod, curl, lein, mkdir
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="install_clojure.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-invalid">
+            <h3>invalid</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs invalid.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> invalid.sh
+               depends=   : several
+               calls      : several
+               tools      : grep, ls
+               files      : ../data/ArchPrototype.x3d, ../data/CameraExamples.x3d, ../data/extrusion.x3d,
+               ../data/flowers.x3d, ../data/flowers2.x3d, ../data/flowers4.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="invalid.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runjava">
+            <h3>runjava</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runjava.sh
+               depends=   : runtidy
+               calls      : runtidy
+               tools      :  (local: /), .x3d, grep, java, javac, ls, mybasename, mydirname, sed,
+               tr
+               files      : ${NODEDIR}/json2all.js, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js,
+               .new.java, .new.java.x3d, .x3d/.class, .x3d/.java, .x3d/.new.java, .x3d/.new.java.x3d,
+               net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-runtidy">runtidy</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-javalocal">javalocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runjava.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-javalocal">
+            <h3>javalocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs javalocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> javalocal.sh
+               depends=   : runjava
+               calls      : runjava
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-runjava">runjava</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="javalocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-jin">
+            <h3>jin</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs jin.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> jin.sh
+               depends=   : several
+               calls      : several
+               tools      : grep, mv, node
+               files      : ../data/JinLOA4Canonical.x3d, ../data/JinLOA4Canonical101.x3d, ../node/jin.js,
+               ../node/json2all.js, centers.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="jin.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsonld">
+            <h3>x3djsonld</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsonld.sh
+               tools      : 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir,
+               sed, tr
+               files      : ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2all.js, net/claude/RunScript.java,
+               net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsonld.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-jruby">
+            <h3>jruby</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> jruby.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, ls, sed, tr
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="jruby.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-json2json">
+            <h3>json2json</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs json2json.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> json2json.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, dirname, grep, ls, sed
+               files      : ${NODEDIR}/dom2json.js, ${NODEDIR}/jsondiff.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="json2json.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-jsonld">
+            <h3>jsonld</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs jsonld.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> jsonld.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, ls, sed
+               files      : ${NODEDIR}/json2all.js, s/.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="jsonld.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-jsonlint">
+            <h3>jsonlint</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs jsonlint.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> jsonlint.sh
+               depends=   : none
+               calls      : none
+               tools      : jsonlint
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="jsonlint.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-jsonlocal">
+            <h3>jsonlocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs jsonlocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> jsonlocal.sh
+               depends=   : tojson
+               calls      : tojson
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-tojson">tojson</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="jsonlocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-node">
+            <h3>node</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs node.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> node.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .x3d, 1, awk, basename, cp, dirname, find, grep, ls, sed,
+               tee
+               files      : ${NODEDIR}/xmldiff.js, .mjs/.new.x3d, .new.x3d, /.mjs, jsdiffs.txt, jserrors.txt,
+               nodeclasses.py </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="node.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-personal">
+            <h3>personal</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> personal.sh
+               depends=   : jjs
+               calls      : jjs
+               tools      :  (local: /), .x3d, basename, dirname, grep, java, javac, ls, mybasename,
+               mydirname, sed, temp, tr
+               files      : ${NODEDIR}/json2all.js, ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js,
+               .${JSONEXT}/.py, .new.java, .new.javaPrettyPrint.intermediate.x3d, .new.node.x3d,
+               .new.python.x3d, .x3d$/.js, .x3d$/.new.javaPrettyPrint.intermediate.x3d, .x3d$/.new.node.x3d,
+               .x3d/.class, .x3d/.java, .x3d/.new.java, .x3d/.new.python.x3d, .x3d/.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-jjs">jjs</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-perlocal">perlocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="personal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-perlocal">
+            <h3>perlocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs perlocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> perlocal.sh
+               depends=   : personal
+               calls      : personal
+               tools      : grep, ls
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-personal">personal</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="perlocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-python">
+            <h3>python</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs python.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> python.sh
+               depends=   : none
+               calls      : none
+               tools      : 1, find, grep, ls
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="python.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-python0">
+            <h3>python0</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> python0.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, ls, sed
+               files      : $/.py </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-pythonlocal">pythonlocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="python0.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-pythonlocal">
+            <h3>pythonlocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs pythonlocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> pythonlocal.sh
+               depends=   : python0
+               calls      : python0
+               tools      : find, grep
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-python0">python0</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="pythonlocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-quotetest">
+            <h3>quotetest</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs quotetest.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> quotetest.sh
+               depends=   : several
+               calls      : several
+               tools      : none
+               files      : ../data/CloudsProcedural4.x3d, ../data/MFString.x3d, ../data/TextExamples.x3d,
+               ../data/TextSpecialCharacters.x3d, ../data/X3dHeaderPrototypeSyntaxExamples.x3d, ../data/browser.x3d,
+               ../data/fors2.x3d, ../data/text.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="quotetest.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-replacequote">
+            <h3>replacequote</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs replacequote.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> replacequote.sh
+               depends=   : several
+               calls      : several
+               tools      : none
+               files      : ../data/browser.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="replacequote.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-roundtrip">
+            <h3>roundtrip</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> roundtrip.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), grep, javac, ls, mybasename, mydirname, sed, temp, tr
+               files      : ../node/json2all.js, ../node/xmldiff.js, .x3d/.x3d, net/coderextreme/RunSaxon.java,
+               net/coderextreme/X3DRoots.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="roundtrip.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-routetest">
+            <h3>routetest</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs routetest.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> routetest.sh
+               depends=   : several
+               calls      : several
+               tools      : none
+               files      : ~/www.web3d.org/x3d/content/examples/Basic/DistributedInteractiveSimulation/AriesEspduPrototype.x3d,
+               ~/www.web3d.org/x3d/content/examples/Basic/DistributedInteractiveSimulation/EspduTransformExample.x3d,
+               ~/www.web3d.org/x3d/content/examples/Basic/StudentProjects/ProjectileInterpolatorArena.x3d,
+               ~/www.web3d.org/x3d/content/examples/Basic/Vrml97Specification/Example16.x3d, ~/www.web3d.org/x3d/content/examples/Basic/X3dSpecifications/Chopper.x3d,
+               ~/www.web3d.org/x3d/content/examples/Basic/development/TestPrototypeInterpolators.x3d,
+               ~/www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Siggraph98Course/Cut.x3d, ~/www.web3d.org/x3d/content/examples/Vrml2Sourcebook/Siggraph98Course/TexturePlane.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter11LightingEnvironmentalEffects/BackgroundKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter11LightingEnvironmentalEffects/FogKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter11LightingEnvironmentalEffects/TextureBackgroundKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/CollisionKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/LoadSensorKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/ProximitySensorKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter12EnvironmentSensorSound/VisibilitySensorKelpForestMain.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/HudKelpForest.x3d,
+               ~/www.web3d.org/x3d/content/examples/X3dForWebAuthors/KelpForestExhibit/KelpForestMain.x3d
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="routetest.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runruby">
+            <h3>runruby</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runruby.sh
+               depends=   : none
+               calls      : none
+               tools      : .new.truffleruby.x3d, .x3d, basename, grep, ls, sed, tr
+               files      : ${NODEDIR}/json2all.js, ${NODEDIR}/xmldiff.js, ../../../X3DJSAIL.4.0.full.jar,
+               .new.truffleruby.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-rubylocal">rubylocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runruby.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-rubylocal">
+            <h3>rubylocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs rubylocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> rubylocal.sh
+               depends=   : runruby
+               calls      : runruby
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-runruby">runruby</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="rubylocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runDIS">
+            <h3>runDIS</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runDIS.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runDIS.sh
+               depends=   : none
+               calls      : none
+               tools      : none
+               files      : ../data/bumpyfreewrlsliders.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runDIS.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runDISlocal">
+            <h3>runDISlocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runDISlocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runDISlocal.sh
+               depends=   : none
+               calls      : none
+               tools      : none
+               files      : ../data/bumpyfreewrlsliders.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runDISlocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runJSONverse">
+            <h3>runJSONverse</h3>
+            <div class="meta"></div>
+            <div class="doc">"C:/Program Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d"
+               -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 1 &amp; "C:/Program
+               Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d" 
+               -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 2 &amp; "C:/Program
+               Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d" 
+               -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 3 &amp; "C:/Program
+               Files (x86)/freeWRL/freeWRL.6.7/freeWRL.exe" "../data/bumpyfreewrljsonverse.x3d" 
+               -J DUK --DIS  --DISaddress 224.0.0.0 --DISport 3000 --DISsite 1 --DISapp 4 &amp;  [-Dinput=PATTERN
+               ...]</div>
+            <div class="doc"> runJSONverse.sh
+               depends=   : none
+               calls      : none
+               tools      : none
+               files      : //coderextreme.net/X3DJSONLD/src/main/data/bumpyfreewrljsonverse.x3d
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runJSONverse.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runToError">
+            <h3>runToError</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runToError.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runToError.sh
+               depends=   : none
+               calls      : none
+               tools      : java
+               files      : $i.runerr.txt, $i.runout.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runToError.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-rungraalpy">
+            <h3>rungraalpy</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> rungraalpy.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .x3d, grep, javac, ls, mybasename, mydirname, sed, tr
+               files      : ${NODEDIR}/xmldiff.js, .${JSONEXT}/.new.graalpy.x3d, .${JSONEXT}/.py,
+               .new.graalpy.x3d, .x3d/.new.graalpy.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="rungraalpy.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runjson">
+            <h3>runjson</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runjson.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runjson.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, ls
+               files      : ../node/json23.js, ../node/json2aframe.js, ../node/json2all.js, ../node/json2cpp.js,
+               ../node/json2ecma.js, ../node/json2java.js, ../node/json2js.js, ../node/json2json.js,
+               ../node/json2py.js, ../node/json2x3d.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runjson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runlein">
+            <h3>runlein</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runlein.sh
+               depends=   : none
+               calls      : none
+               tools      : basename, find, grep, lein, ln, ls, sed
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runlein.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-testjs">
+            <h3>testjs</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs testjs.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> testjs.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .good.mjs, basename, dirname, mv, node
+               files      : .good.mjs </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-runppp">runppp</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="testjs.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runppp">
+            <h3>runppp</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runppp.sh
+               depends=   : testjs
+               calls      : testjs
+               tools      : 1, egrep, find, grep, ls, sed
+               files      : ${NODEDIR}/CompleteXMLPrototypeExpander.js, ${NODEDIR}/PPP.js, CompleteXMLPrototypeExpander.js,
+               PPP.js, package.json </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-testjs">testjs</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runppp.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runsc">
+            <h3>runsc</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runsc.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runsc.sh
+               depends=   : none
+               calls      : none
+               tools      : none
+               files      : SchemaCheck.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runsc.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runt1">
+            <h3>runt1</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runt1.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runt1.sh
+               depends=   : none
+               calls      : none
+               tools      : ls
+               files      : ${NODEDIR}/PPP.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runt1.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runt2">
+            <h3>runt2</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runt2.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runt2.sh
+               depends=   : none
+               calls      : none
+               tools      : ls
+               files      : ${NODEDIR}/PPP.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runt2.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runt3">
+            <h3>runt3</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs runt3.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runt3.sh
+               depends=   : none
+               calls      : none
+               tools      : ls
+               files      : ${NODEDIR}/PPP.js </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runt3.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-runx3djsailjava">
+            <h3>runx3djsailjava</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runx3djsailjava.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), .java, .x3d, 1, basename, find, grep, java, javac, ls, mybasename,
+               mydirname, perl, sed, tr
+               files      : ${NODEDIR}/jsondiff.js, ${NODEDIR}/xmldiff.js, .new.java, .new.java.x3d,
+               .x3d/.new.java, .x3d/.new.java.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runx3djsailjava.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-schema">
+            <h3>schema</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> schema.sh
+               depends=   : none
+               calls      : none
+               tools      : java, javac
+               files      : ../../specifications/X3dUnifiedObjectModel-4.1.xml, net/coderextreme/RunSaxon.java,
+               net/coderextreme/X3DRoots.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="schema.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-schematron">
+            <h3>schematron</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs schematron.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> schematron.sh
+               depends=   : none
+               calls      : none
+               tools      : java
+               files      : $1.new.schematron.txt, -Djdk.xml, ../../../X3DJSAIL.4.0.full.jar, org.web3d.x3d
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="schematron.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-schematronsaxon">
+            <h3>schematronsaxon</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs schematronsaxon.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> schematronsaxon.sh
+               depends=   : none
+               calls      : none
+               tools      : java
+               files      : ${STYLESHEETS}/java/lib/saxon-HE-13.1.jar, ${STYLESHEETS}/lib/xmlresolver-5.3.3-data.jar,
+               ${STYLESHEETS}/lib/xmlresolver-5.3.3.jar, -Djdk.xml, .new.schematron.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="schematronsaxon.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-serialized">
+            <h3>serialized</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs serialized.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> serialized.sh
+               depends=   : none
+               calls      : none
+               tools      : find, grep, ls, sed
+               files      : $/.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="serialized.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-stripnumbers">
+            <h3>stripnumbers</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs stripnumbers.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> stripnumbers.sh
+               depends=   : none
+               calls      : none
+               tools      : 60, diff, find, grep, sed
+               files      : ${NODEDIR}/xml2xml.js, .Snew.x3d </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="stripnumbers.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-stylesheet">
+            <h3>stylesheet</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs stylesheet.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> stylesheet.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, diff, dirname, grep, ls, tee
+               files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, ${X3DJSONLD}/saxon-HE-13.1.jar, ${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar,
+               stylesheetout.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="stylesheet.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-sum">
+            <h3>sum</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs sum.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> sum.sh
+               depends=   : none
+               calls      : none
+               tools      : expr
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="sum.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-toalljson">
+            <h3>toalljson</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> toalljson.sh
+               depends=   : none
+               calls      : none
+               tools      : find, grep, javac, sed, tr
+               files      : ${NODEDIR}/json2all.js, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="toalljson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-tottl">
+            <h3>tottl</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs tottl.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> tottl.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, ls
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-ttlall">ttlall</a><a class="tag" href="#t-ttllocal">ttllocal</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="tottl.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-tsc">
+            <h3>tsc</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs tsc.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> tsc.sh
+               depends=   : none
+               calls      : none
+               tools      : X3DJSAIL.4.0.full.jar (local: ../../../X3DJSAIL.4.0.full.jar), java,
+               saxon-HE-13.1.jar
+               files      : ../../../X3DJSAIL.4.0.full.jar, saxon-HE-13.1.jar, target/X3DJSONLD-14.0-SNAPSHOT.jar,
+               tsc.json </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="tsc.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-ttlall">
+            <h3>ttlall</h3>
+            <div class="meta"></div>
+            <div class="doc">Run examples through test process  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> ttlall.sh
+               depends=   : tottl
+               calls      : tottl
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-tottl">tottl</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="ttlall.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-ttllocal">
+            <h3>ttllocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs ttllocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> ttllocal.sh
+               depends=   : tottl
+               calls      : tottl
+               tools      : grep, ls
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-tottl">tottl</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="ttllocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-unknown">
+            <h3>unknown</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs unknown.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> unknown.sh
+               depends=   : none
+               calls      : none
+               tools      : find, grep, sed, sort
+               files      : runerr.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="unknown.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-validate">
+            <h3>validate</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs validate.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> validate.sh
+               depends=   : none
+               calls      : none
+               tools      : X3DJSAIL.4.0.full.jar (local: ../../../X3DJSAIL.4.0.full.jar), find,
+               grep, java
+               files      : ../../../X3DJSAIL.4.0.full.jar </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="validate.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3d-tidy.gltf2x3dj">
+            <h3>x3d-tidy.gltf2x3dj</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3d-tidy.gltf2x3dj.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3d-tidy.gltf2x3dj.sh
+               depends=   : none
+               calls      : none
+               tools      :  (local: /), basename, dirname, find, npx, sed
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3d-tidy.gltf2x3dj.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3d2py">
+            <h3>x3d2py</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3d2py.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3d2py.sh
+               depends=   : none
+               calls      : none
+               tools      : javac, ls
+               files      : json2py.js, net/coderextreme/RunSaxon.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3d2py.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsaila">
+            <h3>x3djsaila</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsaila.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, javac, ls, tac, tr
+               files      : 3}.x3d, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-x3djsailall">x3djsailall</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsaila.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsailall">
+            <h3>x3djsailall</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsailall.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsailall.sh
+               depends=   : x3djsaila
+               calls      : x3djsaila
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-x3djsaila">x3djsaila</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsailall.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsailjson">
+            <h3>x3djsailjson</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsailjson.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsailjson.sh
+               depends=   : none
+               calls      : none
+               tools      : grep, javac, ls, pip3
+               files      : net/coderextreme/RunSaxon.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-x3djsailalljson">x3djsailalljson</a><a class="tag" href="#t-x3djsaillocaljson">x3djsaillocaljson</a><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsailjson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsailalljson">
+            <h3>x3djsailalljson</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsailalljson.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsailalljson.sh
+               depends=   : x3djsailjson
+               calls      : x3djsailjson
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-x3djsailjson">x3djsailjson</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsailalljson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsailaudio">
+            <h3>x3djsailaudio</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsailaudio.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsailaudio.sh
+               depends=   : x3djsail
+               calls      : x3djsail
+               tools      : find
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-x3djsail">x3djsail</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsailaudio.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsailhanim">
+            <h3>x3djsailhanim</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsailhanim.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsailhanim.sh
+               depends=   : x3djsail
+               calls      : x3djsail
+               tools      : grep, ls
+               files      : ../data/AllenDutton.x3d, ../data/AllenDuttonProtoInstances.x3d, ../data/AllenStandShootRifleM24.x3d,
+               ../data/BoxMan.x3d, ../data/BoxManAnimationPanel.x3d, ../data/Bubbles.x3d, ../data/BvhConversion1.x3d,
+               ../data/BvhConversion1Illustrated.x3d, ../data/BvhConversion1Invisible.x3d, ../data/BvhSeamless3dExport1.x3d,
+               ../data/DiamondManLOA0.x3d, ../data/DiamondManLOA1.x3d, ../data/DiamondManLOA2.x3d,
+               ../data/DiamondManLOA_0.x3d, ../data/DiamondManLOA_1.x3d, ../data/DiamondManLOA_2.x3d,
+               ../data/HAnim1SpecificationLOA3Animation.x3d, ../data/HAnim1SpecificationLOA3Illustrated.x3d,
+               ../data/HAnim1SpecificationLOA3Invisible.x3d, ../data/HAnim2SpecificationLOA3Illustrated.x3d,
+               ../data/HAnim2SpecificationLOA3Invisible.x3d, ../data/HAnimBehaviorPrototypes.x3d,
+               ../data/HAnimModelFootLeft.x3d, ../data/HAnimModelFootRight.x3d, ../data/HAnimModelHandLeft.x3d,
+               ../data/HAnimModelHandRight.x3d, ../data/HAnimModelsHandsFeet.x3d, ../data/HAnimPrototypes.x3d,
+               ../data/InterchangableActorsViaDynamicRoutingPrototypes.x3d, ../data/JinLOA1.x3d,
+               ../data/JinLOA2.x3d, ../data/JinLOA3.x3d, ../data/JinLOA4.x3d, ../data/JoeKick.x3d,
+               ../data/JoeSkinTexcoordDisplacerKick.x3d, ../data/KoreanCharacter01Jin.x3d, ../data/KoreanCharacter02Chul.x3d,
+               ../data/KoreanCharacter03Hyun.x3d, ../data/KoreanCharacter04Young.x3d, ../data/KoreanCharacter05Ju.x3d,
+               ../data/KoreanCharacter06Ga.x3d, ../data/KoreanCharacter07No.x3d, ../data/KoreanCharacter08Da.x3d,
+               ../data/KoreanCharacter09Ru.x3d, ../data/KoreanCharacter10Mi.x3d, ../data/KoreanCharacter11Min.x3d,
+               ../data/KoreanCharacter12Sun.x3d, ../data/KoreanCharacterMotionAnnexC01Jin.x3d, ../data/KoreanCharacterMotionAnnexD01Jin.x3d,
+               ../data/LOA1_JumpAnimation.x3d, ../data/LOA1_KneelAnimation.x3d, ../data/LOA1_RunAnimation.x3d,
+               ../data/LOA1_StandAnimation.x3d, ../data/LOA1_StopAnimation.x3d, ../data/LOA1_SwimmingFlutterKickAnimation.x3d,
+               ../data/LOA1_WalkAnimation.x3d, ../data/Marine.x3d, ../data/MaskAndSnorkel.x3d, ../data/NancyDiving.x3d,
+               ../data/NancyDivingProtoInstances.x3d, ../data/NancyNativeTags.x3d, ../data/NancyPrototypes.x3d,
+               ../data/NancyStandShootRifleM24.x3d, ../data/RotationTests.x3d, ../data/ScubaTank.x3d
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-x3djsail">x3djsail</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsailhanim.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsaillocal">
+            <h3>x3djsaillocal</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsaillocal.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsaillocal.sh
+               depends=   : x3djsail
+               calls      : x3djsail
+               tools      : grep, ls
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-x3djsail">x3djsail</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsaillocal.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsaillocaljson">
+            <h3>x3djsaillocaljson</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x3djsaillocaljson.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsaillocaljson.sh
+               depends=   : x3djsailjson
+               calls      : x3djsailjson
+               tools      : find, grep, tr
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-x3djsailjson">x3djsailjson</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsaillocaljson.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x3djsailpython">
+            <h3>x3djsailpython</h3>
+            <div class="meta"></div>
+            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x3djsailpython.sh
+               depends=   : none
+               calls      : none
+               tools      : find, grep
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x3djsailpython.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-x_ite">
+            <h3>x_ite</h3>
+            <div class="meta"></div>
+            <div class="doc">Runs x_ite.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> x_ite.sh
+               depends=   : several
+               calls      : several
+               tools      : find, grep
+               files      : none </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a><a class="tag" href="#t-several">several</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="x_ite.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-all">
+            <h3>all</h3>
+            <div class="meta"><span class="tag def">default</span></div>
+            <div class="doc">Run every script in dependency order</div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-USEbeforDEF">USEbeforDEF</a><a class="tag" href="#t-several">several</a><a class="tag" href="#t-allarchive">allarchive</a><a class="tag" href="#t-clojure">clojure</a><a class="tag" href="#t-clojurelocal">clojurelocal</a><a class="tag" href="#t-combine">combine</a><a class="tag" href="#t-commandLine">commandLine</a><a class="tag" href="#t-commandlocal">commandlocal</a><a class="tag" href="#t-noncompiled">noncompiled</a><a class="tag" href="#t-compile">compile</a><a class="tag" href="#t-nonconverted">nonconverted</a><a class="tag" href="#t-convert">convert</a><a class="tag" href="#t-copy">copy</a><a class="tag" href="#t-cp1252">cp1252</a><a class="tag" href="#t-cpp">cpp</a><a class="tag" href="#t-cpplocal">cpplocal</a><a class="tag" href="#t-diff">diff</a><a class="tag" href="#t-diffjson">diffjson</a><a class="tag" href="#t-diffjsonnew">diffjsonnew</a><a class="tag" href="#t-diffxml">diffxml</a><a class="tag" href="#t-jjs">jjs</a><a class="tag" href="#t-nonexecuted">nonexecuted</a><a class="tag" href="#t-nonexecutedjs">nonexecutedjs</a><a class="tag" href="#t-execute">execute</a><a class="tag" href="#t-nonserialized">nonserialized</a><a class="tag" href="#t-processJsonErrors">processJsonErrors</a><a class="tag" href="#t-serialize">serialize</a><a class="tag" href="#t-finish">finish</a><a class="tag" href="#t-future.nonprocessed">future.nonprocessed</a><a class="tag" href="#t-generateSchema">generateSchema</a><a class="tag" href="#t-gltf2xml">gltf2xml</a><a class="tag" href="#t-runtidy">runtidy</a><a class="tag" href="#t-tojson">tojson</a><a class="tag" href="#t-go">go</a><a class="tag" href="#t-golocal">golocal</a><a class="tag" href="#t-nogo">nogo</a><a class="tag" href="#t-gounfinished">gounfinished</a><a class="tag" href="#t-graal">graal</a><a class="tag" href="#t-graalall">graalall</a><a class="tag" href="#t-graaljs">graaljs</a><a class="tag" href="#t-graallocal">graallocal</a><a class="tag" href="#t-local">local</a><a class="tag" href="#t-translate">translate</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-hanim">hanim</a><a class="tag" href="#t-install_clojure">install_clojure</a><a class="tag" href="#t-invalid">invalid</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-javalocal">javalocal</a><a class="tag" href="#t-jin">jin</a><a class="tag" href="#t-jruby">jruby</a><a class="tag" href="#t-json2json">json2json</a><a class="tag" href="#t-jsonld">jsonld</a><a class="tag" href="#t-jsonlint">jsonlint</a><a class="tag" href="#t-jsonlocal">jsonlocal</a><a class="tag" href="#t-node">node</a><a class="tag" href="#t-personal">personal</a><a class="tag" href="#t-perlocal">perlocal</a><a class="tag" href="#t-python">python</a><a class="tag" href="#t-python0">python0</a><a class="tag" href="#t-pythonlocal">pythonlocal</a><a class="tag" href="#t-quotetest">quotetest</a><a class="tag" href="#t-replacequote">replacequote</a><a class="tag" href="#t-roundtrip">roundtrip</a><a class="tag" href="#t-routetest">routetest</a><a class="tag" href="#t-runruby">runruby</a><a class="tag" href="#t-rubylocal">rubylocal</a><a class="tag" href="#t-runDIS">runDIS</a><a class="tag" href="#t-runDISlocal">runDISlocal</a><a class="tag" href="#t-runJSONverse">runJSONverse</a><a class="tag" href="#t-runToError">runToError</a><a class="tag" href="#t-rungraalpy">rungraalpy</a><a class="tag" href="#t-runjson">runjson</a><a class="tag" href="#t-runlein">runlein</a><a class="tag" href="#t-testjs">testjs</a><a class="tag" href="#t-runppp">runppp</a><a class="tag" href="#t-runsc">runsc</a><a class="tag" href="#t-runt1">runt1</a><a class="tag" href="#t-runt2">runt2</a><a class="tag" href="#t-runt3">runt3</a><a class="tag" href="#t-runx3djsailjava">runx3djsailjava</a><a class="tag" href="#t-schema">schema</a><a class="tag" href="#t-schematron">schematron</a><a class="tag" href="#t-schematronsaxon">schematronsaxon</a><a class="tag" href="#t-serialized">serialized</a><a class="tag" href="#t-stripnumbers">stripnumbers</a><a class="tag" href="#t-stylesheet">stylesheet</a><a class="tag" href="#t-sum">sum</a><a class="tag" href="#t-toalljson">toalljson</a><a class="tag" href="#t-tottl">tottl</a><a class="tag" href="#t-tsc">tsc</a><a class="tag" href="#t-ttlall">ttlall</a><a class="tag" href="#t-ttllocal">ttllocal</a><a class="tag" href="#t-unknown">unknown</a><a class="tag" href="#t-validate">validate</a><a class="tag" href="#t-x3d-tidy.gltf2x3dj">x3d-tidy.gltf2x3dj</a><a class="tag" href="#t-x3d2py">x3d2py</a><a class="tag" href="#t-x3djsaila">x3djsaila</a><a class="tag" href="#t-x3djsailall">x3djsailall</a><a class="tag" href="#t-x3djsailjson">x3djsailjson</a><a class="tag" href="#t-x3djsailalljson">x3djsailalljson</a><a class="tag" href="#t-x3djsailaudio">x3djsailaudio</a><a class="tag" href="#t-x3djsailhanim">x3djsailhanim</a><a class="tag" href="#t-x3djsaillocal">x3djsaillocal</a><a class="tag" href="#t-x3djsaillocaljson">x3djsaillocaljson</a><a class="tag" href="#t-x3djsailpython">x3djsailpython</a><a class="tag" href="#t-x3djsonld">x3djsonld</a><a class="tag" href="#t-x_ite">x_ite</a></div>
+         </div>
+      </main>
+   </body>
+</html>

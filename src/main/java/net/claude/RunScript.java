@@ -46,7 +46,10 @@ public class RunScript {
                     }
                 } catch (Exception e) {
                     failures++;
-                    System.err.println(script + ": " + e.getMessage());
+                    System.err.println("RunScript.java: "+script + ": " + e.getMessage()+" "+e.toString());
+		    if (e.getMessage() == null) {
+		    	e.printStackTrace(System.err);
+		    }
                 }
             }
             System.exit(failures == 0 ? 0 : 1);
