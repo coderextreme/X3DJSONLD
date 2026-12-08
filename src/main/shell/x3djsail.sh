@@ -33,15 +33,12 @@ for FILE in "${X3DFILES[@]}"; do
 
 	JAVAFILE=../java/"$FOLDER"/"$BASE".java
 	X3DJSAIL_JSONFILE="$CHILDPATH"/"$BASE"."$X3DJSAIL_JSONEXT"
-	JSONFILE="$CHILDPATH"/"$BASE"."$JSONEXT"
 	JSFILE="$CHILDPATH"/"$BASE".js
 	PYTHONFILE=../python/"$FOLDER"/"$BASE".py
 
-	echo "converting $FILE to $JSONFILE"
+	echo "converting $FILE to $X3DJSAIL_JSONFILE"
 	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJSON -tofile $X3DJSAIL_JSONFILE"
 	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
-	echo "cp $X3DJSAIL_JSONFILE $JSONFILE"
-	cp "$X3DJSAIL_JSONFILE" "$JSONFILE"
 
 	echo "converting $FILE to $JAVAFILE"
 	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJava -tofile $JAVAFILE"
@@ -61,13 +58,14 @@ for FILE in "${X3DFILES[@]}"; do
 		mkdir -p ./"$FOLDER"
 		echo "find ./$FOLDER -name ${BASE}.java | xargs -L 1 -P $PROCESSORS javac -cp $CLASSPATH -proc:full -J-Xss1g -J-Xmx4g"
 		find ./"$FOLDER" -name "${BASE}.java" | xargs -L 1 -P "$PROCESSORS" javac -cp "$CLASSPATH" -proc:full -J-Xss1g -J-Xmx4g
-		echo "running java"
-		echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
-		java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
+		echo "running java: TODO, VRML broken"
+		#echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
+		#java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
 	popd
 	pushd ../python
 		mkdir -p ./"$FOLDER"
-		echo "find ./$FOLDER -name ${BASE}.py | xargs -L 1 -P $PROCESSORS ${PYTHON}"
-		find ./"$FOLDER" -name "${BASE}.py" | xargs -L 1 -P "$PROCESSORS" "${PYTHON}"
+		echo "running python: TODO, VRML,JSON, maybe XML broken"
+		#echo "find ./$FOLDER -name ${BASE}.py | xargs -L 1 -P $PROCESSORS ${PYTHON}"
+		#find ./"$FOLDER" -name "${BASE}.py" | xargs -L 1 -P "$PROCESSORS" "${PYTHON}"
 	popd
 done

@@ -14,6 +14,14 @@
     <Scene>
         <NavigationInfo type="&quot;EXAMINE&quot;"></NavigationInfo>
         <Viewpoint description="Cubes on Ice" position="0 0 12"></Viewpoint>
+	<Transform translation="0 2 0">
+                <Shape DEF="mybox">
+                    <Box containerField="geometry" size="1 1 1"></Box>
+                    <Appearance containerField="appearance">
+                        <Material containerField="material" diffuseColor="0 1 0"></Material>
+                    </Appearance>
+                </Shape>
+	</Transform>
         <ProtoDeclare name="anyShape">
             <ProtoInterface>
                 <field name="xtranslation" accessType="inputOutput" type="SFVec3f" value="0 0 0"></field>
@@ -74,16 +82,8 @@
         </ProtoDeclare>
         <ProtoInstance name="three" DEF="threepi">
             <fieldValue name="myShape">
-                <Shape DEF="box">
-                    <Box containerField="geometry" size="1 1 1"></Box>
-                    <Appearance containerField="appearance">
-                        <Material containerField="material" diffuseColor="0 1 0"></Material>
-                    </Appearance>
-                </Shape>
+		<Shape USE="mybox"/>
             </fieldValue>
         </ProtoInstance>
-	<Transform translation="0 2 0">
-		<Shape USE="box"/>
-	</Transform>
     </Scene>
 </X3D>

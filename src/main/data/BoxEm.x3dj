@@ -31,6 +31,10 @@
             "@content":"4 green boxes in space, one centered over the other 3"
           },
           {
+            "@name":"reference",
+            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/rubik.x3d"
+          },
+          {
             "@name":"license",
             "@content":"../license.html"
           },
@@ -57,8 +61,37 @@
           },
           { "Viewpoint":
             {
-              "@description":"Cubes on Fire",
+              "@description":"Cubes on Ice",
               "@position":[0,0,12]
+            }
+          },
+          { "Transform":
+            {
+              "@translation":[0,2,0],
+              "-children":[
+                { "Shape":
+                  {
+                    "@DEF":"mybox",
+                    "-geometry":
+                      { "Box":
+                        {
+                          "@size":[1,1,1]
+                        }
+                      },
+                    "-appearance":
+                      { "Appearance":
+                        {
+                          "-material":
+                            { "Material":
+                              {
+                                "@diffuseColor":[0,1,0]
+                              }
+                            }
+                        }
+                      }
+                  }
+                }
+              ]
             }
           },
           { "ProtoDeclare":
@@ -244,39 +277,10 @@
                   "-children":[
                     { "Shape":
                       {
-                        "@DEF":"box",
-                        "-geometry":
-                          { "Box":
-                            {
-                              "@size":[1,1,1]
-                            }
-                          },
-                        "-appearance":
-                          { "Appearance":
-                            {
-                              "-material":
-                                { "Material":
-                                  {
-                                    "@diffuseColor":[0,1,0]
-                                  }
-                                }
-                            }
-                          }
+                        "@USE":"mybox"
                       }
                     }
                   ]
-                }
-              ]
-            }
-          },
-          { "Transform":
-            {
-              "@translation":[0,2,0],
-              "-children":[
-                { "Shape":
-                  {
-                    "@USE":"box"
-                  }
                 }
               ]
             }
