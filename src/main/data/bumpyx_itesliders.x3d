@@ -254,7 +254,7 @@ function initialize() {
 		  </Transform>
 		</Transform>
 	      </Transform>
-	      <Script type="module" url='"../javascripts/X3DUser.mjs" "https://raw.githubusercontent.com/coderextreme/JSONverse/refs/heads/main/public/javascripts/X3DUser.mjs"' DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
+	      <Script type="module" url='"../javascripts/X3DUser.mjs" "https://coderextreme.net/X3DJSONLD/src/main/javascripts/X3DUser.mjs" "https://raw.githubusercontent.com/coderextreme/JSONverse/refs/heads/main/public/javascripts/X3DUser.mjs"' DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
 		  <field accessType='inputOutput' name='protoScale' type='SFFloat'/>
 		  <field accessType='inputOutput' name='petNames' type='MFString'/>
 		  <field accessType='inputOutput' name='protoParameterName' type='SFString'/>
@@ -353,7 +353,7 @@ function initialize() {
     </LayoutLayer>
     <Layer>
             <Viewpoint description='My Humanoids' fieldOfView='1.570796' position='0 1.75 80' />
-	    <Script type="module" url='"../javascripts/X3DAvatar.mjs" "https://raw.githubusercontent.com/coderextreme/JSONverse/refs/heads/main/public/javascripts/X3DAvatar.mjs"' DEF='HumanoidScript' directOutput="true" mustEvaluate="true"/>
+	    <Script type="module" url='"../javascripts/X3DAvatar.mjs" "https://coderextreme.net/X3DJSONLD/src/main/javascripts/X3DAvatar.mjs" "https://raw.githubusercontent.com/coderextreme/JSONverse/refs/heads/main/public/javascripts/X3DAvatar.mjs"' DEF='HumanoidScript' directOutput="true" mustEvaluate="true"/>
 	    <Group DEF="humanoidGroup">
 	    	<Group/>
 	    </Group>
