@@ -269,7 +269,8 @@ function initialize() {
 					<connect nodeField="protoParameterName" protoField="parameterName"/>
 					<connect nodeField="shader" protoField="shaderNode"/>
 				</IS>
-<![CDATA[
+<![CDATA[ecmascript:
+var x3duser;
 class Sessions {
 	static LOG () {
 	    console.log('SESSIONS', ...arguments);
@@ -545,7 +546,7 @@ class X3DUser {
 	    this._sockets = value;
 	}
 	constructor(sessions) {
-	      var x3duser = this;
+	      x3duser = this;
 	      this._x3duser = this;
 	      this._sessions = sessions;
 	      this._sockets = this._sessions._sockets;
@@ -756,7 +757,7 @@ const newTranslation = function(Value) {
     }
 };
 
-var x3duser = new X3DUser(usersessions);
+x3duser = new X3DUser(usersessions);
 reconnect(x3duser);
 				]]></Script>
         <ROUTE fromField='translation_changed' fromNode='protoSensor' toField='set_translation' toNode='protoTransform'/>
@@ -843,7 +844,7 @@ reconnect(x3duser);
     <Layer>
             <Viewpoint description='My Humanoids' fieldOfView='1.570796' position='0 1.75 80' />
 	    <Script type="module" DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
-		    <![CDATA[ecmascript:
+<![CDATA[ecmascript:
 function LOG () {
     Browser.print('X3D Avatar', ...arguments);
 }
@@ -1109,8 +1110,10 @@ const reconnect = function (x3duser) {
 };
 
 
-reconnect(x3duser);
-			    ]]></Script
+if (typeof x3duser !== 'undefined') {
+	reconnect(x3duser);
+}
+			    ]]></Script>
 	    <Group DEF="humanoidGroup">
 	    	<Group/>
 	    </Group>

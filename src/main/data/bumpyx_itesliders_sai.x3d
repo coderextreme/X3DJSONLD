@@ -1,0 +1,630 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D profile='Full' version='4.1' xmlns:xsd='https://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.1.xsd'>
+<head>
+    	      <component level='1' name='Scripting'/>
+	      <component name='EnvironmentalEffects' level='3'></component>
+	      <component name='Shaders' level='1'></component>
+	      <component name='CubeMapTexturing' level='1'></component>
+	      <component name='Texturing' level='1'></component>
+	      <component name='Rendering' level='1'></component>
+	      <!-- <component name='Shape' level='4'></component> -->
+	      <component name='Grouping' level='3'></component>
+	      <component name='Core' level='1'></component>
+              <!-- <component name='DIS' level='2'></component> -->
+    <meta content='bumpyx_itesliders.x3d' name='title'/>
+    <meta content='*Bumpy flower with prototype sliders*' name='description'/>
+    <meta content='Doug Sanden, Christoph Valentin, John Carlson' name='creator'/>
+    <meta content='https://github.com/coderextreme/JSONverse/public/x3d/bumpyx_itesliders.x3d' name='identifier'/>
+    <meta content='PSPad, http://www.pspad.com/' name='generator'/>
+    <meta content='license.html' name='license'/>
+</head>
+<!-- "The Flower Review (TPREV)", a simple MU scene using DIS Sensor Event Distribution, -->
+<!-- It is assumed the reviewers (users) have a non-X3D voice channel (e.g. TeamSpeak) -->
+<!-- open for their "discussion about the teapot" -->
+<Scene>
+  <!-- LayerSet with two layers, navigation happens in layer 1 -->
+  <LayerSet activeLayer='1' order='1 2 3' >
+    <!-- the first Layer contains the main scenery - "The Review of the Flower (DIS Multiuser)" -->
+    <Layer pickable='true'>
+      <!-- basic nodes, which might be present in any scene -->
+      <NavigationInfo headlight="true" type='"EXAMINE"' avatarSize="0.25, 1.75, 0.75"   />
+      <DirectionalLight ambientIntensity=".2" direction="0 -1 -0" />
+      <DirectionalLight ambientIntensity=".2" direction="-1 -.1 -1" />
+      <Viewpoint description='My Overview' fieldOfView='1.570796' position='0 1.75 60' />
+      <!-- this group contains the red/green/blue 3D crosshair -->
+      <Group>
+        <!-- Arrow X -->
+        <Transform translation="25 0 0" rotation="0 0 -1 1.57">
+          <Shape>
+            <Cylinder DEF="Shaft" radius=".35" height="50" />
+            <Appearance>
+              <Material DEF="RED" diffuseColor="1 0 0" emissiveColor="1 0 0" />
+            </Appearance>
+          </Shape>
+        </Transform>
+        <Transform translation="50 0 0" rotation="0 0 -1 1.57">
+          <Shape>
+            <Cone DEF="Tip" bottomRadius=".8" height="3" />
+            <Appearance>
+              <Material USE="RED" />
+            </Appearance>
+          </Shape>
+        </Transform>
+        <!-- Arrow Y -->
+        <Transform translation="0 25 0" rotation="0 1 0 0">
+          <Shape>
+            <Cylinder USE="Shaft" />
+            <Appearance>
+              <Material DEF="GREEN" diffuseColor="0 1 0" emissiveColor="0 1 0" />
+            </Appearance>
+          </Shape>
+        </Transform>
+        <Transform translation="0 50 0" rotation="0 1 0 0">
+          <Shape>
+            <Cone USE="Tip" />
+            <Appearance>
+              <Material USE="GREEN" />
+            </Appearance>
+          </Shape>
+        </Transform>
+        <!-- Arrow Z -->
+        <Transform translation="0 0 25" rotation="1 0 0 1.57">
+          <Shape>
+            <Cylinder USE="Shaft" />
+            <Appearance>
+              <Material DEF="BLUE" diffuseColor="0 0 1" emissiveColor="0 0 1" />
+            </Appearance>
+          </Shape>
+        </Transform>
+        <Transform translation="0 0 50" rotation="1 0 0 1.57">
+          <Shape>
+            <Cone USE="Tip" />
+            <Appearance>
+              <Material USE="BLUE" />
+            </Appearance>
+          </Shape>
+        </Transform>
+      </Group>
+      <!-- the model that is being reviewed by the users of this scene -->
+      <Transform DEF="FlowerTransform">
+	      <!-- <Inline DEF="Flower" url='"bumpyx_ite.x3d"' /> -->
+<!-- Images courtesy of Paul Debevec's Light Probe Image Gallery -->
+    <Background
+		backUrl='"../resources/images/all_probes/stpeters_cross/stpeters_back.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_back.png"'
+		bottomUrl='"../resources/images/all_probes/stpeters_cross/stpeters_bottom.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_bottom.png"'
+		frontUrl='"../resources/images/all_probes/stpeters_cross/stpeters_front.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_front.png"'
+		leftUrl='"../resources/images/all_probes/stpeters_cross/stpeters_left.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_left.png"'
+		rightUrl='"../resources/images/all_probes/stpeters_cross/stpeters_right.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_right.png"'
+		topUrl='"../resources/images/all_probes/stpeters_cross/stpeters_top.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_top.png"'>
+    </Background> 
+	<Transform>
+	<Shape>
+		<!-- <Sphere radius='40'></Sphere> -->
+                <IndexedFaceSet convex="false" DEF="Orbit" creaseAngle="0">
+                    <Coordinate DEF="OrbitCoordinates"/>
+                </IndexedFaceSet>
+	  <Appearance>
+          <Material diffuseColor=".7 .7 .7" specularColor=".5 .5 .5" ></Material>
+                <ComposedCubeMapTexture DEF="texture">
+			<ImageTexture containerField="backTexture" url='"../resources/images/all_probes/stpeters_cross/stpeters_back.png" "https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_back.png"' ></ImageTexture>
+			<ImageTexture containerField="bottomTexture" url='"../resources/images/all_probes/stpeters_cross/stpeters_bottom.png" "https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_bottom.png"' ></ImageTexture>
+			<ImageTexture containerField="frontTexture" url='"../resources/images/all_probes/stpeters_cross/stpeters_front.png" "https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_front.png"' ></ImageTexture>
+			<ImageTexture containerField="leftTexture" url='"../resources/images/all_probes/stpeters_cross/stpeters_left.png" "https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_left.png"' ></ImageTexture>
+			<ImageTexture containerField="rightTexture" url='"../resources/images/all_probes/stpeters_cross/stpeters_right.png" "https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_right.png"' ></ImageTexture>
+			<ImageTexture containerField="topTexture" url='"../resources/images/all_probes/stpeters_cross/stpeters_top.png" "https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_top.png"' ></ImageTexture>
+                </ComposedCubeMapTexture>
+                <ComposedShader DEF="x_iteShader" language="GLSL">
+                  <field name='chromaticDispertion' accessType='inputOnly' type='SFVec3f' value='0.98 1.0 1.033'></field>
+                  <field name='cube' type='SFNode' accessType="inputOnly">
+                        <ComposedCubeMapTexture USE="texture"></ComposedCubeMapTexture>
+                  </field>
+                  <field name='bias' type='SFFloat' accessType='inputOnly' value='0.5'></field>
+                  <field name='scale' type='SFFloat' accessType='inputOnly' value='0.5'></field>
+                  <field name='power' type='SFFloat' accessType='inputOnly' value='2'></field>
+                  <field name='a' type='SFFloat' accessType='inputOutput' value='15'></field>
+                  <field name='b' type='SFFloat' accessType='inputOutput' value='5'></field>
+                  <field name='c' type='SFFloat' accessType='inputOutput' value='5'></field>
+                  <field name='d' type='SFFloat' accessType='inputOutput' value='5'></field>
+                  <field name='tdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
+                  <field name='pdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
+                  <ShaderPart url='"../shaders/x_ite_flowers_chromatic.vs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/x_ite_flowers_chromatic.vs"' containerField='parts' type='VERTEX'></ShaderPart>
+                  <ShaderPart url='"../shaders/x_ite.fs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/x_ite.fs"' containerField='parts' type='FRAGMENT'></ShaderPart>
+                  <!-- TO CONVERT TO A SPHERE -->
+<!-- <ShaderPart url='"../shaders/x_ite.vs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/x_ite.vs"' type="VERTEX" containerField='parts'></ShaderPart> -->
+<!-- <ShaderPart url='"../shaders/x_itebubbles.fs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/xite_bubbles.fs"' containerField='parts' type='FRAGMENT'></ShaderPart> -->
+               </ComposedShader>
+	  </Appearance>
+	</Shape>
+        </Transform>
+      </Transform>
+      <Script type="module" DEF="OrbitScript">
+            <field accessType="inputOutput" name="coordinates" type="MFVec3f"/>
+            <field accessType="outputOnly" name="coordIndexes" type="MFInt32"/>
+	    <field name='a' type='SFFloat' accessType='inputOutput' value='10'></field>
+	    <field name='b' type='SFFloat' accessType='inputOutput' value='10'></field>
+	    <field name='c' type='SFFloat' accessType='inputOutput' value='2'></field>
+	    <field name='d' type='SFFloat' accessType='inputOutput' value='2'></field>
+	    <field name='pdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
+	    <field name='tdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
+<![CDATA[ecmascript:
+function initialize() {
+     var resolution = 300;
+     var theta = 0.0;
+     var phi = 0.0;
+     var delta = (2 * 3.141592653) / (resolution-1);
+     var crds = new MFVec3f();
+     for ( i = 0; i < resolution; i++) {
+     	for ( j = 0; j < resolution; j++) {
+		var rho = a + b * Math.cos(c * theta + tdelta) * Math.cos(d * phi + pdelta);
+		crds.push(new SFVec3f(
+			rho * Math.cos(phi) * Math.cos(theta),
+			rho * Math.cos(phi) * Math.sin(theta),
+			rho * Math.sin(phi)
+		));
+		theta += delta;
+	}
+	phi += delta;
+     }
+     coordinates = crds;
+
+
+     var cis = new MFInt32();
+     for ( i = 0; i < resolution-1; i++) {
+     	for ( j = 0; j < resolution-1; j++) {
+	     cis.push(i*resolution+j);
+	     cis.push(i*resolution+j+1);
+	     cis.push((i+1)*resolution+j+1);
+	     cis.push((i+1)*resolution+j);
+	     cis.push(-1);
+	}
+    }
+    coordIndexes = cis;
+}
+
+      ]]></Script>
+        <ROUTE fromField="coordIndexes" fromNode="OrbitScript"
+               toField="set_coordIndex" toNode="Orbit"/>
+        <ROUTE fromField="coordinates" fromNode="OrbitScript"
+               toField="set_point" toNode="OrbitCoordinates"/>
+    </Layer>
+    <LayoutLayer pickable='true'>
+      <Layout containerField='layout' align='"LEFT" "BOTTOM"' offset='-0.2, 0.19' offsetUnits='"WORLD" "WORLD"' scaleMode='"NONE" "NONE"' size='0.4, 0.6' sizeUnits='"WORLD" "WORLD"'/>
+      <Viewport clipBoundary='0, 1, 0, 1'/>
+      <Transform translation="0 0 -3">
+          <Shape >
+            <Appearance >
+              <Material diffuseColor="0 0 0" emissiveColor="0 0 0" transparency="0.7" />
+            </Appearance>
+            <Box size="100 100 0.02" />
+          </Shape>
+      </Transform>
+          <Transform DEF="equationTransform">
+          <Transform translation="0 0 -20" rotation="0 0 1 0">
+          <Shape>
+            <Text DEF="equation" string='"r = a + b * cos(c * theta + tdelta) * cos (d * phi + pdelta)"'>
+	     	<FontStyle horizontal="true" size="0.09"/>
+	    </Text>
+            <Appearance>
+              <Material diffuseColor="1 1 0"/>
+            </Appearance>
+          </Shape>
+          </Transform>
+          </Transform>
+      <ProtoDeclare name="SliderProto">
+	  <ProtoInterface>
+	      <field accessType='inputOutput' name='sliderTranslation' type='SFVec3f' value='0 0.7 0'/>
+              <field accessType='inputOutput' name='transformTranslation' type='SFVec3f' value='0 0 0.1'/>
+              <field accessType='inputOutput' name='sensorTranslation' type='SFVec3f' value='0 0 0.0'/>
+              <field accessType='inputOutput' name='textString' type='MFString' value='"a="'/>
+              <field accessType='inputOutput' name='parameterScale' type='SFFloat' value='30'/>
+              <field accessType='inputOutput' name='parameterName' type='SFString' value='a'/>
+	      <field accessType='inputOutput' name='petNames' type='MFString'/>
+	      <field accessType='inputOutput' name='shaderNode' type='SFNode'/>
+	  </ProtoInterface>
+	  <ProtoBody>
+	    <Group>
+	      <Transform DEF="protoSlider" translation="0 0.7 0">
+		<IS>
+			<connect nodeField="translation" protoField="sliderTranslation"/>
+		</IS>
+		<Transform DEF="protoTransform" translation="0 0 0.1">
+			<IS>
+				<connect nodeField="translation" protoField="transformTranslation"/>
+			</IS>
+		  <PlaneSensor DEF="protoSensor" description="Grab with mouse to adjust slider" minPosition="0 0" maxPosition="1 0"/>
+			<IS>
+				<connect nodeField="translation" protoField="sensorTranslation"/>
+			</IS>
+		  <Transform translation="0 0.0 0">
+		    <TouchSensor DEF="protoTS"/>
+		  </Transform>
+		  <Transform rotation="0 0 1 0">
+			  <Shape>
+			    <Text DEF="protoText" string='"a="'>
+				<IS>
+					<connect nodeField="string" protoField="textString"/>
+				</IS>
+				<FontStyle horizontal="true" size="0.23"/>
+			    </Text>
+			    <Appearance>
+			      <Material/>
+			    </Appearance>
+			  </Shape>
+		  </Transform>
+		</Transform>
+	      </Transform>
+	      <Script type="module" DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
+		  <field accessType='inputOutput' name='protoScale' type='SFFloat'/>
+		  <field accessType='inputOutput' name='petNames' type='MFString'/>
+		  <field accessType='inputOutput' name='protoParameterName' type='SFString'/>
+		  <field accessType='inputOutput' name='shader' type='SFNode'/>
+
+		  <field accessType='inputOnly' name='newTranslation' type='SFVec3f' value='1.0 1.0 1.0'/>
+		  <field accessType='outputOnly' name='protoValue_changed' type='SFFloat' value='1.0'/>
+		  <field accessType='outputOnly' name='protoText_changed' type='MFString' value='"1.0"'/>
+				<IS>
+					<connect nodeField="protoScale" protoField="parameterScale"/>
+					<connect nodeField="petNames" protoField="petNames"/>
+					<connect nodeField="protoParameterName" protoField="parameterName"/>
+					<connect nodeField="shader" protoField="shaderNode"/>
+				</IS>
+<![CDATA[ecmascript:
+// Slider -> shader parameter, using only the X3D scripting/SAI API.
+// protoScale, protoParameterName and shader come from the PROTO via <IS>.
+// directOutput="true" lets this script write to the shader node directly.
+
+function newTranslation (value) {
+	var scaled = value.x * protoScale;
+
+	// drive the ComposedShader field named by the slider (a, b, c, d, tdelta, pdelta)
+	if (shader) {
+		shader[protoParameterName] = scaled;
+	} else {
+		Browser.print ('SliderProto: no shaderNode for ' + protoParameterName);
+	}
+
+	// outputs, routed to the slider's Text node
+	protoValue_changed = scaled;
+	protoText_changed  = new MFString (protoParameterName + '=' + scaled.toFixed (2));
+}
+				]]></Script>
+        <ROUTE fromField='translation_changed' fromNode='protoSensor' toField='set_translation' toNode='protoTransform'/>
+
+        <ROUTE fromField='translation_changed' fromNode='protoSensor' toField='newTranslation' toNode='protoValueTransformerScript'/>
+        <ROUTE fromField='protoText_changed' fromNode='protoValueTransformerScript' toField='string' toNode='protoText'/>
+	    </Group>
+          </ProtoBody>
+      </ProtoDeclare>
+      <ProtoInstance DEF="aPI" name="SliderProto">
+	      <fieldValue name='sliderTranslation' value='0 0.7 0'/>
+	      <fieldValue name='transformTranslation' value='0 0 0.1'/>
+	      <fieldValue name='sensorTranslation' value='0 0 0'/>
+	      <fieldValue name='textString' value='"a="'/>
+	      <fieldValue name='parameterScale' value='30'/>
+	      <fieldValue name='parameterName' value='a'/>
+	      <fieldValue name='petNames' value='"yottzumm" "group1-petname"'/>
+	      <fieldValue name='shaderNode'>
+		      <ComposedShader USE="x_iteShader"/>
+	      </fieldValue>
+      </ProtoInstance>
+
+      <ProtoInstance DEF="bPI" name="SliderProto">
+	      <fieldValue name='sliderTranslation' value='0 0.4 0'/>
+	      <fieldValue name='transformTranslation' value='0 0 0.1'/>
+	      <fieldValue name='sensorTranslation' value='0 0 0'/>
+	      <fieldValue name='textString' value='"b="'/>
+	      <fieldValue name='parameterScale' value='30'/>
+	      <fieldValue name='parameterName' value='b'/>
+	      <fieldValue name='petNames' value='"yottzumm" "group1-petname"'/>
+	      <fieldValue name='shaderNode'>
+		      <ComposedShader USE="x_iteShader"/>
+	      </fieldValue>
+      </ProtoInstance>
+      <ProtoInstance DEF="cPI" name="SliderProto">
+	      <fieldValue name='sliderTranslation' value='0 0.1 0'/>
+	      <fieldValue name='transformTranslation' value='0 0 0.1'/>
+	      <fieldValue name='sensorTranslation' value='0 0 0'/>
+	      <fieldValue name='textString' value='"c="'/>
+	      <fieldValue name='parameterScale' value='20'/>
+	      <fieldValue name='parameterName' value='c'/>
+	      <fieldValue name='petNames' value='"yottzumm" "yottzumm2" "group1-petname"'/>
+	      <fieldValue name='shaderNode'>
+		      <ComposedShader USE="x_iteShader"/>
+	      </fieldValue>
+      </ProtoInstance>
+      <ProtoInstance DEF="dPI" name="SliderProto">
+	      <fieldValue name='sliderTranslation' value='0 -0.2 0'/>
+	      <fieldValue name='transformTranslation' value='0 0 0.1'/>
+	      <fieldValue name='sensorTranslation' value='0 0 0'/>
+	      <fieldValue name='textString' value='"d="'/>
+	      <fieldValue name='parameterScale' value='20'/>
+	      <fieldValue name='parameterName' value='d'/>
+	      <fieldValue name='petNames' value='"yottzumm" "yottzumm2" "group1-petname"'/>
+	      <fieldValue name='shaderNode'>
+		      <ComposedShader USE="x_iteShader"/>
+	      </fieldValue>
+      </ProtoInstance>
+      <ProtoInstance DEF="tdeltaPI" name="SliderProto">
+	      <fieldValue name='sliderTranslation' value='0 -0.5 0'/>
+	      <fieldValue name='transformTranslation' value='0 0 0.1'/>
+	      <fieldValue name='sensorTranslation' value='0 0 0'/>
+	      <fieldValue name='textString' value='"tdelta="'/>
+	      <fieldValue name='parameterScale' value='6.28'/>
+	      <fieldValue name='parameterName' value='tdelta'/>
+	      <fieldValue name='petNames' value='"yottzumm2" "group1-petname"'/>
+	      <fieldValue name='shaderNode'>
+		      <ComposedShader USE="x_iteShader"/>
+	      </fieldValue>
+      </ProtoInstance>
+      <ProtoInstance DEF="pdeltaPI" name="SliderProto">
+	      <fieldValue name='sliderTranslation' value='0 -0.8 0'/>
+	      <fieldValue name='transformTranslation' value='0 0 0.1'/>
+	      <fieldValue name='sensorTranslation' value='0 0 0'/>
+	      <fieldValue name='textString' value='"pdelta="'/>
+	      <fieldValue name='parameterScale' value='6.28'/>
+	      <fieldValue name='parameterName' value='pdelta'/>
+	      <fieldValue name='petNames' value='"yottzumm2" "group1-petname"'/>
+	      <fieldValue name='shaderNode'>
+		      <ComposedShader USE="x_iteShader"/>
+	      </fieldValue>
+      </ProtoInstance>
+    </LayoutLayer>
+    <Layer>
+            <Viewpoint description='My Humanoids' fieldOfView='1.570796' position='0 1.75 80' />
+	    <Script type="module" DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
+		<field accessType='inputOnly' name='avatarData' type='MFString'/>
+<![CDATA[ecmascript:
+function LOG () {
+    Browser.print('X3D Avatar', ...arguments);
+}
+
+const addHAnimJoint = function(node) {
+	const hAnimJoint = Browser.currentScene.createNode('HAnimJoint');
+	Browser.currentScene.addNamedNode(node.id, hAnimJoint);
+	updateJointPosition(node, hAnimJoint);
+	return hAnimJoint;
+}
+
+const updateJointPosition = function(node, hAnimJoint) {
+	hAnimJoint.center = new SFVec3f(node.x, node.y, node.z);
+	hAnimJoint.translation = new SFVec3f(node.offsetx, node.offsety, node.offsetz);
+}
+
+const updateJointSphere = function(node, hAnimSegment) {
+	// update Sphere color
+	hAnimSegment.children[0].children[0].appearance.material.diffuseColor = new SFColor(node.red, node.green, node.blue);
+	hAnimSegment.children[0].children[0].appearance.material.emissiveColor = new SFColor(node.red, node.green, node.blue);
+	
+	// update Sphere position
+	hAnimSegment.children[0].translation = new SFVec3f(node.x + node.offsetx, node.y + node.offsety, node.z + node.offsetz);
+}
+
+const addHAnimSegment = function(link, sourceNode, targetNode) {
+	// set up bone geometry
+	const shape = Browser.currentScene.createNode('Shape');
+	const appearance = Browser.currentScene.createNode('Appearance');
+	const material = Browser.currentScene.createNode('Material');
+	const hAnimSegment = Browser.currentScene.createNode('HAnimSegment');
+	Browser.currentScene.addNamedNode('trans'+link, hAnimSegment);
+
+	// set up joint geometry
+	const transform = Browser.currentScene.createNode('Transform');
+	const shape2 = Browser.currentScene.createNode('Shape');
+	const appearance2 = Browser.currentScene.createNode('Appearance');
+	const material2 = Browser.currentScene.createNode('Material');
+	const sphere = Browser.currentScene.createNode('Sphere');
+
+	sphere.radius = 3;
+	material2.transparency = 0.0; // Start fully opaque
+	appearance2.material = material2;
+	shape2.geometry = sphere;
+	shape2.appearance = appearance2;
+	addChild(transform, shape2);
+	addChild(hAnimSegment, transform);
+
+	material.diffuseColor = new SFColor(1.0, 1.0, 1.0);
+	material.emissiveColor = new SFColor(1.0, 1.0, 1.0);
+	appearance.material = material;
+	const lineSet = Browser.currentScene.createNode('LineSet');
+	const coordinate = Browser.currentScene.createNode('Coordinate');
+	if (coordinate && typeof sourceNode.x !== 'undefined') {
+		coordinate.point = new MFVec3f(
+			new SFVec3f(
+				sourceNode.x + sourceNode.offsetx,
+				sourceNode.y + sourceNode.offsety,
+				sourceNode.z + sourceNode.offsetz),
+			new SFVec3f(
+				targetNode.x + targetNode.offsetx,
+				targetNode.y + targetNode.offsety,
+				targetNode.z + targetNode.offsetz));
+	}
+	Browser.currentScene.addNamedNode('point'+link, coordinate);
+	lineSet.coord = coordinate;
+	lineSet.vertexCount = new MFInt32(2);
+	shape.appearance = appearance;
+	shape.geometry = lineSet;
+	addChild(hAnimSegment, shape);
+	/*
+	LOG("LineSet created", JSON.stringify({
+	  source: [sourceNode.x, sourceNode.y, sourceNode.z],
+	  target: [targetNode.x, targetNode.y, targetNode.z],
+	  vertexCount: lineSet.vertexCount,
+	  hasCoord: lineSet.coord !== null
+	}));
+	*/
+	return hAnimSegment;
+}
+
+const addChild = function(node, value) {
+	node.children.push(value);
+}
+
+const ensureHumanoidExists = function(nick, humanoidGroup) {
+  var hAnimHumanoid = null;
+  var humanoidDEF = nick+'_humanoid';
+  try {
+    hAnimHumanoid = Browser.currentScene.getNamedNode(humanoidDEF);
+  } catch (e) {
+    // Create the hAnimHumanoid if it doesn't exist
+    hAnimHumanoid = Browser.currentScene.createNode('HAnimHumanoid');
+    Browser.currentScene.addNamedNode(humanoidDEF, hAnimHumanoid);
+
+    humanoidGroup.children.push(hAnimHumanoid);
+  }
+  return hAnimHumanoid;
+}
+
+const x3d_serveravatar = function(usernumber, dml, allowedToken) {
+      var header = ["0", "0"];
+      var command = ["DUMMY"];
+      dml.forEach((line, index) => {
+        var header_command = line.split(",");
+	if (header_command.length == 1) {
+		command = header_command[0].split("|");
+	} else if (header_command.length == 2) {
+      		header = header_command[0].split("|");
+		command = header_command[1].split("|");
+	}
+
+	var timestamp = parseInt(header[0]);
+	var sequence = parseInt(header[1]);
+	const NICK = 0;
+	const GEOMETRY = 1;
+	const ID = 2;
+	const SQL = 3;
+	const RED = 4;
+	const SOURCE = 4;
+	const GREEN = 5;
+	const TARGET = 5;
+	const BLUE = 6;
+	const X = 7;
+	const Y = 8;
+	const Z = 9;
+	const OFFSET_X = 10;
+	const OFFSET_Y = 11;
+	const OFFSET_Z = 12;
+	var nick = command[NICK];
+
+
+	if (command[GEOMETRY] === "J") { // JOINT
+		var node = nodes.find(n => n.id === nick+command[ID]);
+		if (!node) {
+			node = {};
+		}
+		node.id = nick+command[ID];
+		node.sql = command[SQL];
+		node.red = parseFloat(command[RED]);
+		node.green = parseFloat(command[GREEN]);
+		node.blue = parseFloat(command[BLUE]);
+		node.x = 10 * parseFloat(command[X]);
+		node.y = 10 * parseFloat(command[Y]);
+		node.z = parseFloat(command[Z]);
+		node.offsetx = parseFloat(command[OFFSET_X]);
+		node.offsety = parseFloat(command[OFFSET_Y]);
+		node.offsetz = parseFloat(command[OFFSET_Z]);
+
+		// TODO humanoidGroup must be present in scene
+		var humanoidGroup = Browser.currentScene.getNamedNode('humanoidGroup');
+		var hAnimHumanoid = ensureHumanoidExists(nick, humanoidGroup);
+		var hAnimJoint = null;
+		try {
+			hAnimJoint = Browser.currentScene.getNamedNode(node.id);
+		} catch (e) {
+			hAnimJoint = null;
+		}
+		if (hAnimJoint === null) {
+			hAnimJoint = addHAnimJoint(node);
+		}
+		if (node.sql === 'U') {  // UPDATE
+			updateJointPosition(node, hAnimJoint);
+		}
+		if (!hAnimJoints[node.id]) {
+			if (hAnimHumanoid !== null) {
+				hAnimHumanoid.skeleton.push(hAnimJoint);
+				// LOG("SUCCESSFUL JOINT", node.id, node.x, node.y, node.z);
+			} else {
+				LOG("FATAL JOINT", node.id);
+			}
+			hAnimJoints[node.id] = hAnimJoint;
+			nodes.push(node);
+		} else {
+			hAnimJoints[node.id] = hAnimJoint;
+		}
+	} else if (command[GEOMETRY] === "S") {  // SEGMENT
+		const sourceNode = nodes.find(n => n.id === nick+command[SOURCE]);
+		const targetNode = nodes.find(n => n.id === nick+command[TARGET]);
+		var sql = command[SQL];
+		var link = nick+command[SOURCE]+command[TARGET];
+		if (sourceNode && targetNode) {
+		  var hAnimSegment = null;
+		  try {
+		  	hAnimSegment = Browser.currentScene.getNamedNode('trans'+link);
+		  } catch (e) {
+		  	hAnimSegment = null;
+		  }
+		  if (hAnimSegment === null) {
+			hAnimSegment = addHAnimSegment(link, sourceNode, targetNode);
+			if (hAnimSegment !== null && !linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`]) {
+		  		linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`] = hAnimSegment;
+				addChild(hAnimJoints[sourceNode.id], hAnimSegment);
+				LOG("SUCCESSFUL SEGMENT", link, sourceNode.id, targetNode.id);
+			}
+		  }
+		  updateJointSphere(sourceNode, hAnimSegment);
+		  if (sql === 'U') { // UPDATE
+			  var coordinate = Browser.currentScene.getNamedNode('point'+link);
+			  if (coordinate) {
+				  if (typeof sourceNode.x !== 'undefined') {
+					coordinate.point = new MFVec3f(
+						new SFVec3f(
+							sourceNode.x + sourceNode.offsetx,
+							sourceNode.y + sourceNode.offsety,
+							sourceNode.z + sourceNode.offsetz),
+						new SFVec3f(
+							targetNode.x + targetNode.offsetx,
+							targetNode.y + targetNode.offsety,
+							targetNode.z + targetNode.offsetz));
+					// LOG("SUCCESSFUL COORDINATE", link, coordinate.point);
+				  } else {
+					LOG("FATAL COORDINATE", link, `${sourceNode.id} ${sourceNode.x} ${sourceNode.y} ${sourceNode.z}, ${targetNode.id} ${targetNode.x} ${targetNode.y} ${targetNode.z}`);
+				  }
+						
+			  } else {
+				LOG("COULDN'T FIND COORDINATE", link)
+		          }
+
+		  }
+		  // Create arrow for directed relationship
+		  //createArrow(sourceNode, targetNode, link);
+
+		  // Create property label for link
+		  //createArcLabel(link, sourceNode, targetNode, link);
+		}
+	} else {
+		Browser.print("DEBUG", line);
+	}
+      });
+      /*
+      var xml = Browser.currentScene.toXMLString();
+      if (document.querySelector("#x3d").innerHTML !== xml) {
+      	document.querySelector("#x3d").innerHTML = xml;
+      }
+      */
+}
+
+// Entry point through the SAI. Send the same "|"-delimited lines the socket
+// server used to send, either by ROUTE or from the host page:
+//   Browser.currentScene.getNamedNode ('HumanoidScript').getField ('avatarData').setValue ([...lines]);
+function avatarData (value) {
+	x3d_serveravatar (0, Array.from (value), null);
+}
+
+			    ]]></Script>
+	    <Group DEF="humanoidGroup">
+	    	<Group/>
+	    </Group>
+    </Layer>
+  </LayerSet>
+</Scene>
+</X3D>
