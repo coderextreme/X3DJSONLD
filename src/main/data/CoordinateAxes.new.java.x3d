@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D profile='Immersive' version='4.1' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.1.xsd'>
+  <head>
+    <meta content='CoordinateAxis.x3d' name='title'/>
+    <meta content='Unknown, see X3D Resources Archives' name='creator'/>
+    <meta content='x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
+    <meta content='manual' name='generator'/>
+    <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
+  </head>
+  <Scene>
+    <Collision DEF='DoNotCollideWithVisualizationWidget'>
+      <Group>
+        <Group DEF='ArrowGreen'>
+          <Shape>
+            <Appearance DEF='Green'>
+              <Material diffuseColor='0.1 0.6 0.1' emissiveColor='0.05 0.2 0.05'/>
+            </Appearance>
+            <Cylinder DEF='ArrowCylinder' radius='0.025' top='false'/>
+          </Shape>
+          <Transform translation='0 1 0'>
+            <Shape>
+              <Appearance USE='Green'/>
+              <Cone DEF='ArrowCone' bottomRadius='0.05' height='0.1'/>
+            </Shape>
+          </Transform>
+        </Group>
+        <Transform translation='0 1.08 0'>
+          <Billboard>
+            <Shape>
+              <Appearance DEF='LABEL_APPEARANCE'>
+                <Material diffuseColor='1 1 0.3' emissiveColor='0.33 0.33 0.1'/>
+              </Appearance>
+              <Text string='"Y"'>
+                <FontStyle DEF='LABEL_FONT' family='"SANS"' justify='"MIDDLE" "MIDDLE"' size='0.2'/>
+              </Text>
+            </Shape>
+          </Billboard>
+        </Transform>
+      </Group>
+      <Transform rotation='0 0 1 -1.5708'>
+        <Group>
+          <Group DEF='ArrowRed'>
+            <Shape>
+              <Appearance DEF='Red'>
+                <Material diffuseColor='0.7 0.1 0.1' emissiveColor='0.33 0 0'/>
+              </Appearance>
+              <Cylinder USE='ArrowCylinder'/>
+            </Shape>
+            <Transform translation='0 1 0'>
+              <Shape>
+                <Appearance USE='Red'/>
+                <Cone USE='ArrowCone'/>
+              </Shape>
+            </Transform>
+          </Group>
+          <Transform rotation='0 0 1 1.5708' translation='0.072 1.1 0'>
+            <Billboard>
+              <Shape>
+                <Appearance USE='LABEL_APPEARANCE'/>
+                <Text string='"X"'>
+                  <FontStyle USE='LABEL_FONT'/>
+                </Text>
+              </Shape>
+            </Billboard>
+          </Transform>
+        </Group>
+      </Transform>
+      <Transform rotation='1 0 0 1.5708'>
+        <Group>
+          <Group DEF='ArrowBlue'>
+            <Shape>
+              <Appearance DEF='Blue'>
+                <Material diffuseColor='0.3 0.3 1' emissiveColor='0.1 0.1 0.33'/>
+              </Appearance>
+              <Cylinder USE='ArrowCylinder'/>
+            </Shape>
+            <Transform translation='0 1 0'>
+              <Shape>
+                <Appearance USE='Blue'/>
+                <Cone USE='ArrowCone'/>
+              </Shape>
+            </Transform>
+          </Group>
+          <Transform rotation='1 0 0 -1.5708' translation='0 1.1 0.072'>
+            <Billboard>
+              <Shape>
+                <Appearance USE='LABEL_APPEARANCE'/>
+                <Text string='"Z"'>
+                  <FontStyle USE='LABEL_FONT'/>
+                </Text>
+              </Shape>
+            </Billboard>
+          </Transform>
+        </Group>
+      </Transform>
+    </Collision>
+  </Scene>
+</X3D>

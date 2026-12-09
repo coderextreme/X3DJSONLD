@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D profile='Immersive' version='4.1' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.1.xsd'>
+  <head>
+    <meta content='ArtDecoPrototypes.x3d' name='title'/>
+    <meta content='Prototype declarations defining values for X3D/VRML materials, originally converted from SGI&apos;s Open Inventor material examples.' name='description'/>
+    <meta content='David Roussel' name='creator'/>
+    <meta content='James Harney, Don Brutzman NPS' name='translator'/>
+    <meta content='7 April 2002' name='created'/>
+    <meta content='Wed, 09 Dec 2026 04:30:33 GMT' name='modified'/>
+    <meta content='http://vrmlstuff.free.fr/materials' name='reference'/>
+    <meta content='Universal Media Material Library' name='subject'/>
+    <meta content='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/ArtDecoPrototypes.x3d' name='identifier'/>
+    <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
+  </head>
+  <Scene>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco00'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.25' diffuseColor='0.2824 0.0852 0.1345' shininess='0.1273' specularColor='0.2763 0.1143 0.1399'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco01'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2548' diffuseColor='0.6852 0.1347 0.3324' shininess='0.0714' specularColor='0.1224 0.05 0.05'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco02'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='1' diffuseColor='0.5369 0.0529 0.2455' shininess='0.8324' specularColor='0.8053 0.7652 0.7474'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco03'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2486' diffuseColor='1 0.4524 0.4034' shininess='0.9027' specularColor='0.6865 0.3969 0.4193'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco04'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.25' diffuseColor='0.748 0.2984 0.3426' shininess='0.697' specularColor='0.3455 0.3455 0.3455'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco05'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2436' diffuseColor='0.9455 0.319 0.3217' shininess='0.0182' specularColor='0.0727 0.0217 0.0107'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco06'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2595' diffuseColor='0.2287 0.1955 0.4255' shininess='0.5426' specularColor='0.3245 0.4043 0.4043'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco07'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.3333' diffuseColor='0.2003 0.1009 0.3208' shininess='0.1333' specularColor='0.3114 0.3879 0.3879'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco08'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2424' diffuseColor='0.3305 0.3389 0.6' shininess='0.7879' specularColor='0.2909 0.2909 0.2909'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco09'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.3333' diffuseColor='0.2371 0.0963 0.2156' shininess='0.1333' specularColor='0.3114 0.3879 0.3879'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco10'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2424' diffuseColor='0.304 0.0903 0.2074' shininess='0.0727' specularColor='0.6665 0.579 0.8303'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco11'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2589' diffuseColor='0.3356 0.2077 0.2383' emissiveColor='0.0106 0.0106 0.0106' shininess='0.0213' specularColor='0.1986 0.0754 0.1388'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco12'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2408' diffuseColor='0.8769 0.1471 0.0086' shininess='0.0765' specularColor='0.1939 0.0294 0.0294'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco13'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.25' diffuseColor='0.7944 0.2494 0' shininess='0.5515' specularColor='0.629 0.1942 0.0337'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco14'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.25' diffuseColor='0.5106 0.1726 0.0599' shininess='0.9333' specularColor='0.5333 0.5333 0.5333'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco15'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2558' diffuseColor='0.9149 0.4444 0.3489' shininess='0.1277' specularColor='0.3457 0.1431 0'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco16'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2408' diffuseColor='0.8769 0.3231 0.1996' shininess='0.801' specularColor='0.8163 0.2787 0.2787'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco17'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2424' diffuseColor='0.5156 0.3155 0.2524' shininess='0.9333' specularColor='0.5333 0.5333 0.5333'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco18'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2647' diffuseColor='0 0.3469 0.2536' shininess='0.3163' specularColor='0 0.3111 0.3571'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco19'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2593' diffuseColor='0 0.251 0.2392' shininess='0.0606' specularColor='0.1779 0.2494 0.2293'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco20'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.24' diffuseColor='0.2283 0.3858 0.1868' shininess='0.3939' specularColor='0.2005 0.3001 0.2935'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco21'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.25' diffuseColor='0.3154 0.544 0.2581' shininess='0.5094' specularColor='0.456 0.456 0.456'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco22'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.246' diffuseColor='0.2511 0.3126 0.2017' shininess='0.0867' specularColor='0.2092 0.1138 0.1113'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco23'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2424' diffuseColor='0.3923 0.456 0.4177' shininess='0.9333' specularColor='0.5333 0.5333 0.5333'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco24'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.254' diffuseColor='1 0.8549 0' shininess='1' specularColor='0.8724 0.2471 0.2542'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco25'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2564' diffuseColor='0.7959 0.5059 0.0933' shininess='0.398' specularColor='0.9235 0.4289 0.0064'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco26'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='1' diffuseColor='0.3316 0.2966 0.2791' shininess='0.0969' specularColor='0.3112 0.2518 0.133'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco27'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2632' diffuseColor='0.3455 0.1633 0.1226' shininess='0.0486' specularColor='0.2121 0.1075 0'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco28'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2405' diffuseColor='0.2773 0.1043 0.0799' shininess='0.097' specularColor='0.3056 0.1419 0.2706'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco29'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2157' diffuseColor='0.087 0.0259 0' shininess='0.0459' specularColor='0.2241 0.1041 0.1041'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco30'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0' diffuseColor='0 0 0' shininess='0.0816' specularColor='0.2932 0.2974 0.2904'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco31'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2564' diffuseColor='0.2364 0.2364 0.2364' shininess='0.0545' specularColor='0.297 0.2458 0.296'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco32'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2424' diffuseColor='0.3809 0.383 0.4177' shininess='0.9333' specularColor='0.5333 0.5333 0.5333'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco33'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.2301' diffuseColor='0.6108 0.6108 0.6108' shininess='0.8973' specularColor='0.7676 0.7568 0.765'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <ProtoDeclare appinfo='UniversalMediaMaterials prototype' documentation='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials' name='ArtDeco34'>
+      <ProtoInterface/>
+      <ProtoBody>
+        <Material ambientIntensity='0.25' shininess='0' specularColor='0.2 0.2 0.2'/>
+      </ProtoBody>
+    </ProtoDeclare>
+    <WorldInfo title='ArtDecoPrototypes.x3d'/>
+    <Anchor description='ArtDecoPrototypeExample' parameter='"target=_blank"' url='"../data/ArtDecoExamples.x3dj" "../data/ArtDecoExamples.json" "../data/ArtDecoExamples.x3d" "ArtDecoExamples.x3dj" "ArtDecoExamples.json" "ArtDecoExamples.x3d"'>
+      <Shape>
+        <Appearance>
+          <Material diffuseColor='0.8 0.4 0'/>
+        </Appearance>
+        <Text string='"ArtDecoExamples.x3d" "is a Materials Prototype declaration file." "" "For an example scene using these node," "click this text and view" "ArtDecoExamples.x3d"'>
+          <FontStyle justify='"MIDDLE" "MIDDLE"' size='0.8'/>
+        </Text>
+      </Shape>
+    </Anchor>
+  </Scene>
+</X3D>
