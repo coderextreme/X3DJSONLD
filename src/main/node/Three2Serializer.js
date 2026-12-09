@@ -11,9 +11,9 @@ Three2Serializer.prototype = {
 		parentobj.string = "X3D";
 		var obj = this.parseObject(parentobj, "Scene", fieldTypes, json["X3D"]["Scene"]);
 		this.deltree(obj);
-		// console.error(JSON.stringify(obj, null, 2));
+		// console.error(JSON.stringify(obj, "	", 1));
 		// dump after we find first scene
-		return JSON.stringify(obj, null, 2);
+		return JSON.stringify(obj, "	", 1);
 	},
 	parseFromString : function(data, fieldTypes) {
 		var parentobj = {};

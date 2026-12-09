@@ -224,7 +224,7 @@ function convertJsonToXml(json, next, path) {
 function loadProtoX3D(scripts, selector, id, json, url, document) {
    // console.error("JSON IS NOW", json);
    try {
-	$('#json').val(JSON.stringify(json, null, 2));
+	$('#json').val(JSON.stringify(json, "	", 1));
    } catch (e) {
 	alert("JSON isn't valid "+ e);
    }
@@ -387,7 +387,7 @@ export async function updateFromJson(json, path) {
 		if (typeof json === 'undefined') {
 			json = JSON.parse($("#json").val());
 		}
-		$('#json').val(JSON.stringify(json, null, 2));
+		$('#json').val(JSON.stringify(json, "	", 1));
 	} catch (e) {
 		alert("JSON doesn't parse "+ e);
 		console.error(e);

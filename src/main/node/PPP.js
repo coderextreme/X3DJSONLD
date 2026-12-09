@@ -20,7 +20,7 @@ function ProcessJSON(json, file) {
 	} catch (e) {
 		// console.error("Error creating ppp");
 	}
-	fs.writeFileSync(outfile, JSON.stringify(json, null, 2));
+	fs.writeFileSync(outfile, JSON.stringify(json, "	", 1));
 
 	var NS = "https://www.web3d.org/specifications/x3d";
 	loadX3DJS(DOMImplementation, json, file, NS, function(element, xml) {

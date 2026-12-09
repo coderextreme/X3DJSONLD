@@ -11,7 +11,7 @@ var files = process.argv;
 for (var f in files) {
 	try {
 		var json = JSON.parse(fs.readFileSync(files[f]).toString());
-		var output = JSON.stringify(json, null, 2);
+		var output = JSON.stringify(json, "	", 1);
 		var newfile = files[f].substr(0, files[f].lastIndexOf("."))+"-roundtrip.x3dj";
 		fs.writeFileSync(newfile, output);
 		process.stdout.write(newfile);

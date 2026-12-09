@@ -113,7 +113,7 @@ export class Scripts {
 		
 		// initialize json
 		var __eventTime = 0;
-		var jsonScript = "var myjson = "+JSON.stringify(json, null, 2);
+		var jsonScript = "var myjson = "+JSON.stringify(json, "	", 1);
 		try {
 			// TODO eval is evil
 			if (typeof jsonScript !== 'undefined') {

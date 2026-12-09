@@ -50,6 +50,6 @@
     "buildthreex3dloader": "rem (create browserify, https-browserify dependencies) browserify src/main/node/threeLoadFile.js > src/main/node/bundle.js",
     "testxxx": "web-test-runner ./dist/**/*.spec.js",
     "test": "node src/main/node/xml2all.js src/main/data/GrampsAnimations.x3d",
-    "x3d-tidy": "npm install -g x3d-tidy --include=optional"
+    "dependencies": "npm install -g x3d-tidy --include=optional"
   }
 }

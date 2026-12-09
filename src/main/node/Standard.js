@@ -212,7 +212,7 @@ function parseXML(xmlfile) {
 	var data = fs.readFileSync(__dirname + '/'+xmlfile);
 	parser.parseString(data, function (err, result) {
 		console.error(xmlfile, 'parsing');
-		// console.error(JSON.stringify(result, null, 2));
+		// console.error(JSON.stringify(result, "	", 1));
 
 		handleObject(result);
 		zap(result);
@@ -224,7 +224,7 @@ function parseXML(xmlfile) {
 		addChildren(result);
 
 		var ext = xmlfile.lastIndexOf(".");
-		fs.writeFileSync(__dirname+'/'+xmlfile.substr(0, ext)+'.json2', JSON.stringify(result, null, 2));
+		fs.writeFileSync(__dirname+'/'+xmlfile.substr(0, ext)+'.json2', JSON.stringify(result, "	", 1));
 		console.error(xmlfile, 'parsed');
 	});
 }

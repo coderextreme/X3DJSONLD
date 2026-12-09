@@ -63,7 +63,7 @@ JavaScriptSerializer.prototype = {
 			}
 		}
 		str += "    "+element.nodeName+0+".toFileX3D(\""+clazz+".new.graaljs.x3d\");\n";
-		str += "    "+element.nodeName+0+".toFileClassicVRML(\""+clazz+".new.graaljs.x3dv\");\n";
+		// str += "    "+element.nodeName+0+".toFileClassicVRML(\""+clazz+".new.graaljs.x3dv\");\n";
 		str += "    "+element.nodeName+0+".toFileJSON(\""+clazz+".new.graaljs.json\");\n";
 
 		return str;

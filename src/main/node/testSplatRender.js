@@ -36,7 +36,7 @@ async function convertFile(filename) {
     // Log the structure of the first few points for verification
     console.log("\nFirst 3 Parsed Splats (Renderer Input Structure):");
     for (let i = 0; i < Math.min(3, splatData.points.length); i++) {
-        console.log(`Splat ${i}:`, JSON.stringify(splatData.points[i], null, 2));
+        console.log(`Splat ${i}:`, JSON.stringify(splatData.points[i], "	", 1));
     }
     
     // In a real renderer:
@@ -55,7 +55,7 @@ async function convertFile(filename) {
         points: splatData.points.slice(0, Math.min(5000, splatData.points.length)) // Limit saved points for testing
     };
     
-	fs.writeFileSync(newfilename, JSON.stringify(outputData, null, 2));
+	fs.writeFileSync(newfilename, JSON.stringify(outputData, "	", 1));
 }
 
 async function processFiles(filenames) {

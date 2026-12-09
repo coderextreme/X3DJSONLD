@@ -480,7 +480,7 @@ function prototypeExpander(file, object) {
 	object = realPrototypeExpander(file, object, false);
 	zapIs(object);
 	// console.error("SCRIPTS", JSON.stringify(scriptField));
-	// console.error("PROTOS", JSON.stringify(protoField, null, 2));
+	// console.error("PROTOS", JSON.stringify(protoField, "	", 1));
 	return object;
 }
 

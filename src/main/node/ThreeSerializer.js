@@ -11,10 +11,10 @@ ThreeSerializer.prototype = {
 				var node = element.childNodes[cn];
 				if (node.nodeName === 'Scene') {
 					var obj = printObject(node, fieldTypes);
-					// console.error(JSON.stringify(obj, null, 2));
+					// console.error(JSON.stringify(obj, "	", 1));
 					// dump after we find first scene
 					if (obj) {
-						return JSON.stringify(obj, null, 2);
+						return JSON.stringify(obj, "	", 1);
 					} else {
 						throw "No object "+clazz;
 					}

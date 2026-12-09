@@ -180,7 +180,7 @@ scale[1] = scale[1] / scale [1];
 scale[2] = scale[2] / scale [2];
 // console.log(scale);
 
-let out = JSON.stringify(json, null, 2);
+let out = JSON.stringify(json, "	", 1);
 let outfile = "JinLOA4Canonical101.json";
 fs.writeFile(outfile, out, function(err) {
 if(err) {
@@ -189,7 +189,7 @@ if(err) {
 });
 
 json = JSON.parse(data);
-out = JSON.stringify(json, null, 2);
+out = JSON.stringify(json, "	", 1);
 outfile = "JinLOA4Canonical100.json";
 fs.writeFile(outfile, out, function(err) {
 if(err) {

@@ -86,5 +86,5 @@ xml2json = (xml, par, fieldTypes) => {
 for (let arg in process.argv) {
 	let str = fs.readFileSync(process.argv[arg]).toString();
 	let doc = domParser.parseFromString (str, 'application/xml');
-	console.log(JSON.stringify(xml2json(doc, null, fieldTypes), null, 1));
+	console.log(JSON.stringify(xml2json(doc, null, fieldTypes), "	", 1));
 }

@@ -13,7 +13,7 @@ JSONSerializer.prototype = {
 		str += '}\n';
 
 		fs.writeFileSync(clazz+'.x3djson', str);
-		return JSON.stringify(JSON.parse(str), null, 2);
+		return JSON.stringify(JSON.parse(str), "	", 1);
 	}
 }
 

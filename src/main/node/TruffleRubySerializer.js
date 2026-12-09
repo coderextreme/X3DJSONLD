@@ -31,7 +31,7 @@ TruffleRubySerializer.prototype = {
 
 		str += bodystr;
 		str += enn+stack[0]+".toFileX3D \""+clazz+".new.truffleruby.x3d\"\n";
-		str += enn+stack[0]+".toFileClassicVRML \""+clazz+".new.truffleruby.x3dv\"\n";
+		// str += enn+stack[0]+".toFileClassicVRML \""+clazz+".new.truffleruby.x3dv\"\n";
 		str += enn+stack[0]+".toFileJSON \""+clazz+".new.truffleruby.json\"\n";
 		stack.shift();
 		return str;
@@ -463,7 +463,7 @@ TruffleRubySerializer.prototype = {
 					// console.error("Java Comment Replacing "+node.nodeValue+" with "+y);
 				}
 			} else if (element.childNodes.hasOwnProperty(cn) && node.nodeType == 4) {
-				str += ("  ".repeat(n))+".setSourceCode(\""+node.nodeValue.split(/[\r\n][\r\n]?/).map(function(x) {
+				str += "\n"+("  ".repeat(n))+".setSourceCode(\""+node.nodeValue.split(/[\r\n][\r\n]?/).map(function(x) {
 					return x.
 					        replace(/\\/g, '\\\\').
 						replace(/"/g, '\\"')

@@ -76,6 +76,9 @@ var mapToMethod2 = {
 	},
 	"field" : {
 		"HAnimJoint" : "addChildren"
+	},
+	"fieldValue" : {
+		"Shape" : "addChildren"
 	}
 };
 export default mapToMethod2;

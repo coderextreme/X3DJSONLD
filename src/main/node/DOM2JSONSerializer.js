@@ -36,7 +36,7 @@ DOM2JSONSerializer.prototype = {
 
 
 		try {
-			var st = JSON.stringify(obj, null, 2);
+			var st = JSON.stringify(obj, "	", 1);
 		} catch (e) {
 			// console.error(st, obj, clazz, e);
 

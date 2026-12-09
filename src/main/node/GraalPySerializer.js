@@ -27,7 +27,7 @@ GraalPySerializer.prototype = {
 		this.preno++;
 		var bodystr = "";
 		bodystr += "x3d.ConfigurationProperties.setXsltEngine(x3d.ConfigurationProperties.XSLT_ENGINE_NATIVE_JAVA)\n";
-		bodystr += "x3d.ConfigurationProperties.setDeleteIntermediateFiles(False)\n";
+		bodystr += "x3d.ConfigurationProperties.setDeleteIntermediateFiles(True)\n";
 		bodystr += "x3d.ConfigurationProperties.setStripTrailingZeroes(True)\n";
 		bodystr += "x3d.ConfigurationProperties.setStripDefaultAttributes(True)\n";
 		bodystr += element.nodeName+stack[0]+" = x3d."+element.nodeName;
@@ -36,7 +36,7 @@ GraalPySerializer.prototype = {
 
 		str += bodystr;
 		str += element.nodeName+stack[0]+".toFileX3D(\""+clazz+".new.graalpy.x3d\")\n";
-		str += element.nodeName+stack[0]+".toFileClassicVRML(\""+clazz+".new.graalpy.x3dv\")\n";
+		// str += element.nodeName+stack[0]+".toFileClassicVRML(\""+clazz+".new.graalpy.x3dv\")\n";
 		str += element.nodeName+stack[0]+".toFileJSON(\""+clazz+".new.graalpy.json\")\n";
 		str += "x3djson = "+element.nodeName+stack[0]+".toStringJSON()\n";
 		str += "validateX3DJSON(False, x3djson)\n";                     
@@ -207,6 +207,7 @@ GraalPySerializer.prototype = {
 			method = "Metadata";
 			addpre = "add";
 		}
+		/*
 		if (node.nodeName === 'MetadataSet' && addpre+method === "addValue") {
 			method = "Metadata";
 			addpre = "set";
@@ -215,6 +216,7 @@ GraalPySerializer.prototype = {
 			method = "Metadata";
 			addpre = "set";
 		}
+		*/
 		if (element.nodeName === 'HAnimHumanoid' && addpre+method === "addValue") {
 			method = "Metadata";
 			addpre = "set";

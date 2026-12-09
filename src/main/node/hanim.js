@@ -13,7 +13,7 @@ for (let ST in SimpleTypes) {
 			console.log(SimpleType["@name"])
 			for (let enumerationsIndex in SimpleType["-children"]) {
 				let enumeration = SimpleType["-children"][enumerationsIndex]["enumeration"];
-				console.log(JSON.stringify(skeleton, null, 2))
+				console.log(JSON.stringify(skeleton, "	", 1))
 				insertIntoTree(skeleton, enumeration['@parent'], enumeration['@value'])
 			}
 		}
@@ -22,7 +22,7 @@ for (let ST in SimpleTypes) {
 
 function insertIntoTree(tree, parent, child) {
 	// console.log(tree, parent, child);
-	console.log(JSON.stringify(tree, null, 2))
+	console.log(JSON.stringify(tree, " ", 1))
 	if (Object.keys(tree).length === 0) {
 		if (typeof parent !== 'undefined') {
 			tree[parent] = []

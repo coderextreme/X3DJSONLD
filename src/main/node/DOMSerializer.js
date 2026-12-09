@@ -18,8 +18,8 @@ export default function DOMSerializer() {
 
 
 		// Fix CDATA sections
-		xmlstr = xmlstr.replace(/&lt;!\[CDATA\[/g, "<![CDATA[");
-		xmlstr = xmlstr.replace(/\]\]&gt;/g, "]]>");
+		xmlstr = xmlstr.replace(/&lt;!\[CDATA\[[ \n\r]*/g, "<![CDATA[");
+		xmlstr = xmlstr.replace(/[ \n\r]*\]\]&gt;/g, "]]>");
 		xmlstr = xmlstr.replace(/[\u0080-\uFFFF]/g, 
 			function (v) { return '&#'+v.charCodeAt()+';';}
 		);

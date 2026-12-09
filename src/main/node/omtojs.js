@@ -7,7 +7,7 @@ try {
 	var xml = fs.readFileSync("X3DUnifiedObjectModel-4.1.xml");
 	parseString(xml, function(err, json) {
 		if (err) throw err;
-		console.log(JSON.stringify(json, null, 2));
+		console.log(JSON.stringify(json, "	", 1));
 	});
 } catch (e) {
 	console.error("X3DUnifiedObjectModel-4.1.xml", e);
