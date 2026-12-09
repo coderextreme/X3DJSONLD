@@ -38,6 +38,7 @@ for FILE in "${X3DFILES[@]}"; do
 
 	echo "converting $FILE to $X3DJSAIL_JSONFILE"
 	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJSON -tofile $X3DJSAIL_JSONFILE"
+	echo "TODO, Replace with stylesheet, wrong file extension"
 	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
 
 	echo "converting $FILE to $JAVAFILE"
@@ -59,13 +60,13 @@ for FILE in "${X3DFILES[@]}"; do
 		echo "find ./$FOLDER -name ${BASE}.java | xargs -L 1 -P $PROCESSORS javac -cp $CLASSPATH -proc:full -J-Xss1g -J-Xmx4g"
 		find ./"$FOLDER" -name "${BASE}.java" | xargs -L 1 -P "$PROCESSORS" javac -cp "$CLASSPATH" -proc:full -J-Xss1g -J-Xmx4g
 		echo "running java: TODO, VRML broken"
-		#echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
-		#java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
+		echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
+		java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
 	popd
 	pushd ../python
 		mkdir -p ./"$FOLDER"
 		echo "running python: TODO, VRML,JSON, maybe XML broken"
-		#echo "find ./$FOLDER -name ${BASE}.py | xargs -L 1 -P $PROCESSORS ${PYTHON}"
-		#find ./"$FOLDER" -name "${BASE}.py" | xargs -L 1 -P "$PROCESSORS" "${PYTHON}"
+		echo "find ./$FOLDER -name ${BASE}.py | xargs -L 1 -P $PROCESSORS ${PYTHON}"
+		find ./"$FOLDER" -name "${BASE}.py" | xargs -L 1 -P "$PROCESSORS" "${PYTHON}"
 	popd
 done
