@@ -251,4 +251,4 @@ class Sessions {
 	}
 }
 
-var usersessions = new Sessions();
+export var usersessions = new Sessions();

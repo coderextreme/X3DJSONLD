@@ -1,3 +1,5 @@
+import x3duser from './X3DUser.mjs';
+
 function LOG () {
     Browser.print('X3D Avatar', ...arguments);
 }

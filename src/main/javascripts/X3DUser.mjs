@@ -1,3 +1,5 @@
+import usersessions from './Sessions.mjs';
+
 function LOG () {
     Browser.print('X3D Scene', ...arguments);
 }
@@ -182,7 +184,7 @@ const reconnect = function (x3duser) {
 				 });
 				 socket.on('serverpublish', X3DUser.prototype.serverpublish);
 				 socket.on('servercapability', X3DUser.prototype.servercapability);
-				 // No need to rejoin, since Sessions.js does
+				 // No need to rejoin, since Sessions.mjs does
 				 // socket.emit('clientrejoin', location.href);
 				 // socket.emit('clientmove', [0,0,0], [0,0,0]);
 				 // socket.emit('clientjoin');
@@ -229,5 +231,5 @@ const newTranslation = function(Value) {
     }
 };
 
-x3duser = new X3DUser(usersessions);
+export var x3duser = new X3DUser(usersessions);
 reconnect(x3duser);
