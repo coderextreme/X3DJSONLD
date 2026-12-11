@@ -266,7 +266,8 @@ PythonSerializer.prototype = {
 			strval = "";
 			return strval;
 		}
-		if (attrType === "SFString") {
+		if (attrType === "SFString" ||
+		    attrType === "MFString") {
 			if (attr === "value") {
 				for (let a in attrs) {
 					if (attrs[a].nodeName === "type") {
