@@ -5,6 +5,7 @@
     <component name="Grouping" level="1" />
     <component name="EnvironmentalSensor" level="1" />
     <component name="Text" level="1" />
+    <component level='1' name='Layering'/>
     <meta name="title" content="MyLayerSet.x3d" />
     <meta name="description" content="A ProximitySensor keeps the Text locked in front of the viewer, centered over the Box. Mouse or trackpad navigation rotates the Box; the Text does not rotate." />
     <meta name="created" content="27 October 2026" />

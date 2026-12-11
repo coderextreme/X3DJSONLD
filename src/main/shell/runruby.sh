@@ -17,7 +17,6 @@ pushd ../java
 javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
 export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
-export X3DJSAIL_JSONEXT=json
 export OVERWRITE=---overwrite
 export STYLESHEETDIR=../lib/stylesheets
 export BATCH_SIZE=1
@@ -26,8 +25,6 @@ X3DJFILES=($(ls -1d "$@" | grep -v intermediate | grep -v "\.new"))
 # Now replace X3DJFILES
 # X3DJFILES=($(printf '%s\n' ${X3DJFILES[@]} | tr '\n' '\0'| xargs -0 -P "$PROCESSORS" java net.coderextreme.RunSaxon --- "${OVERWRITE}" --"${STYLESHEETDIR}/X3dToJson.xslt" "-${JSONEXT}" | sed 's/^\(.*\)$/"\1"/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js" | sed -n 's/Success validating //p'))
 X3DJFILES=($(printf '%s\n' ${X3DJFILES[@]} | tr '\n' '\0'| xargs -0 ../shell/runtidy.sh | sed 's/^\(.*\)$/"\1"/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js" | sed -n 's/Success validating //p'))
-GRAALJSNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.js/'))
-GRAALPYNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.py/'))
 GRAALRBNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.rb/'))
 
 #if false
@@ -60,6 +57,6 @@ if [ $# -gt 0 ]
 then
 	pushd ../truffleruby
 	echo "Running TruffleRuby..."
-	printf '%s\n' "${GRAALRBNAMES[@]}" | sed -e "$EXTOGRAALRB" -e "$DATATOGRAALRB" -e "$ROOTTOGRAALRB" -e "$PERSONALTOGRAALJS" -e "$PHYSICSTOGRAALRB" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALRB}"
+	printf '%s\n' "${GRAALRBNAMES[@]}" | sed -e "$EXTOGRAALRB" -e "$DATATOGRAALRB" -e "$ROOTTOGRAALRB" -e "$PERSONALTOGRAALRB" -e "$PHYSICSTOGRAALRB" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALRB}"
 	popd
 fi

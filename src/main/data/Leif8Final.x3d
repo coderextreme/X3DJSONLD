@@ -466,7 +466,7 @@
 				<Shape DEF="babyskin" containerField="skin">
 					<Appearance>
 						<ImageTexture
-							url='"leif bottom_basecolor.png"' />
+							url='"leif_bottom_basecolor.png"' />
 						<Material
 							shininess="0.5" />
 					</Appearance>

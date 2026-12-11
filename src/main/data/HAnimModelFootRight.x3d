@@ -31,7 +31,7 @@
     <HAnimHumanoid DEF='hanim_Foot_Right' loa='4' name='Foot_Right' version='2.0'>
       <!-- original HAnimHumanoid info='"authorName=Kwan-Hee YOO, Don Brutzman and Joe Williams"' -->
       <MetadataSet containerField='metadata' name='HAnimHumanoid.info' reference='https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/ObjectInterfaces.html#Humanoid'>
-        <MetadataString name='authorName' value='Kwan-Hee YOO, Don Brutzman and Joe Williams'/>
+        <MetadataString name='authorName' value='"Kwan-Hee YOO, Don Brutzman and Joe Williams"'/>
       </MetadataSet>
       <HAnimJoint DEF='hanim_humanoid_root' containerField='skeleton' name='humanoid_root'>
         <!-- Might consider putting a HAnimSegment here, but that doesn't help with re-use of this foot model -->

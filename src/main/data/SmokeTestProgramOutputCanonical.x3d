@@ -75,7 +75,7 @@
         <Text string='"X3D Java" "SAI Library" "X3DJSAIL"'>
           <!-- Comment example A, plain quotation marks: He said, "Immel did it!" -->
           <!-- Comment example B, XML character entities: He said, &quot;Immel did it!&quot; -->
-          <MetadataSet name='EscapedQuotationMarksMetadataSet'>
+          <MetadataSet containerField='metadata' name='EscapedQuotationMarksMetadataSet'>
             <MetadataString containerField='value' name='quotesTestC' value='"MFString example C, backslash-escaped quotes: He said, \"Immel did it!\""'/>
             <MetadataString containerField='value' name='extraChildTest' value='"checks MetadataSetObject addValue() method"'/>
           </MetadataSet>
@@ -170,7 +170,7 @@ function colorInput (eventValue) // Example source code
     <Shape DEF='TestShape3'>
       <Appearance DEF='TestAppearance3'>
         <!-- ArtDeco02Material ProtoInstance USE goes here. Note that name field is NOT defined as part of ProtoInstance USE. -->
-        <ProtoInstance USE='ArtDeco02MaterialDEF' containerField='material'/>
+        <ProtoInstance USE='ArtDeco02MaterialDEF' name='ArtDeco02Material' containerField='material'/>
       </Appearance>
       <Cylinder height='0.001' radius='0.001'/>
     </Shape>
@@ -239,7 +239,7 @@ function clockTrigger (timeValue)
     <!-- Test success: declarative statement createDeclarativeShapeTests() -->
     <Group DEF='DeclarativeGroupExample'>
       <Shape>
-        <MetadataString DEF='FindableMetadataStringTest' name='findThisNameValue' value='"test case"'/>
+        <MetadataString containerField='metadata' DEF='FindableMetadataStringTest' name='findThisNameValue' value='"test case"'/>
         <Appearance DEF='DeclarativeAppearanceExample'>
           <!-- DeclarativeMaterialExample gets overridden by subsequently added MaterialModulator ProtoInstance -->
           <ProtoInstance DEF='MyMaterialModulator' containerField='material' name='MaterialModulator'/>

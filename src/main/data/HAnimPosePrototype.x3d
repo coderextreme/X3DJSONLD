@@ -57,7 +57,7 @@
         <Inline USE='HumanoidInline'/>
       </LoadSensor>
     </Group>
-    <ProtoDeclare appinfo='Experimental node to assign joint values to a humanoid and assume a pose. Assumes that baseline HAnimHumanoid configuration must be I pose, which can be achieved by resetting every HAnimJoint to default values.' name='HAnimPose'>
+    <ProtoDeclare appinfo='Experimental node to assign joint values to a humanoid and assume a pose. Assumes that baseline HAnimHumanoid configuration must be I pose, which can be achieved by resetting every HAnimJoint to default values.' name='MyHAnimPose'>
       <ProtoInterface>
         <field accessType='inputOutput' appinfo='HAnimHumanoid for this Pose to act upon' name='parentHAnimHumanoid' type='SFNode'>
           <!-- HAnimHumanoid initialization node goes here, this field is only used in the prototype implementation -->
@@ -146,7 +146,7 @@
     </ProtoDeclare>
     <Viewpoint description='HAnimPose for HumanoidInline IMPORT model' position='0 1 4'/>
     <!-- no longer required: including full model <HAnimHumanoid DEF='hanim_JinLOA1' loa='2' name='JinLOA1' scale='0.0225 0.0225 0.0225'> etc... -->
-    <ProtoInstance DEF='T_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='T_Pose' name='MyHAnimPose'>
       <fieldValue name='name' value='T'/>
       <fieldValue name='enabled' value='true'/>
       <fieldValue name='parentHAnimHumanoid'>
@@ -163,7 +163,7 @@
       </fieldValue>
       <fieldValue name='transitionDuration' value='1.3'/>
     </ProtoInstance>
-    <ProtoInstance DEF='A_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='A_Pose' name='MyHAnimPose'>
       <fieldValue name='name' value='A'/>
       <fieldValue name='enabled' value='true'/>
       <fieldValue name='parentHAnimHumanoid'>
@@ -179,7 +179,7 @@
       <fieldValue name='transitionDuration' value='1.2'/>
       <fieldValue name='traceEnabled' value='true'/>
     </ProtoInstance>
-    <ProtoInstance DEF='TouchDown_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='TouchDown_Pose' name='MyHAnimPose'>
       <!-- thanks Joe -->
       <fieldValue name='name' value='TouchDown'/>
       <fieldValue name='enabled' value='true'/>
@@ -210,7 +210,7 @@
       <fieldValue name='transitionDuration' value='1.2'/>
       <fieldValue name='traceEnabled' value='true'/>
     </ProtoInstance>
-    <ProtoInstance DEF='I_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='I_Pose' name='MyHAnimPose'>
       <fieldValue name='name' value='I'/>
       <fieldValue name='enabled' value='true'/>
       <fieldValue name='parentHAnimHumanoid'>
@@ -225,7 +225,7 @@
       <fieldValue name='transitionDuration' value='1.5'/>
       <fieldValue name='traceEnabled' value='true'/>
     </ProtoInstance>
-    <ProtoInstance DEF='H_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='H_Pose' name='MyHAnimPose'>
       <fieldValue name='name' value='H'/>
       <fieldValue name='enabled' value='false'/>
       <!-- <fieldValue name='loa' value='1'/> -->
@@ -233,7 +233,7 @@
       <fieldValue name='transitionDuration' value='1.4'/>
       <fieldValue name='traceEnabled' value='true'/>
     </ProtoInstance>
-    <ProtoInstance DEF='FaceLeft_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='FaceLeft_Pose' name='MyHAnimPose'>
       <fieldValue name='name' value='FaceLeft'/>
       <fieldValue name='enabled' value='true'/>
       <fieldValue name='parentHAnimHumanoid'>
@@ -248,7 +248,7 @@
       <fieldValue name='transitionDuration' value='1.1'/>
       <fieldValue name='traceEnabled' value='true'/>
     </ProtoInstance>
-    <ProtoInstance DEF='FaceRight_Pose' name='HAnimPose'>
+    <ProtoInstance DEF='FaceRight_Pose' name='MyHAnimPose'>
       <fieldValue name='name' value='FaceRight'/>
       <fieldValue name='enabled' value='true'/>
       <fieldValue name='parentHAnimHumanoid'>

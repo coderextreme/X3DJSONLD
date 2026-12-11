@@ -15,7 +15,7 @@
     <Viewpoint DEF="Joe_BackView" description="Scene_Back View" position="0 2.5 -3" orientation="0 1 0 3.14" centerOfRotation="0 1.5 0" />
     <Viewpoint DEF="Joe_TopView" description="Scene_Top View" position="0 3.5 0" orientation="1 0 0 -1.5708" centerOfRotation="0 1.5 0" />
     <Group DEF="Joe_Humanoid">
-      <HAnimHumanoid DEF="JoeHuman" version="">
+      <HAnimHumanoid DEF="JoeHuman" version="2.0">
         <HAnimJoint DEF="hanim_humanoid_root" containerField="skeleton" name="humanoid_root" translation="0.15315 0.019584 -0.22976" rotation="-1 0 0 0.040483" center="0 0.875 0">
 	  <HAnimSegment>
           <HAnimSite DEF="Joe_RootView1" name="RootFront">

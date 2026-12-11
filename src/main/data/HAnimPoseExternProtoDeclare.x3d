@@ -25,7 +25,7 @@
     <WorldInfo DEF='ModelInfo' info='"Design to illustrate a potential HAnimPose node"' title='HAnimPoseExternProtoDeclare'/>
     <Background skyColor='0.6 0.6 0.8'/>
     <NavigationInfo/>
-    <ExternProtoDeclare appinfo='Experimental node to assign joint values to a humanoid and assume a pose. Assumes that baseline HAnimHumanoid configuration must be I pose, which can be achieved by resetting every HAnimJoint to default values.' name='HAnimPose' url='"Filename.x3d#HAnimPose" "https://some.address.org/Filename.x3d#HAnimPose"'>
+    <ExternProtoDeclare appinfo='Experimental node to assign joint values to a humanoid and assume a pose. Assumes that baseline HAnimHumanoid configuration must be I pose, which can be achieved by resetting every HAnimJoint to default values.' name='MyHAnimPose' url='"Filename.x3d#MyHAnimPose" "https://some.address.org/Filename.x3d#MyHAnimPose"'>
       <field accessType='inputOutput' appinfo='HAnimHumanoid for this Pose to act upon' name='parentHAnimHumanoid' type='SFNode'/>
       <field accessType='inputOutput' appinfo='name of this pose' name='name' type='SFString'/>
       <field accessType='inputOutput' appinfo='joint values to apply to HAnimHumanoid' name='children' type='MFNode'>
