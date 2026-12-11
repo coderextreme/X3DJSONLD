@@ -161,7 +161,7 @@ absolute paths. Paths are relative to this folder.
   </target>
 
   <target name="ask-target" unless="target">
-    <input message="Target to run:" addproperty="target" validargs="ant2html,clojure,graalall,translate,x3djsail,x3djsonld"/>
+    <input message="Target to run:" addproperty="target" validargs="ant2html,clojure,createjson,graalall,runcastle,runjava,runjruby,runruby,runtidy,translate,x3djsail,x3djsonld"/>
   </target>
   <target name="run-target" depends="ask-target" description="Run -Dtarget=NAME (prompts if unset) on the selected files">
     <antcall target="${target}" inheritall="true" inheritrefs="true"/>
@@ -185,13 +185,67 @@ absolute paths. Paths are relative to this folder.
     <run-script script="clojure.sh"/>
   </target>
 
+  <!-- createjson.sh
+       depends=   : none
+       calls      : none
+       tools      : basename, dirname, grep, java, javac, ls, sed
+       files      : net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java, org.web3d.x3d -->
+  <target name="createjson" depends="init-selection" description="Runs createjson.sh  [-Dinput=PATTERN ...]">
+    <run-script script="createjson.sh"/>
+  </target>
+
   <!-- graalall.sh
        depends=   : none
        calls      : none
        tools      : cat, grep, java, net.claude.RunScript
-       files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, ../../../cp.txt -->
+       files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, ../../../cp.txt, RunScript.java -->
   <target name="graalall" depends="init-selection" description="Runs graalall.sh  [-Dinput=PATTERN ...]">
     <run-script script="graalall.sh"/>
+  </target>
+
+  <!-- runcastle.sh
+       depends=   : none
+       calls      : none
+       tools      : castle-model-converter (local: /home/yottzumm/Downloads/castle-model-viewer/castle-model-converter), grep, ls, sed
+       files      : none -->
+  <target name="runcastle" depends="init-selection" description="set -euo pipefail  [-Dinput=PATTERN ...]">
+    <run-script script="runcastle.sh"/>
+  </target>
+
+  <!-- runjava.sh
+       depends=   : none
+       calls      : none
+       tools      : basename, dirname, grep, java, javac, ls, sed
+       files      : ${BASE}.java, ${PACKAGE}/${BASE}.java, ../data/${BASE}.x3d, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="runjava" depends="init-selection" description="Runs runjava.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runjava.sh"/>
+  </target>
+
+  <!-- runjruby.sh
+       depends=   : none
+       calls      : runtidy
+       tools      : basename, dirname, grep, javac, ls, sed, tr
+       files      : ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="runjruby" depends="init-selection" description="Runs runjruby.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runjruby.sh"/>
+  </target>
+
+  <!-- runruby.sh
+       depends=   : none
+       calls      : runtidy
+       tools      : basename, dirname, grep, javac, ls, sed, tr
+       files      : ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+  <target name="runruby" depends="init-selection" description="Runs runruby.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runruby.sh"/>
+  </target>
+
+  <!-- runtidy.sh
+       depends=   : none
+       calls      : none
+       tools      : npx, sed
+       files      : none -->
+  <target name="runtidy" depends="init-selection" description="Runs runtidy.sh  [-Dinput=PATTERN ...]">
+    <run-script script="runtidy.sh"/>
   </target>
 
   <!-- translate.sh
@@ -206,7 +260,7 @@ absolute paths. Paths are relative to this folder.
   <!-- x3djsail.sh
        depends=   : none
        calls      : translate
-       tools      : 1, basename, cat, cp, dirname, find, grep, java, javac, ls, mkdir, mv, sed
+       tools      : 1, basename, cat, dirname, find, grep, java, javac, ls, mkdir, mv, sed
        files      : ${BASE}.java, ${BASE}.py, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java, node.js, org.web3d.x3d -->
   <target name="x3djsail" depends="init-selection" description="Runs x3djsail.sh  [-Dinput=PATTERN ...]">
     <run-script script="x3djsail.sh"/>
@@ -214,12 +268,12 @@ absolute paths. Paths are relative to this folder.
 
   <!-- x3djsonld.sh
        depends=   : none
-       calls      : clojure
-       tools      : 1, basename, cp, dirname, find, grep, java, javac, ls, mkdir, sed
-       files      : ${BASE}.java, ${BASE}.js, ${BASE}.py, ../data/${BASE}.x3d, ../node/xmldiff.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
+       calls      : clojure, runtidy
+       tools      : basename, dirname, find, grep, java, javac, ls, mkdir, sed, tr
+       files      : $/.js, $/.py, ${BASE}.java, ${BASE}.py, ${PACKAGE}/${BASE}.java, ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
   <target name="x3djsonld" depends="init-selection" description="Runs x3djsonld.sh  [-Dinput=PATTERN ...]">
     <run-script script="x3djsonld.sh"/>
   </target>
 
-  <target name="all" depends="ant2html,clojure,graalall,translate,x3djsail,x3djsonld" description="Run every script in dependency order"/>
+  <target name="all" depends="ant2html,clojure,createjson,graalall,runcastle,runjava,runjruby,runruby,runtidy,translate,x3djsail,x3djsonld" description="Run every script in dependency order"/>
 </project>
