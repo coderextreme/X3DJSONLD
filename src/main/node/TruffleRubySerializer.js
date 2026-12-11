@@ -138,7 +138,7 @@ TruffleRubySerializer.prototype = {
 				if (attrs.hasOwnProperty(a) && attrsa.nodeType == 2) {
 					if (attr === "containerField") {
 						if (method === "setShaders") {
-							method = "addShaders"
+							method = "addShaders";
 							addpre = "";
 						} else {
 							if (attrs[a].nodeValue === "joints" 
@@ -170,27 +170,27 @@ TruffleRubySerializer.prototype = {
 			addpre = "set";
 		}
 		if (addpre+method === "setPoses") {
-			method = "Child"
+			method = "Child";
 			addpre = "add";
 		}
 		if (addpre+method === "setJoints") {
-			method = "Joints"
+			method = "Joints";
 			addpre = "add";
 		}
 		if (addpre+method === "setViewpoints") {
-			method = "Viewpoints"
+			method = "Viewpoints";
 			addpre = "add";
 		}
 		if (addpre+method === "setSkeleton") {
-			method = "Skeleton"
+			method = "Skeleton";
 			addpre = "add";
 		}
 		if (addpre+method === "setSkin") {
-			method = "Skin"
+			method = "Skin";
 			addpre = "add";
 		}
 		if (element.nodeName === 'Transform' && addpre+method === "addSkin") {
-			method = "Child"
+			method = "Child";
 			addpre = "add";
 		}
 		if (addpre+method === "setValue") {                                                                                                      
@@ -198,45 +198,45 @@ TruffleRubySerializer.prototype = {
 			addpre = "add";
 		}
 		if (addpre+method === "setBack") {
-			method = "BackTexture"
+			method = "BackTexture";
 			addpre = "set";
 		}
 		if (addpre+method === "setFront") {
-			method = "FrontTexture"
+			method = "FrontTexture";
 			addpre = "set";
 		}
 		if (addpre+method === "setLeft") {
-			method = "LeftTexture"
+			method = "LeftTexture";
 			addpre = "set";
 		}
 		if (addpre+method === "setRight") {
-			method = "RightTexture"
+			method = "RightTexture";
 			addpre = "set";
 		}
 		if (addpre+method === "setTop") {
-			method = "TopTexture"
+			method = "TopTexture";
 			addpre = "set";
 		}
 		if (addpre+method === "setBottom") {
-			method = "BottomTexture"
+			method = "BottomTexture";
 			addpre = "set";
 		}
 		if (element.nodeName === 'Scene' && addpre+method === "setMetadata") {
-			method = "Metadata"
+			method = "Metadata";
 			addpre = "add";
 		}
 		/*
 		if (node.nodeName === 'MetadataSet' && addpre+method === "addValue") {
-			method = "Metadata"
+			method = "Metadata";
 			addpre = "set";
 		}
 		if (node.nodeName === 'MetadataString' && addpre+method === "addValue") {
-			method = "Metadata"
+			method = "Metadata";
 			addpre = "set";
 		}
 		*/
 		if (element.nodeName === 'HAnimHumanoid' && addpre+method === "addValue") {
-			method = "Metadata"
+			method = "Metadata";
 			addpre = "set";
 		}
 		if (element.nodeName === 'Shape' && addpre+method === "addValue") {
@@ -244,11 +244,11 @@ TruffleRubySerializer.prototype = {
 			addpre = "set";
 		}
 		if (node.nodeName === 'LayerSet' && addpre+method === "addChild") {
-			method = "LayerSet"
+			method = "LayerSet";
 			addpre = "add";
 		}
 		if (element.nodeName === "field" && addpre+method === "addJoints") {
-			method = "Child"
+			method = "Child";
 			addpre = "add";
 		}
 		return prepre+addpre+method;
@@ -458,17 +458,19 @@ TruffleRubySerializer.prototype = {
 				var y = node.nodeValue.
 					replace(/\\/g, '\\\\').
 					replace(/"/g, '\\"');
-				str += ("  ".repeat(n+2))+".addComments(CommentsBlock.new(\""+y.split("\n").join('\\n\"+\n\"')+"\"))\n";
+				str += ("    ".repeat(n))+".addComments(CommentsBlock.new(\""+y.split("\n").join('\\n\"+\n\"')+"\"))\n";
 				if (y !== node.nodeValue) {
 					// console.error("Java Comment Replacing "+node.nodeValue+" with "+y);
 				}
 			} else if (element.childNodes.hasOwnProperty(cn) && node.nodeType == 4) {
-				str += "\n"+("  ".repeat(n))+".setSourceCode(\""+node.nodeValue.split(/[\r\n][\r\n]?/).map(function(x) {
+				str += ("    ".repeat(n))+".setSourceCode(\""+node.nodeValue.split(/\r?\n/).map(function(x) {
 					return x.
 					        replace(/\\/g, '\\\\').
 						replace(/"/g, '\\"')
 					;
-					}).join('\\n\"+\n\"')+'")';
+					// }).join('\\n\"+\n\"')+'")';
+					}).join('\n')+'")';
+					// }).join('\n')+'\n"';
 					/*
 				str += ("  ".repeat(n+2))+'.setSourceCode "'+node.nodeValue.split(/\r?\n/).map(function(x) {
 					return x.
