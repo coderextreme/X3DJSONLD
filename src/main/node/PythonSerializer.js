@@ -597,7 +597,7 @@ PythonSerializer.prototype = {
 						.replace(/\\n/g, "\\\\n")
 						*/
 					;
-					}).join('\\n\"+\n\"')+"'''\n";
+					}).join('\n')+"'''\n";
 			}
 	        		
 		}

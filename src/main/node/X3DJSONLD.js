@@ -314,6 +314,9 @@ CreateElement : function(xmlDoc, key, x3djsonNS, containerField) {
 		    containerField !== 'coord') {
 
 			X3DJSONLD.elementSetAttribute(child, 'containerField', containerField);
+		} else if (containerField === "parts") { // TODO I don't know why I need this
+			console.error("containerField", containerField);
+			X3DJSONLD.elementSetAttribute(child, 'containerField', containerField);
 		}
 	}
 	return child;
