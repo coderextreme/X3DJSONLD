@@ -129,8 +129,128 @@ const X3D_DEFAULT_VALUE = {
 /* Tokenizer with 1-based Line & Column Tracking                              */
 /* -------------------------------------------------------------------------- */
 
+/* -------------------------------------------------------------------------- */
+/* Variadic desugaring: rest parameters / `arguments` / spread call args      */
+/* -------------------------------------------------------------------------- */
+
+const astMentionsIdent = (node, name) => {
+	if (!node || typeof node !== "object") return false;
+	if (Array.isArray(node)) return node.some((c) => astMentionsIdent(c, name));
+	if (node.type === "Identifier" && node.name === name) return true;
+	return Object.values(node).some((c) => astMentionsIdent(c, name));
+};
+
+/**
+ * `const f = function (a) {...}` / `var f = (a) => {...}` at top level behave
+ * like function declarations for our purposes (called by name).  Hoisting
+ * them lets the normal function pipeline handle them instead of being
+ * skipped as unsupported "Browser/DOM initializers".
+ */
+function hoistFunctionExpressions(ast) {
+	const out = [];
+	for (const stmt of ast.body) {
+		if (
+			stmt.type === "VarDecl" &&
+			stmt.decls.length > 0 &&
+			stmt.decls.every((d) => d.init && d.init.type === "FunctionExpr")
+		) {
+			for (const d of stmt.decls) {
+				out.push({
+					type: "FunctionDecl",
+					name: d.name,
+					params: d.init.params,
+					rest: d.init.rest,
+					body: d.init.body
+				});
+			}
+		} else {
+			out.push(stmt);
+		}
+	}
+	ast.body = out;
+	return ast;
+}
+
+/**
+ * Pascal has no varargs, but Browser.print already lowers to the variadic
+ * WriteLn, so a function that only forwards its rest parameters to another
+ * call (function LOG(...a){ Browser.print('x', ...a); }) is inlined at every
+ * call site and its declaration removed.  Anything else is a clear error.
+ */
+function desugarVariadics(ast, scriptLabel) {
+	const forwarders = new Map();
+	const keep = [];
+	for (const stmt of ast.body) {
+		if (stmt.type !== "FunctionDecl") {
+			keep.push(stmt);
+			continue;
+		}
+		const restName = stmt.rest || (astMentionsIdent(stmt.body, "arguments") ? "arguments" : null);
+		if (!restName) {
+			keep.push(stmt);
+			continue;
+		}
+		const fail = (why) => {
+			throw new Error(
+				"JS2Pas: " + scriptLabel + ": function " + stmt.name + " uses " +
+				(stmt.rest ? "a rest parameter" : "`arguments`") + " but " + why +
+				" (only pure forwarders like function f(...a){ Browser.print('x', ...a); } are supported)"
+			);
+		};
+		if (stmt.params.length > 0) fail("also has fixed parameters");
+		const stmts = stmt.body.body.filter((x) => x.type !== "Empty");
+		if (stmts.length !== 1 || stmts[0].type !== "ExprStmt" || stmts[0].expr.type !== "Call") {
+			fail("its body is not a single forwarding call");
+		}
+		const call = stmts[0].expr;
+		const spreads = call.args.filter((a) => a.type === "Spread");
+		if (
+			spreads.length !== 1 ||
+			spreads[0].argument.type !== "Identifier" ||
+			spreads[0].argument.name !== restName ||
+			call.args.some((a) => a.type !== "Spread" && astMentionsIdent(a, restName))
+		) {
+			fail("the forwarding call does not spread exactly " + restName);
+		}
+		forwarders.set(stmt.name, call);
+	}
+	ast.body = keep;
+
+	const clone = (n) => JSON.parse(JSON.stringify(n));
+	const rewrite = (node) => {
+		if (!node || typeof node !== "object") return node;
+		if (Array.isArray(node)) {
+			for (let i = 0; i < node.length; i++) node[i] = rewrite(node[i]);
+			return node;
+		}
+		for (const k of Object.keys(node)) node[k] = rewrite(node[k]);
+		if (node.type === "Call" && node.callee && node.callee.type === "Identifier" && forwarders.has(node.callee.name)) {
+			const tmpl = forwarders.get(node.callee.name);
+			const args = [];
+			for (const a of tmpl.args) {
+				if (a.type === "Spread") args.push(...node.args.map(clone));
+				else args.push(clone(a));
+			}
+			return { type: "Call", callee: clone(tmpl.callee), args };
+		}
+		return node;
+	};
+	rewrite(ast);
+
+	const stray = (node) => {
+		if (!node || typeof node !== "object") return;
+		if (Array.isArray(node)) return node.forEach(stray);
+		if (node.type === "Spread") {
+			throw new Error("JS2Pas: " + scriptLabel + ": spread (...) is only supported when forwarding a rest parameter / `arguments`");
+		}
+		Object.values(node).forEach(stray);
+	};
+	stray(ast);
+	return ast;
+}
+
 const MULTI_OPS = [
-	"===", "!==", ">>>=", ">>>", "<<=", ">>=",
+	"...", "===", "!==", ">>>=", ">>>", "<<=", ">>=",
 	"==", "!=", "<=", ">=", "&&", "||",
 	"++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "=>"
 ];
@@ -177,6 +297,68 @@ function tokenize(source, lineOffset = 0) {
 				throw new Error("JS2Pas lex error at line " + startLine + ", col " + startCol + ": unterminated block comment");
 			}
 			advance(2);
+			continue;
+		}
+		if (ch === "`") {
+			const startLine = line;
+			const startCol = col;
+			const parts = [];
+			let cur = "";
+			advance(1);
+			while (i < n && source[i] !== "`") {
+				if (source[i] === "\\" && i + 1 < n) {
+					const esc = source[i + 1];
+					if (esc === "n") cur += "\n";
+					else if (esc === "r") cur += "\r";
+					else if (esc === "t") cur += "\t";
+					else cur += esc;
+					advance(2);
+				} else if (source[i] === "$" && source[i + 1] === "{") {
+					if (cur !== "") { parts.push({ str: cur }); cur = ""; }
+					advance(2);
+					const eLine = line;
+					const eCol = col;
+					let depth = 1;
+					let expr = "";
+					while (i < n && depth > 0) {
+						const c = source[i];
+						if (c === "'" || c === '"' || c === "`") {
+							// copy a nested string/template verbatim
+							const q = c;
+							expr += c;
+							advance(1);
+							while (i < n && source[i] !== q) {
+								if (source[i] === "\\" && i + 1 < n) { expr += source[i]; advance(1); }
+								expr += source[i];
+								advance(1);
+							}
+							if (i < n) { expr += source[i]; advance(1); }
+							continue;
+						}
+						if (c === "{") depth++;
+						else if (c === "}") {
+							depth--;
+							if (depth === 0) break;
+						}
+						expr += c;
+						advance(1);
+					}
+					if (i >= n) {
+						throw new Error("JS2Pas lex error at line " + startLine + ", col " + startCol + ": unterminated ${...} in template literal");
+					}
+					advance(1); // closing }
+					parts.push({ expr, line: eLine, col: eCol });
+				} else {
+					cur += source[i];
+					advance(1);
+				}
+			}
+			if (i >= n) {
+				throw new Error("JS2Pas lex error at line " + startLine + ", col " + startCol + ": unterminated template literal");
+			}
+			advance(1);
+			if (cur !== "" || parts.length === 0) parts.push({ str: cur });
+			tokens.push({ type: "template", parts, line: startLine, col: startCol });
 			continue;
 		}
 		if (ch === "'" || ch === '"') {
@@ -392,15 +574,9 @@ Parser.prototype = {
 	parseFunctionDecl: function () {
 		this.expect("ident", "function");
 		const name = this.expect("ident").value;
-		this.expect("punct", "(");
-		const params = [];
-		while (!(this.peek().type === "punct" && this.peek().value === ")")) {
-			params.push(this.expect("ident").value);
-			if (!this.match("punct", ",")) break;
-		}
-		this.expect("punct", ")");
+		const { params, rest } = this.parseParamList();
 		const body = this.parseBlock();
-		return { type: "FunctionDecl", name, params, body };
+		return { type: "FunctionDecl", name, params, rest, body };
 	},
 
 	parseVarDecl: function (consumeSemi) {
@@ -591,7 +767,50 @@ Parser.prototype = {
 		return expr;
 	},
 
+	// True when the tokens at the cursor start an arrow function:
+	//   x => ...      (x) => ...      () => ...      (a, ...r) => ...
+	isArrowAhead: function () {
+		const t0 = this.peek();
+		const isArrow = (t) => t.type === "punct" && t.value === "=>";
+		if (t0.type === "ident" && isArrow(this.peek(1))) return true;
+		if (t0.type === "punct" && t0.value === "(") {
+			let depth = 0;
+			for (let i = 0; ; i++) {
+				const t = this.peek(i);
+				if (t.type === "eof") return false;
+				if (t.type === "punct" && t.value === "(") depth++;
+				else if (t.type === "punct" && t.value === ")") {
+					depth--;
+					if (depth === 0) return isArrow(this.peek(i + 1));
+				}
+			}
+		}
+		return false;
+	},
+
+	// Arrow functions become FunctionExpr nodes (same as `function () {}`),
+	// so downstream code treats them identically.  Expression bodies are
+	// wrapped as { return <expr>; }.
+	parseArrow: function () {
+		let params = [];
+		let rest = null;
+		if (this.peek().type === "ident") {
+			params = [this.consume().value];
+		} else {
+			({ params, rest } = this.parseParamList());
+		}
+		this.expect("punct", "=>");
+		let body;
+		if (this.peek().type === "punct" && this.peek().value === "{") {
+			body = this.parseBlock();
+		} else {
+			body = { type: "Block", body: [{ type: "Return", arg: this.parseAssignment() }] };
+		}
+		return { type: "FunctionExpr", name: null, params, rest, body, arrow: true };
+	},
+
 	parseAssignment: function () {
+		if (this.isArrowAhead()) return this.parseArrow();
 		const left = this.parseConditional();
 		const t = this.peek();
 		if (
@@ -749,9 +968,31 @@ Parser.prototype = {
 		return expr;
 	},
 
+	// Parses "( a, b, ...rest )" including both parentheses.
+	parseParamList: function () {
+		this.expect("punct", "(");
+		const params = [];
+		let rest = null;
+		while (!(this.peek().type === "punct" && this.peek().value === ")")) {
+			if (this.match("punct", "...")) {
+				rest = this.expect("ident").value;
+				break; // rest parameter must be last
+			}
+			params.push(this.expect("ident").value);
+			if (!this.match("punct", ",")) break;
+		}
+		this.expect("punct", ")");
+		return { params, rest };
+	},
+
 	parseArgList: function () {
 		const args = [];
 		while (!(this.peek().type === "punct" && this.peek().value === ")")) {
+			if (this.match("punct", "...")) {
+				args.push({ type: "Spread", argument: this.parseAssignment() });
+				if (!this.match("punct", ",")) break;
+				continue;
+			}
 			args.push(this.parseAssignment());
 			if (!this.match("punct", ",")) break;
 		}
@@ -789,20 +1030,36 @@ Parser.prototype = {
 			this.consume();
 			return { type: "Literal", kind: "string", value: t.value };
 		}
+		if (t.type === "template") {
+			this.consume();
+			const strLit = (v) => ({ type: "Literal", kind: "string", value: v });
+			let result = null;
+			for (const part of t.parts) {
+				let node;
+				if (part.expr !== undefined) {
+					const sub = new Parser(tokenize(part.expr, part.line - 1), this.rawLines, this.scriptLabel);
+					node = sub.parseExpression();
+					if (sub.peek().type !== "eof") sub.expect("eof");
+				} else {
+					node = strLit(part.str);
+				}
+				if (result === null) {
+					// start with "" so a leading ${expr} is still string-coerced
+					result = part.expr !== undefined ? { type: "Binary", op: "+", left: strLit(""), right: node } : node;
+				} else {
+					result = { type: "Binary", op: "+", left: result, right: node };
+				}
+			}
+			return result || strLit("");
+		}
 		if (t.type === "ident") {
 			if (t.value === "function") {
 				this.consume();
 				let name = null;
 				if (this.peek().type === "ident") name = this.consume().value;
-				this.expect("punct", "(");
-				const params = [];
-				while (!(this.peek().type === "punct" && this.peek().value === ")")) {
-					params.push(this.expect("ident").value);
-					if (!this.match("punct", ",")) break;
-				}
-				this.expect("punct", ")");
+				const { params, rest } = this.parseParamList();
 				const body = this.parseBlock();
-				return { type: "FunctionExpr", name, params, body };
+				return { type: "FunctionExpr", name, params, rest, body };
 			}
 			this.consume();
 			if (t.value === "true") return { type: "Literal", kind: "boolean", value: true };
@@ -873,9 +1130,31 @@ function getRootIdent(expr) {
 	return null;
 }
 
+const SCENE_API_CALLS = new Set(["createNode", "getNamedNode", "addNamedNode"]);
+
+// Browser.currentScene.createNode(...) / getNamedNode(...) / addNamedNode(...)
+function isSceneCall(node) {
+	return !!(
+		node &&
+		node.type === "Call" &&
+		node.callee &&
+		node.callee.type === "Member" &&
+		SCENE_API_CALLS.has(node.callee.property) &&
+		node.callee.object &&
+		node.callee.object.type === "Member" &&
+		node.callee.object.property === "currentScene" &&
+		node.callee.object.object &&
+		node.callee.object.object.type === "Identifier" &&
+		node.callee.object.object.name === "Browser"
+	);
+}
+
 function isUnsupportedBrowserDomExpr(node, skippedVars) {
 	if (!node || typeof node !== "object") return false;
 	if (node.type === "FunctionExpr") return true;
+	if (isSceneCall(node)) {
+		return node.args.some((a) => isUnsupportedBrowserDomExpr(a, skippedVars));
+	}
 	if (
 		node.type === "Identifier" &&
 		(node.name === "Browser" || (skippedVars && skippedVars.has(node.name)))
@@ -1107,7 +1386,7 @@ export function convertECMAScriptToPascal(source, options = {}) {
 	const rawLines = String(source || "").split(/\r?\n/);
 	const { code: cleanSource, lineOffset } = stripScriptProtocol(source);
 	const tokens = tokenize(cleanSource, lineOffset);
-	const ast = new Parser(tokens, rawLines, scriptLabel).parseProgram();
+	const ast = desugarVariadics(hoistFunctionExpressions(new Parser(tokens, rawLines, scriptLabel).parseProgram()), scriptLabel);
 
 	const fieldMap = new Map();
 	for (const f of fields) {
@@ -1508,6 +1787,7 @@ export function convertECMAScriptToPascal(source, options = {}) {
 
 	const inferPascalType = (expr, localScope, curParamTypeMap) => {
 		if (!expr || !expr.type) return "Single";
+		if (isSceneCall(expr)) return "TX3DNode";
 		if (expr.type === "Literal") {
 			if (expr.kind === "boolean") return "Boolean";
 			if (expr.kind === "string") return "String";
@@ -2413,6 +2693,8 @@ export function convertECMAScriptToPascal(source, options = {}) {
 	}
 
 	const usedSendHelpers = new Set();
+	const createNodeNames = new Set(); // literal node type names passed to createNode()
+	let usesSceneNames = false; // needs FScene + named-node registry in the class
 	let currentReturnType = null;
 
 	const toBoolCode = (expr, code, localScope, curParamTypeMap) => {
@@ -2956,6 +3238,52 @@ export function convertECMAScriptToPascal(source, options = {}) {
 							return args[idx];
 						})
 						.join(", ");
+				if (isSceneCall(expr)) {
+					const m = c.property;
+					if (m === "createNode") {
+						if (expr.args[0] && expr.args[0].type === "Literal" && expr.args[0].kind === "string") {
+							createNodeNames.add(expr.args[0].value);
+						}
+						usedSendHelpers.add("X3DCreateNode");
+						return "X3DCreateNode(" + args[0] + ")";
+					}
+					if (m === "getNamedNode") {
+						usesSceneNames = true;
+						usedSendHelpers.add("X3DGetNamedNode");
+						return "X3DGetNamedNode(" + args[0] + ")";
+					}
+					if (m === "addNamedNode") {
+						usesSceneNames = true;
+						usedSendHelpers.add("X3DAddNamedNode");
+						return "X3DAddNamedNode(" + args[0] + ", " + args[1] + ")";
+					}
+				}
+				if (
+					c &&
+					c.type === "Member" &&
+					c.property === "push" &&
+					c.object &&
+					c.object.type === "Member" &&
+					inferPascalType(c.object.object, localScope, curParamTypeMap) === "TX3DNode"
+				) {
+					// parent.children.push(child)  ->  X3DPushNode(parent, 'children', child)
+					const parentCode = emitExpr(c.object.object, localScope, curParamMap, curParamTypeMap, fx);
+					usedSendHelpers.add("X3DPushNode");
+					return (
+						"X3DPushNode(" + parentCode + ", " + escapePascalString(c.object.property) + ", " + args[0] + ")"
+					);
+				}
+				if (
+					c &&
+					c.type === "Member" &&
+					c.property === "from" &&
+					c.object &&
+					c.object.type === "Identifier" &&
+					c.object.name === "Array" &&
+					args.length === 1
+				) {
+					return args[0]; // Array.from(x): a copy is semantically a no-op here
+				}
 				if (c && c.type === "Member") {
 					if (c.object && c.object.type === "Identifier" && c.object.name === "Math") {
 						const mathMap = {
@@ -4187,6 +4515,86 @@ export function convertECMAScriptToPascal(source, options = {}) {
 	const mfNodeArrType = mfDeclTypeMap["array of TX3DNode"];
 
 	const sendHelperDefs = {
+		X3DCreateNode: {
+			decl: "function X3DCreateNode(const AName: String): TX3DNode;",
+			get impl() {
+				const names = [...createNodeNames];
+				const lines = [
+					"function " + className + ".X3DCreateNode(const AName: String): TX3DNode;",
+					"begin"
+				];
+				names.forEach((n, i) => {
+					lines.push(
+						"  " + (i === 0 ? "" : "else ") + "if AName = " + escapePascalString(n) + " then Result := T" + n + "Node.Create"
+					);
+				});
+				lines.push(
+					(names.length ? "  else " : "  ") +
+						"raise Exception.Create('createNode: unsupported node type ' + AName);"
+				);
+				lines.push("end;", "");
+				return lines;
+			}
+		},
+		X3DAddNamedNode: {
+			decl: "procedure X3DAddNamedNode(const AName: String; const ANode: TX3DNode);",
+			impl: [
+				"procedure " + className + ".X3DAddNamedNode(const AName: String; const ANode: TX3DNode);",
+				"var",
+				"  _i: Integer;",
+				"begin",
+				"  if ANode = nil then Exit;",
+				"  ANode.X3DName := AName;",
+				"  for _i := 0 to High(FNamedKeys) do",
+				"    if FNamedKeys[_i] = AName then",
+				"    begin",
+				"      FNamedNodes[_i] := ANode;",
+				"      Exit;",
+				"    end;",
+				"  SetLength(FNamedKeys, Length(FNamedKeys) + 1);",
+				"  SetLength(FNamedNodes, Length(FNamedNodes) + 1);",
+				"  FNamedKeys[High(FNamedKeys)] := AName;",
+				"  FNamedNodes[High(FNamedNodes)] := ANode;",
+				"end;",
+				""
+			]
+		},
+		X3DGetNamedNode: {
+			decl: "function X3DGetNamedNode(const AName: String): TX3DNode;",
+			impl: [
+				"function " + className + ".X3DGetNamedNode(const AName: String): TX3DNode;",
+				"var",
+				"  _i: Integer;",
+				"begin",
+				"  Result := nil;",
+				"  for _i := 0 to High(FNamedKeys) do",
+				"    if FNamedKeys[_i] = AName then Exit(FNamedNodes[_i]);",
+				"  if (FScene <> nil) and (FScene.RootNode <> nil) then",
+				"    Result := FScene.RootNode.FindNode(AName);",
+				"  { JS getNamedNode throws when the name is unknown; scripts rely on try/catch around it }",
+				"  if Result = nil then",
+				"    raise Exception.Create('getNamedNode: no node named ' + AName);",
+				"end;",
+				""
+			]
+		},
+		X3DPushNode: {
+			decl: "procedure X3DPushNode(const Parent: TX3DNode; const FieldName: String; const Child: TX3DNode);",
+			impl: [
+				"procedure " + className + ".X3DPushNode(const Parent: TX3DNode; const FieldName: String; const Child: TX3DNode);",
+				"var",
+				"  FOE: TX3DFieldOrEvent;",
+				"begin",
+				"  if (Parent = nil) or (Child = nil) then Exit;",
+				"  FOE := Parent.FieldOrEvent(FieldName);",
+				"  if FOE is TMFNode then",
+				"    TMFNode(FOE).Add(Child)",
+				"  else if FOE is TSFNode then",
+				"    TSFNode(FOE).Value := Child;",
+				"end;",
+				""
+			]
+		},
 		FloatArrayToInt32Array: {
 			usesArrayType: "array of Int32",
 			decl: "function FloatArrayToInt32Array(const A: array of Single): " + mfInt32ArrType + ";",
@@ -5731,6 +6139,12 @@ export function convertECMAScriptToPascal(source, options = {}) {
 		typeAliasDecls.push(mfDeclTypeMap[arrType] + " = " + arrType + ";");
 	}
 
+	if (usesSceneNames) {
+		classFields.push("FScene: TCastleSceneCore;");
+		classFields.push("FNamedKeys: array of String;");
+		classFields.push("FNamedNodes: array of TX3DNode;");
+	}
+
 	const classInterface = [
 		...typeAliasDecls,
 		...recordDecls,
@@ -5819,6 +6233,7 @@ export function convertECMAScriptToPascal(source, options = {}) {
 		...helperImpls,
 		"procedure " + className + ".RegisterHandlers(const Scene: TCastleSceneCore);",
 		"begin",
+		...(usesSceneNames ? ["  FScene := Scene;"] : []),
 		...registerLines,
 		"end;",
 		"",

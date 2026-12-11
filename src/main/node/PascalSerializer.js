@@ -78,6 +78,13 @@ const sanitizeIdentifier = function (name) {
 	return id;
 };
 
+const escapeCastleScript = function (str) {
+	return str
+		.split(/\n/)
+		.map(escapePascalString)
+		.join(" + LineEnding +\n  ");
+};
+
 const escapePascalString = function (str) {
 	return "'" + String(str).replace(/'/g, "''") + "'";
 };
@@ -836,6 +843,9 @@ PascalSerializer.prototype = {
 				trail = "";
 				MFLead = "";
 				MFTrail = "";
+			} else if (attr === "url" && values[0].startsWith("castlescript:")) {
+				let cs  = MFLead + values.map(escapeCastleScript) + MFTrail;
+				return cs;
 			} else {
 				MFLead = "([";
 				MFTrail = "])";

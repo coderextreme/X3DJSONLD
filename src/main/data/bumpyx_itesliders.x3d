@@ -138,7 +138,7 @@
 	</Shape>
         </Transform>
       </Transform>
-      <Script type="module" DEF="OrbitScript">
+      <Script DEF="OrbitScript">
             <field accessType="inputOutput" name="coordinates" type="MFVec3f"/>
             <field accessType="outputOnly" name="coordIndexes" type="MFInt32"/>
 	    <field name='a' type='SFFloat' accessType='inputOutput' value='10'></field>
@@ -148,6 +148,7 @@
 	    <field name='pdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
 	    <field name='tdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
 <![CDATA[ecmascript:
+
 function initialize() {
      var resolution = 300;
      var theta = 0.0;
@@ -254,7 +255,7 @@ function initialize() {
 		  </Transform>
 		</Transform>
 	      </Transform>
-	      <Script type="module" DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
+	      <Script DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
 		  <field accessType='inputOutput' name='protoScale' type='SFFloat'/>
 		  <field accessType='inputOutput' name='petNames' type='MFString'/>
 		  <field accessType='inputOutput' name='protoParameterName' type='SFString'/>
@@ -271,10 +272,8 @@ function initialize() {
 				</IS>
 <![CDATA[ecmascript:
 var x3duser;
+
 class Sessions {
-	static LOG () {
-	    console.log('SESSIONS', ...arguments);
-	}
 	get user() {
 	    return this._user;
 	}
@@ -303,7 +302,7 @@ class Sessions {
 					var sessionname = session['Session Petname'];
 					var socket = this._user._sockets[sessionname];
 					if (socket) {
-						Sessions.LOG("Loading", UserGlobalSessions);
+						Browser.println("Loading", UserGlobalSessions);
 						socket.emit('clientsessions', UserGlobalSessions);
 					}
 					callback(sessionname, session, this);
@@ -341,7 +340,7 @@ class Sessions {
 			this.operateOnSessions(function (sessionname, session, user) {
 				var socket = this._user._sockets[sessionname];
 				if (socket) {
-					Sessions.LOG("Loading", UserGlobalSessions);
+					Browser.println("Loading", UserGlobalSessions);
 					socket.emit('clientsessions', UserGlobalSessions);
 				}
 			});
@@ -350,14 +349,14 @@ class Sessions {
 			return UserGlobalSessions;
 		/*
 		} catch (e) {
-			Sessions.LOG(e);
+			Browser.println(e);
 		}
 		*/
 	}
 	disconnect() {
 	    // try {
 		for (var sn in this._sockets) {
-			Sessions.LOG("disconnecting "+sn);
+			Browser.println("disconnecting "+sn);
 			var socket = this._sockets[sn];
 			if (socket !== null) {
 				socket.disconnect();
@@ -367,7 +366,7 @@ class Sessions {
 		this._sockets = {};
 		/*
             } catch (e) {
-		    Sessions.LOG(e);
+		    Browser.println(e);
 		    alert(e);
 	    }
 	    */
@@ -375,7 +374,7 @@ class Sessions {
 	reconnect() {
 		'use strict';
 		// try {
-			Sessions.LOG("Reconnecting");
+			Browser.println("Reconnecting");
 			var username = $('#username').val();
 			while (username.trim() === "") {
 				username = prompt("Please specify a username:");
@@ -394,12 +393,12 @@ class Sessions {
 								maxHttpBufferSize: 1e8, pingTimeout: 60000,
 								transports: [ "polling" ]
 							});
-							Sessions.LOG('Connected to remote scene server', sessionlink);
+							Browser.println('Connected to remote scene server', sessionlink);
 						} catch (e) {
-							Sessions.LOG(e);
+							Browser.println(e);
 						}
 					} else {
-						// Sessions.LOG('Session Link must be specificed in Session Description for scene collaboration');
+						// Browser.println('Session Link must be specificed in Session Description for scene collaboration');
 					}
 					if (socket === null || typeof socket === 'undefined') {
 					     // if all else fails, connect back to same host
@@ -408,9 +407,9 @@ class Sessions {
 							maxHttpBufferSize: 1e8, pingTimeout: 60000,
 							transports: [ "polling" ]
 						});
-						Sessions.LOG('Connected to chat server');
+						Browser.println('Connected to chat server');
 					    } catch (e) {
-						Sessions.LOG(e);
+						Browser.println(e);
 					    }
 					}
 					if (socket === null || typeof socket === 'undefined') {
@@ -420,9 +419,9 @@ class Sessions {
 							maxHttpBufferSize: 1e8, pingTimeout: 60000,
 							transports: [ "polling" ]
 						});
-						Sessions.LOG('Connected to chat server');
+						Browser.println('Connected to chat server');
 					    } catch (e) {
-						Sessions.LOG(e);
+						Browser.println(e);
 					    }
 					}
 					if (socket === null || typeof socket === 'undefined') {
@@ -432,9 +431,9 @@ class Sessions {
 							maxHttpBufferSize: 1e8, pingTimeout: 60000,
 							transports: [ "websocket" ]
 						});
-						Sessions.LOG('Connected to chat server');
+						Browser.println('Connected to chat server');
 					    } catch (e) {
-						Sessions.LOG(e);
+						Browser.println(e);
 					    }
 					}
 					if (socket !== null) {
@@ -451,13 +450,13 @@ class Sessions {
 						socket.emit('clientactivename', username);
 						// socket.emit('clientmove', [0,0,0], [0,0,0]);
 					} else {
-						Sessions.LOG("Couldn't connect to", sessionlink);
+						Browser.println("Couldn't connect to", sessionlink);
 					}
 				}
 			});
 		/*
 		} catch (e) {
-			Sessions.LOG("ERROR RECONNECTING", e);
+			Browser.println("ERROR RECONNECTING", e);
 		}
 		*/
 	}
@@ -465,7 +464,7 @@ class Sessions {
 		var oldsession = $('#session').val();
 		$('#session').empty();
 		var sessions = msg;
-		// HTMLUser.LOG(sessions);
+		// Browser.println(sessions);
 		var noop = $("<option>", {
 		  value: "common room",
 		  text: "common room"
@@ -477,7 +476,7 @@ class Sessions {
 		for (var g in sessions) {
 		    if (sessions.hasOwnProperty(g) && parseInt(g, 10) >= 0) {
 			var session = sessions[g];
-			// HTMLUser.LOG(session);
+			// Browser.println(session);
 			var option = $("<option>", {
 			  value: session['Session Token'],
 			  text: session['Session Petname'] 
@@ -491,7 +490,7 @@ class Sessions {
 	}
 	html_servermessage (msg) {
 		$('#messages').append($('<li>').text(msg));
-		HTMLUser.LOG("message from server", msg);
+		Browser.println("message from server", msg);
 		scrollToBottom();
 	}
 	serverpeers(msg) {
@@ -526,19 +525,12 @@ class Sessions {
 
 var usersessions = new Sessions();
 
-function LOG () {
-    Browser.print('X3D Scene', ...arguments);
-}
-
 hAnimJoints = {};
 linksShapes = {};
 nodes = [];
 
 
 class X3DUser {
-	static LOG () {
-	    Browser.print('X3D Browser', ...arguments);
-	}
 	get sockets() {
 	    return this._sockets;
 	}
@@ -582,7 +574,7 @@ class X3DUser {
 			$('#sessionjson').val(JSON.stringify(UserGlobalSessions, null, 2));
 			return UserGlobalSessions;
 		} catch (e) {
-			X3DUser.LOG(e);
+			Browser.println(e);
 		}
 	}
 	loadX3D(selector, x3d) {
@@ -595,14 +587,14 @@ class X3DUser {
 					   Browser.replaceWorld(importedScene);
 			       })
 			       .catch(function(error) {
-				 	   X3DUser.LOG('Error importing X3D scene:', error);
+				 	   Browser.println('Error importing X3D scene:', error);
 			       });
 			} else {
 				alert("X_ITE could not replaceWorld in loadX3D()");
-				X3DUser.LOG("X_ITE could not replaceWorld in loadX3D()", selector, x3d);
+				Browser.println("X_ITE could not replaceWorld in loadX3D()", selector, x3d);
 			}
 		} catch (e) {
-			X3DUser.LOG(e);
+			Browser.println(e);
 		}
 	}
 
@@ -612,21 +604,21 @@ class X3DUser {
 				   // Import the X3D scene and handle the Promise
 				   Browser.loadURL(new X3D.MFString (url))
 				       .then(() => {
-					       X3DUser.LOG('Success importing URL:', url);
+					       Browser.println('Success importing URL:', url);
 					   })
 					   .catch(function(error) {
-					       X3DUser.LOG('Error importing URL:', error);
+					       Browser.println('Error importing URL:', error);
 					   });
 			} else {
-				X3DUser.LOG("X_ITE could not load URL in loadURL()", selector, url);
+				Browser.println("X_ITE could not load URL in loadURL()", selector, url);
 			}
 		} catch (e) {
-			X3DUser.LOG(e);
+			Browser.println(e);
 		}
 	}
 	serverpublish(msg) {
 		x3duser = new X3DUser(usersessions);
-		X3DUser.LOG("Receiving publish", msg);
+		Browser.println("Receiving publish", msg);
 		if (msg[0].startsWith("http://") || msg[0].startsWith("https://")) {
 			x3duser.loadURL("#scene", msg[0]);
 		} else {
@@ -649,38 +641,38 @@ class X3DUser {
 
 const x3d_serverupdate =  function (usernumber, position, orientation, allowedToken) {
     'use strict';
-    X3DUser.LOG("Called x3d_serverupdate with", usernumber, position, orientation, allowedToken);
-    X3DUser.LOG("Relevant extra info", allowedToken, token_test(allowedToken));
+    Browser.println("Called x3d_serverupdate with", usernumber, position, orientation, allowedToken);
+    Browser.println("Relevant extra info", allowedToken, token_test(allowedToken));
     if (position !== null && orientation !== null && token_test(allowedToken) && position[0] ===  protoParameterName) {
         orientation[0] = parseFloat(orientation[0]);
         var ps = Browser.currentScene.getNamedNode("protoSensor");
         var t = Browser.currentScene.getNamedNode("protoTransform");
         var txt = Browser.currentScene.getNamedNode("protoText");
         if (shader) {
-            X3DUser.LOG("old", shader.getField(protoParameterName).getValue());
+            Browser.println("old", shader.getField(protoParameterName).getValue());
             shader.getField(protoParameterName).setValue(orientation[0] * protoScale);
-            X3DUser.LOG("new", shader.getField(protoParameterName).getValue());
+            Browser.println("new", shader.getField(protoParameterName).getValue());
         } else {
-            X3DUser.LOG('ComposedShader not found');
+            Browser.println('ComposedShader not found');
         }
         if (txt) {
             var stringField = txt.getField("string");
-            X3DUser.LOG("old", stringField.getValue());
+            Browser.println("old", stringField.getValue());
             var label = protoParameterName;
             stringField.setValue(new MFString(label+"="+(orientation[0] * protoScale).toFixed(2)));
-            X3DUser.LOG("new", stringField.getValue());
+            Browser.println("new", stringField.getValue());
         } else {
-            X3DUser.LOG('ComposedShader not found');
+            Browser.println('ComposedShader not found');
         }
         if (ps) {
             ps.offset = new SFVec3f(orientation[0], ps.offset[1], ps.offset[2]);
         } else {
-            X3DUser.LOG("Not found protoSensor");
+            Browser.println("Not found protoSensor");
         }
         if (t) {
             t.translation = new SFVec3f(orientation[0], t.translation[1], t.translation[2]);
         } else {
-            X3DUser.LOG("Not found protoTransform");
+            Browser.println("Not found protoTransform");
         }
     }
 };
@@ -689,7 +681,7 @@ const reconnect = function (x3duser) {
     'use strict';
 	try {
 	        x3duser._sockets = x3duser._sessions._sockets;
-		X3DUser.LOG("reconnect!");
+		Browser.println("reconnect!");
 		var UserGlobalSessions = x3duser.updateSessions();
 		for (var g in UserGlobalSessions) {
 			var session = UserGlobalSessions[g];
@@ -703,7 +695,7 @@ const reconnect = function (x3duser) {
 				if (x3d_serverupdate !== null) {
 					x3duser._sockets[sessionname].on('x3d_serverupdate', x3d_serverupdate);
 				} else {
-					X3DUser.LOG("FATAL skeleton reconnect Can't service x3d_serverupdate", sessionname, sessiontoken);
+					Browser.println("FATAL skeleton reconnect Can't service x3d_serverupdate", sessionname, sessiontoken);
 				}
 				$('#session').on("change",function(){
 					reconnect(x3duser);
@@ -715,11 +707,11 @@ const reconnect = function (x3duser) {
 				 // socket.emit('clientmove', [0,0,0], [0,0,0]);
 				 // socket.emit('clientjoin');
 			} else {
-				X3DUser.LOG("Couldn't connect to", sessionlink);
+				Browser.println("Couldn't connect to", sessionlink);
 			}
 		}
 	} catch (e) {
-		X3DUser.LOG("ERROR RECONNECTING", e);
+		Browser.println("ERROR RECONNECTING", e);
 	}
 };
 
@@ -739,7 +731,7 @@ const token_test = function(test_token) {
 
 const initialize = function () {
     'use strict';
-    X3DUser.LOG("Called intialize");
+    Browser.println("Called intialize");
     reconnect(x3duser);
 };
 
@@ -752,7 +744,7 @@ const newTranslation = function(Value) {
             protoText_changed = new MFString(protoParameterName+'='+protoValue_changed.toFixed(2));
             x3duser._sockets[petName].emit("x3d_clientmove", [protoParameterName],[Value.x]);
         } else {
-            X3DUser.LOG("No socket for ", petName);
+            Browser.println("No socket for ", petName);
         }
     }
 };
@@ -843,12 +835,8 @@ reconnect(x3duser);
     </LayoutLayer>
     <Layer>
             <Viewpoint description='My Humanoids' fieldOfView='1.570796' position='0 1.75 80' />
-	    <Script type="module" DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
+	    <Script DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
 <![CDATA[ecmascript:
-function LOG () {
-    Browser.print('X3D Avatar', ...arguments);
-}
-
 const addHAnimJoint = function(node) {
 	const hAnimJoint = Browser.currentScene.createNode('HAnimJoint');
 	Browser.currentScene.addNamedNode(node.id, hAnimJoint);
@@ -916,7 +904,7 @@ const addHAnimSegment = function(link, sourceNode, targetNode) {
 	shape.geometry = lineSet;
 	addChild(hAnimSegment, shape);
 	/*
-	LOG("LineSet created", JSON.stringify({
+	Browser.println("LineSet created", JSON.stringify({
 	  source: [sourceNode.x, sourceNode.y, sourceNode.z],
 	  target: [targetNode.x, targetNode.y, targetNode.z],
 	  vertexCount: lineSet.vertexCount,
@@ -1012,9 +1000,9 @@ const x3d_serveravatar = function(usernumber, dml, allowedToken) {
 		if (!hAnimJoints[node.id]) {
 			if (hAnimHumanoid !== null) {
 				hAnimHumanoid.skeleton.push(hAnimJoint);
-				// LOG("SUCCESSFUL JOINT", node.id, node.x, node.y, node.z);
+				// Browser.println("SUCCESSFUL JOINT", node.id, node.x, node.y, node.z);
 			} else {
-				LOG("FATAL JOINT", node.id);
+				Browser.println("FATAL JOINT", node.id);
 			}
 			hAnimJoints[node.id] = hAnimJoint;
 			nodes.push(node);
@@ -1038,7 +1026,7 @@ const x3d_serveravatar = function(usernumber, dml, allowedToken) {
 			if (hAnimSegment !== null && !linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`]) {
 		  		linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`] = hAnimSegment;
 				addChild(hAnimJoints[sourceNode.id], hAnimSegment);
-				LOG("SUCCESSFUL SEGMENT", link, sourceNode.id, targetNode.id);
+				Browser.println("SUCCESSFUL SEGMENT", link, sourceNode.id, targetNode.id);
 			}
 		  }
 		  updateJointSphere(sourceNode, hAnimSegment);
@@ -1055,13 +1043,13 @@ const x3d_serveravatar = function(usernumber, dml, allowedToken) {
 							targetNode.x + targetNode.offsetx,
 							targetNode.y + targetNode.offsety,
 							targetNode.z + targetNode.offsetz));
-					// LOG("SUCCESSFUL COORDINATE", link, coordinate.point);
+					// Browser.println("SUCCESSFUL COORDINATE", link, coordinate.point);
 				  } else {
-					LOG("FATAL COORDINATE", link, `${sourceNode.id} ${sourceNode.x} ${sourceNode.y} ${sourceNode.z}, ${targetNode.id} ${targetNode.x} ${targetNode.y} ${targetNode.z}`);
+					Browser.println("FATAL COORDINATE", link, `${sourceNode.id} ${sourceNode.x} ${sourceNode.y} ${sourceNode.z}, ${targetNode.id} ${targetNode.x} ${targetNode.y} ${targetNode.z}`);
 				  }
 						
 			  } else {
-				LOG("COULDN'T FIND COORDINATE", link)
+				Browser.println("COULDN'T FIND COORDINATE", link)
 		          }
 
 		  }
@@ -1087,7 +1075,7 @@ const reconnect = function (x3duser) {
     'use strict';
 	try {
 	        x3duser._sockets = x3duser._sessions._sockets;
-		LOG("reconnect!");
+		Browser.println("reconnect!");
 		var UserGlobalSessions = x3duser.updateSessions();
 		for (var g in UserGlobalSessions) {
 			var session = UserGlobalSessions[g];
@@ -1098,14 +1086,14 @@ const reconnect = function (x3duser) {
 				if (x3d_serveravatar !== null) {
 					x3duser._sockets[sessionname].on('x3d_serveravatar', x3d_serveravatar);
 				} else {
-					LOG("reconnect Can't service x3d_serveravatar", sessionname, sessiontoken);
+					Browser.println("reconnect Can't service x3d_serveravatar", sessionname, sessiontoken);
 				}
 			} else {
-				LOG("Couldn't connect to", sessionlink);
+				Browser.println("Couldn't connect to", sessionlink);
 			}
 		}
 	} catch (e) {
-		LOG("ERROR RECONNECTING", e);
+		Browser.println("ERROR RECONNECTING", e);
 	}
 };
 

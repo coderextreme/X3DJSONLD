@@ -12,10 +12,10 @@
 	      <component name='Grouping' level='3'></component>
 	      <component name='Core' level='1'></component>
               <!-- <component name='DIS' level='2'></component> -->
-    <meta content='bumpyx_itesliders.x3d' name='title'/>
+    <meta content='bumpyx_itesliders_sai.x3d' name='title'/>
     <meta content='*Bumpy flower with prototype sliders*' name='description'/>
     <meta content='Doug Sanden, Christoph Valentin, John Carlson' name='creator'/>
-    <meta content='https://github.com/coderextreme/JSONverse/public/x3d/bumpyx_itesliders.x3d' name='identifier'/>
+    <meta content='https://github.com/coderextreme/JSONverse/public/x3d/bumpyx_itesliders_sai.x3d' name='identifier'/>
     <meta content='PSPad, http://www.pspad.com/' name='generator'/>
     <meta content='license.html' name='license'/>
 </head>
@@ -138,7 +138,7 @@
 	</Shape>
         </Transform>
       </Transform>
-      <Script type="module" DEF="OrbitScript">
+      <Script DEF="OrbitScript">
             <field accessType="inputOutput" name="coordinates" type="MFVec3f"/>
             <field accessType="outputOnly" name="coordIndexes" type="MFInt32"/>
 	    <field name='a' type='SFFloat' accessType='inputOutput' value='10'></field>
@@ -254,7 +254,7 @@ function initialize() {
 		  </Transform>
 		</Transform>
 	      </Transform>
-	      <Script type="module" DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
+	      <Script DEF='protoValueTransformerScript' directOutput="true" mustEvaluate="true">
 		  <field accessType='inputOutput' name='protoScale' type='SFFloat'/>
 		  <field accessType='inputOutput' name='petNames' type='MFString'/>
 		  <field accessType='inputOutput' name='protoParameterName' type='SFString'/>
@@ -372,12 +372,9 @@ function newTranslation (value) {
     </LayoutLayer>
     <Layer>
             <Viewpoint description='My Humanoids' fieldOfView='1.570796' position='0 1.75 80' />
-	    <Script type="module" DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
+	    <Script DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
 		<field accessType='inputOnly' name='avatarData' type='MFString'/>
 <![CDATA[ecmascript:
-function LOG () {
-    Browser.print('X3D Avatar', ...arguments);
-}
 
 const addHAnimJoint = function(node) {
 	const hAnimJoint = Browser.currentScene.createNode('HAnimJoint');
@@ -446,7 +443,7 @@ const addHAnimSegment = function(link, sourceNode, targetNode) {
 	shape.geometry = lineSet;
 	addChild(hAnimSegment, shape);
 	/*
-	LOG("LineSet created", JSON.stringify({
+	Browser.println("LineSet created", JSON.stringify({
 	  source: [sourceNode.x, sourceNode.y, sourceNode.z],
 	  target: [targetNode.x, targetNode.y, targetNode.z],
 	  vertexCount: lineSet.vertexCount,
@@ -542,9 +539,9 @@ const x3d_serveravatar = function(usernumber, dml, allowedToken) {
 		if (!hAnimJoints[node.id]) {
 			if (hAnimHumanoid !== null) {
 				hAnimHumanoid.skeleton.push(hAnimJoint);
-				// LOG("SUCCESSFUL JOINT", node.id, node.x, node.y, node.z);
+				// Browser.println("SUCCESSFUL JOINT", node.id, node.x, node.y, node.z);
 			} else {
-				LOG("FATAL JOINT", node.id);
+				Browser.println("FATAL JOINT", node.id);
 			}
 			hAnimJoints[node.id] = hAnimJoint;
 			nodes.push(node);
@@ -568,7 +565,7 @@ const x3d_serveravatar = function(usernumber, dml, allowedToken) {
 			if (hAnimSegment !== null && !linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`]) {
 		  		linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`] = hAnimSegment;
 				addChild(hAnimJoints[sourceNode.id], hAnimSegment);
-				LOG("SUCCESSFUL SEGMENT", link, sourceNode.id, targetNode.id);
+				Browser.println("SUCCESSFUL SEGMENT", link, sourceNode.id, targetNode.id);
 			}
 		  }
 		  updateJointSphere(sourceNode, hAnimSegment);
@@ -585,13 +582,13 @@ const x3d_serveravatar = function(usernumber, dml, allowedToken) {
 							targetNode.x + targetNode.offsetx,
 							targetNode.y + targetNode.offsety,
 							targetNode.z + targetNode.offsetz));
-					// LOG("SUCCESSFUL COORDINATE", link, coordinate.point);
+					// Browser.println("SUCCESSFUL COORDINATE", link, coordinate.point);
 				  } else {
-					LOG("FATAL COORDINATE", link, `${sourceNode.id} ${sourceNode.x} ${sourceNode.y} ${sourceNode.z}, ${targetNode.id} ${targetNode.x} ${targetNode.y} ${targetNode.z}`);
+					Browser.println("FATAL COORDINATE", link, `${sourceNode.id} ${sourceNode.x} ${sourceNode.y} ${sourceNode.z}, ${targetNode.id} ${targetNode.x} ${targetNode.y} ${targetNode.z}`);
 				  }
 						
 			  } else {
-				LOG("COULDN'T FIND COORDINATE", link)
+				Browser.println("COULDN'T FIND COORDINATE", link)
 		          }
 
 		  }
