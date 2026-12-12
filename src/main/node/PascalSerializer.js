@@ -2325,6 +2325,10 @@ PascalSerializer.prototype = {
 				toExpr = ToDEF + ".Event" + ToField;
 			} else if (ToField.startsWith("Fd") || ToField.startsWith("Event")) {
 				toExpr = ToDEF + "." + ToField;
+			} else if (ToField === "commencePose" || ToField === "resetAllJoints") {
+				console.log("ToField HAnimPose", ToDEF, ToField);
+				// TODO, thing using one of the abouve .Event thints, or make a generic inputOutput (???) event.  But not .EventIn
+				toExpr = ToDEF + ".Event" + upperCaseFirst(ToField);
 			} else {
 				toExpr = ToDEF + ".Fd" + upperCaseFirst(ToField) + ".EventIn";
 			}
