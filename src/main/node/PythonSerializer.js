@@ -236,7 +236,7 @@ PythonSerializer.prototype = {
 			addpre = "";
 		}
 		if (element.nodeName === 'field' && node.nodeName === "HAnimJoint") {
-			console.log(element.nodeName, method, node.nodeName);
+			// console.log(element.nodeName, method, node.nodeName);
 			method = "children";
 			addpre = "add";
 		}

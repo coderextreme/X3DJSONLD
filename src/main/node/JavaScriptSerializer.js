@@ -512,12 +512,13 @@ JavaScriptSerializer.prototype = {
 					// console.error("JavaScript Comment Replacing "+node.nodeValue+" with "+y);
 				}
 			} else if (element.childNodes.hasOwnProperty(cn) && node.nodeType === 4) {
-				str += "\n"+("  ".repeat(n))+".setSourceCode(`"+node.nodeValue.split("[\r\n]?[\r\n]").map(function(x) {
-					return x.
-					        replace(/\\/g, '\\\\').
-						replace(/"/g, '\\"');
-					;
-					}).join('\\n\"+\n\"')+'`)';
+				str += "\n"+("  ".repeat(n))+".setSourceCode(";
+				const escaped = node.nodeValue
+				    .replace(/\\/g, '\\\\')
+				    .replace(/`/g, '\\`')
+				    .replace(/\$\{/g, '\\${');
+				str +=  `\`${escaped}\``;
+				str += ")";
 			}
 		}
 		return str;

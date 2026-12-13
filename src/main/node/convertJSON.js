@@ -129,11 +129,11 @@ export default function convertJSON(options) {
 					if (typeof str !== 'undefined') {
 						var outfile = option.folder+basefile+option.extension
 						if (option.extension === ".clj") {
-							console.log("option.folder", option.folder, "basefile", basefile);
+							// console.log("option.folder", option.folder, "basefile", basefile);
 
 
 							outfile = option.folder+basefile+"/"+basefile+option.extension
-							console.log("outfile", outfile);
+							// console.log("outfile", outfile);
 						}
 						try {
 							fs.mkdirSync(outfile.substr(0, outfile.lastIndexOf("/")), { recursive: true });

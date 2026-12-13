@@ -2,6 +2,17 @@
 
 import { convertECMAScriptToPascal } from "./JS2Pas.js";
 
+import { sanitizeId } from "./js2pas3/src/lib/js2pasTypes.js";
+import fieldTypes from './fieldTypes.js';
+import mapToMethod from './mapToMethod.js';
+import mapToMethod2 from './mapToMethod2.js';
+
+if (typeof mapToMethod2 !== 'undefined') {
+	for (var map in mapToMethod2) {
+		Object.assign(mapToMethod[map], mapToMethod2[map]);
+	}
+}
+
 const DOUBLE_SUFFIX = "";
 const FLOAT_SUFFIX = "";
 
@@ -398,12 +409,15 @@ PascalSerializer.prototype = {
 
 		let str = "";
 		str += "unit " + unitName + ";\n\n";
+		str += "{$ifdef FPC}{$mode objfpc}{$H+}{$endif}\n\n";
 		str += "interface\n\n";
 		if (hasCompiledScripts) {
 			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported, CastleSceneCore;\n\n";
 			str += "function Create" + unitName + ": " + rootType + ";\n";
 			str += "procedure Register" + unitName + "Scripts(const Scene: TCastleSceneCore);\n";
-			str += "procedure Detach" + unitName + "Scripts;\n\n";
+			str += "procedure Detach" + unitName + "Scripts;\n";
+			str += "procedure Update" + unitName + "Scripts(const SecondsPassed: Single);\n";
+			str += "function HandleKey" + unitName + "Scripts(const AKey: String; const AShift: Boolean = False; const AAlt: Boolean = False; const ACtrl: Boolean = False): Boolean;\n\n";
 		} else {
 			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported;\n\n";
 			str += "function Create" + unitName + ": " + rootType + ";\n\n";
@@ -419,7 +433,9 @@ PascalSerializer.prototype = {
 			implUses.push("CastleVectors");
 		}
 		if (hasCompiledScripts) {
-			implUses.push("Math", "X3DTime");
+			if (!implUses.includes("Classes")) implUses.push("Classes");
+			if (!implUses.includes("SysUtils")) implUses.push("SysUtils");
+			implUses.push("Math", "X3DTime", "CastleSoundEngine{$ifdef FPC}, Process{$endif}");
 		} else if (hasExtrusionHelper) {
 			implUses.push("X3DTime");
 		}
@@ -746,6 +762,33 @@ PascalSerializer.prototype = {
 				str += "  SetLength(" + cs.listVar + ", 0);\n";
 			}
 			str += "end;\n\n";
+
+			str += "procedure Update" + unitName + "Scripts(const SecondsPassed: Single);\n";
+			str += "var\n";
+			str += "  _i: Integer;\n";
+			str += "begin\n";
+			for (const cs of this.compiledScripts) {
+				str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
+				str += "    " + cs.listVar + "[_i].Update(SecondsPassed);\n";
+			}
+			str += "end;\n\n";
+
+			str += "function HandleKey" + unitName + "Scripts(const AKey: String; const AShift: Boolean; const AAlt: Boolean; const ACtrl: Boolean): Boolean;\n";
+			str += "var\n";
+			str += "  _i: Integer;\n";
+			str += "begin\n";
+			str += "  Result := False;\n";
+			for (const cs of this.compiledScripts) {
+				if (cs.hasOnKey) {
+					str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
+					str += "    if " + cs.listVar + "[_i].OnKey(AKey, AShift, AAlt, ACtrl, 0) then\n";
+					str += "    begin\n";
+					str += "      Result := True;\n";
+					str += "      Exit;\n";
+					str += "    end;\n";
+				}
+			}
+			str += "end;\n\n";
 		}
 
 		if (hasCompiledScripts || hasExtrusionHelper) {
@@ -959,8 +1002,12 @@ PascalSerializer.prototype = {
 			method = "Viewport.Value";
 			addpre = "Fd";
 		}
-		if (parentName === "LayerSet" && method === "Layers") {
-			method = method + ".Add";
+		if (parentName === "LayerSet" && (method === "Layers" || childName === "Layer")) {
+			method = "Layers.Add";
+			addpre = "Fd";
+		}
+		if (parentName === "Appearance" && (method === "LineProperties" || childName === "LineProperties")) {
+			method = "LineProperties.Value";
 			addpre = "Fd";
 		}
 		if (parentName === "ChannelSplitter" && method === "Outputs") {
@@ -1020,6 +1067,17 @@ PascalSerializer.prototype = {
 		if (parentName === "ProtoBody") {
 			method = "Children";
 			addpre = "Add";
+		}
+		if (
+			parentName === "HAnimJoint" &&
+			(childName === "HAnimSegment" || childName === "HAnimJoint" || childName === "HAnimSite" || childName === "Transform" || childName === "Shape" || childName === "Group")
+		) {
+			method = "Children.Add";
+			addpre = "Fd";
+		}
+		if (parentName === "HAnimHumanoid" && (childName === "HAnimJoint" && (method === "Joint" || method === "Joints"))) {
+			method = "Joints.Add";
+			addpre = "Fd";
 		}
 		if (addpre + method === "SetJoints") {
 			method = "Joints";
@@ -1754,7 +1812,14 @@ PascalSerializer.prototype = {
 				this.statements.push(elVar + ".X3DName := " + strval + ";\n");
 			} else if (attr === "USE") {
 				// Handled on child traversal; nothing extra needed here.
-				} else if (
+			} else if (
+				elName === "Script" &&
+				attr === "url" &&
+				this.enableCompiledECMAScript &&
+				/(?:ecmascript|javascript|vrmlscript):/i.test(rawVal)
+			) {
+				continue;
+			} else if (
 				attrType &&
 				attrType.startsWith("MF") &&
 				attr !== "justify" &&
@@ -2083,9 +2148,29 @@ PascalSerializer.prototype = {
 				} else {
 					this.statements.push("// " + comment.replace(/[\r\n]+/g, " ") + "\n");
 				}
-			} else if (node.nodeType === 4) {
-				// Defer CDATA until all <field> children of this <Script> have been processed
+			} else if (
+				node.nodeType === 4 ||
+				(node.nodeType === 3 &&
+					elName === "Script" &&
+					/^\s*(ecmascript|javascript|vrmlscript):/i.test(node.nodeValue || ""))
+			) {
+				// Defer CDATA / inline script text until all <field> children of this <Script> have been processed
 				deferredCdata.push(node.nodeValue || "");
+			}
+		}
+
+		if (deferredCdata.length === 0 && elName === "Script") {
+			const scriptUrl = getAttribute(element, "url");
+			if (scriptUrl && /(?:ecmascript|javascript|vrmlscript):/i.test(scriptUrl)) {
+				let raw = scriptUrl
+					.replace(/&quot;/g, '"')
+					.replace(/&apos;/g, "'")
+					.replace(/&amp;/g, '&')
+					.replace(/&lt;/g, '<')
+					.replace(/&gt;/g, '>');
+				const m = raw.match(/["']((?:ecmascript|javascript|vrmlscript):[\s\S]*?)["']/i);
+				if (m) deferredCdata.push(m[1]);
+				else deferredCdata.push(raw);
 			}
 		}
 
@@ -2122,10 +2207,15 @@ PascalSerializer.prototype = {
 					handlerFnNames: converted.handlerFnNames,
 					className: converted.className,
 					classInterface: converted.classInterface,
-					classImplementation: converted.classImplementation
+					classImplementation: converted.classImplementation,
+					usesAudio: converted.usesAudio,
+					usesSpeech: converted.usesSpeech,
+					usesTimers: converted.usesTimers,
+					hasOnKey: converted.hasOnKey
 				});
 				const compiledLit = toPascalStringLiteral(converted.compiledUrl);
 				if (getAttribute(element, "url") !== null) {
+					this.statements.push(elVar + ".FdUrl.Items.Clear;\n");
 					this.statements.push(elVar + ".FdUrl.Items.Add(" + compiledLit + ");\n");
 				} else {
 					this.statements.push(elVar + ".SetUrl([" + compiledLit + "]);\n");
