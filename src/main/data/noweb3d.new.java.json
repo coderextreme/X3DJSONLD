@@ -49,20 +49,12 @@
             "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/allflowers.x3d"
           },
           {
-            "@name":"modified",
-            "@content":"Fri, 13 Nov 2026 21:19:45 GMT"
-          },
-          {
-            "@name":"generator",
-            "@content":"Sunrize X3D Editor V2.6.6, https://create3000.github.io/sunrize/"
-          },
-          {
             "@name":"generator",
             "@content":"X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html"
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -340,6 +332,7 @@
 "\t\t\t    }",
 "\t\t\t    animate_flowers();",
 "\t\t\t}",
+"",
 "\t\t\tfunction animate_flowers(fraction, eventTime) {",
 "\t\t\t\tvar choice = Math.floor(Math.random() * 4);",
 "\t\t\t\tswitch (choice) {",

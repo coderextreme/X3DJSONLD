@@ -28,7 +28,7 @@
           },
           {
             "@name":"modified",
-            "@content":"23 February 2026"
+            "@content":"Fri, 11 Dec 2026 09:54:29 GMT"
           },
           {
             "@name":"TODO",
@@ -56,19 +56,11 @@
           },
           {
             "@name":"generator",
-            "@content":"X3D-Edit 4.0, https://www.web3d.org/x3d/tools/X3D-Edit"
-          },
-          {
-            "@name":"license",
-            "@content":"../license.html"
-          },
-          {
-            "@name":"generator",
             "@content":"X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html"
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",

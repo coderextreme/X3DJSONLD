@@ -6,7 +6,7 @@
     <meta content='Create a half arch with parameters clearSpanWidth=4; riseHeight=2; depth=3; topAbutmentHeight=0.5; pierWidth=0.5; pierHeight=1. Parameter clearSpanWidth measure refers to a full arc, consider clearSpanWidth/2 for the archHalf width. Modify them with Transform scale or by editing the IndexedFileSet node. See the reference file ArchModelingDiagrams.pdf and the ArchScript_more_readable.js script to find further information.' name='description'/>
     <meta content='Michele Foti, Don Brutzman' name='creator'/>
     <meta content='15 December 2014' name='created'/>
-    <meta content='Wed, 09 Dec 2026 04:30:31 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 06:57:46 GMT' name='modified'/>
     <meta content='ArchModelingDiagrams.pdf' name='reference'/>
     <meta content='https://en.wikipedia.org/wiki/Arch' name='reference'/>
     <meta content='https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/Buildings/ArchHalf.x3d' name='identifier'/>

@@ -22,7 +22,7 @@
           },
           {
             "@name":"modified",
-            "@content":"Tue, 08 Dec 2026 12:02:25 GMT"
+            "@content":"Fri, 11 Dec 2026 06:58:26 GMT"
           },
           {
             "@name":"title",
@@ -38,7 +38,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -283,6 +283,7 @@
 "\t\t\tfunction set_endA(value) {",
 "\t\t\t\tspine = new MFVec3f(value, spine[1]);",
 "\t\t\t}",
+"",
 "\t\t\tfunction set_endB(value) {",
 "\t\t\t\tspine = new MFVec3f(spine[0], value);",
 "\t\t\t}",
@@ -317,7 +318,7 @@
                     "fieldValue": [
                       {
                         "@name":"position",
-                        "@value":[0,2.7317,0]
+                        "@value":[0,4.6467,0]
                       }
                     ]
                   }
@@ -329,7 +330,7 @@
                     "fieldValue": [
                       {
                         "@name":"position",
-                        "@value":[0,2.7317,0]
+                        "@value":[0,4.6467,0]
                       }
                     ]
                   }
@@ -341,11 +342,11 @@
                     "fieldValue": [
                       {
                         "@name":"positionA",
-                        "@value":[0,2.7317,0]
+                        "@value":[0,4.6467,0]
                       },
                       {
                         "@name":"positionB",
-                        "@value":[0,2.7317,0]
+                        "@value":[0,4.6467,0]
                       }
                     ]
                   }

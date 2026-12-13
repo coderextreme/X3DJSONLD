@@ -34,7 +34,7 @@
           },
           {
             "@name":"generator",
-            "@content":"x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy"
+            "@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"
           },
           {
             "@name":"generator",
@@ -58,7 +58,7 @@
           },
           {
             "@name":"modified",
-            "@content":"Wed, 09 Dec 2026 08:17:36 GMT"
+            "@content":"Fri, 11 Dec 2026 09:56:53 GMT"
           },
           {
             "@name":"creator",
@@ -90,7 +90,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -417,7 +417,7 @@
           { "Transform":
             {
               "@DEF":"LogoGeometryTransform",
-              "@translation":[1.956,1.5,0],
+              "@translation":[-2,1.5,-1.234],
               "-children":[
                 { "Anchor":
                   {
@@ -506,7 +506,7 @@
           { "Transform":
             {
               "@DEF":"TextTransform",
-              "@rotation":[0,1,0,5.9552],
+              "@rotation":[0,1,0,0.7955],
               "@translation":[0,-1.5,0],
               "-children":[
                 { "Shape":
@@ -526,6 +526,26 @@
                       { "Text":
                         {
                           "@string":["X3D Java","SAI Library","X3DJSAIL"],
+                          "-metadata":
+                            { "MetadataSet":
+                              {
+                                "@name":"EscapedQuotationMarksMetadataSet",
+                                "-value":[
+                                  { "MetadataString":
+                                    {
+                                      "@name":"quotesTestC",
+                                      "@value":["MFString example C, backslash-escaped quotes: He said, \"Immel did it!\""]
+                                    }
+                                  },
+                                  { "MetadataString":
+                                    {
+                                      "@name":"extraChildTest",
+                                      "@value":["checks MetadataSetObject addValue() method"]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
                           "-fontStyle":
                             { "FontStyle":
                               {
@@ -598,6 +618,7 @@
 "",
 "",
 "ecmascript:",
+"",
 "function colorInput (eventValue) // Example source code",
 "{",
 "   colorsOutput = new MFColor(eventValue); // assigning value sends output event",
@@ -722,6 +743,15 @@
               "-children":[
                 { "Shape":
                   {
+                    "-value":[
+                      { "MetadataString":
+                        {
+                          "@name":"findThisNameValue",
+                          "@DEF":"FindableMetadataStringTest",
+                          "@value":["test case"]
+                        }
+                      }
+                    ],
                     "-appearance":
                       { "Appearance":
                         {

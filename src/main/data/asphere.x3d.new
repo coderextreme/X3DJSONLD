@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" profile="Interchange" version="4.1" xsd:noNamespaceSchemaLocation="https://www.web3d.org/specifications/x3d-4.1.xsd" ><head><component name="Scripting" level="1"></component>
+<meta name="title" content="asphere.x3d"></meta>
+<meta name="creator" content="John Carlson"></meta>
+<meta name="generator" content="x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"></meta>
+<meta name="generator" content="manual"></meta>
+</head>
+<Scene><Group><Shape><Appearance><Material containerField="material" diffuseColor="1 1 1"></Material>
+</Appearance>
+<Sphere></Sphere>
+</Shape>
+</Group>
+</Scene>
+</X3D>

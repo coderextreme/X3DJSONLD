@@ -8,14 +8,14 @@
     <meta content='Joe D. Williams' name='creator'/>
     <meta content='9 January 2004' name='created'/>
     <meta content='12 January 2017' name='translated'/>
-    <meta content='Tue, 08 Dec 2026 12:09:30 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 09:50:09 GMT' name='modified'/>
     <meta content='Record information about skin coordinates (found in comment at end of scene) as a structured MetadataSet containing MetadataString nodes' name='TODO'/>
     <meta content='Roy Walmsley' name='translator'/>
     <meta content='Don Brutzman' name='translator'/>
     <meta content='John Carlson' name='translator'/>
     <meta content='../Characters/JoeSkinTexcoordDisplacerKick.x3d' name='reference'/>
     <meta content='https://www.web3d.org/x3d/content/examples/HumanoidAnimation/Skin/JoeKick.x3d' name='identifier'/>
-    <meta content='x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
+    <meta content='x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
     <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
   </head>
   <Scene>

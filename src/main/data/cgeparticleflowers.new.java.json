@@ -58,7 +58,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -332,6 +332,7 @@
 "",
 "",
 "ecmascript:",
+"",
 "\t\t\tfunction initialize() {",
 "\t\t\t    translation = new SFVec3f(0, 0, 0);",
 "\t\t\t    velocity = new SFVec3f(",
@@ -359,6 +360,7 @@
 "\t\t\t    }",
 "\t\t\t    animate_flowers();",
 "\t\t\t}",
+"",
 "\t\t\tfunction animate_flowers(fraction, eventTime) {",
 "\t\t\t\tvar choice = Math.floor(Math.random() * 4);",
 "\t\t\t\tswitch (choice) {",

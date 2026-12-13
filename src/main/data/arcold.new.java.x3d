@@ -4,7 +4,7 @@
   <head>
     <meta content='arcold.x3d' name='title'/>
     <meta content='John Carlson' name='creator'/>
-    <meta content='x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
+    <meta content='x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
     <meta content='manual' name='generator'/>
     <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
   </head>
@@ -154,16 +154,16 @@ ecmascript:
       </Transform>
     </Transform>
     <ProtoInstance DEF='G1' name='point'>
-      <fieldValue name='translation' value='0 2.8317 0'/>
+      <fieldValue name='translation' value='0 3.25 0'/>
     </ProtoInstance>
     <ProtoInstance DEF='G2' name='point'>
-      <fieldValue name='translation' value='0 2.8317 0'/>
+      <fieldValue name='translation' value='0 3.25 0'/>
     </ProtoInstance>
     <ProtoInstance DEF='G3' name='point'>
-      <fieldValue name='translation' value='0 2.8317 0'/>
+      <fieldValue name='translation' value='0 3.25 0'/>
     </ProtoInstance>
     <ProtoInstance DEF='G4' name='point'>
-      <fieldValue name='translation' value='0 2.8317 0'/>
+      <fieldValue name='translation' value='0 3.25 0'/>
     </ProtoInstance>
     <ProtoInstance DEF='connector1' name='x3dconnector'>
       <fieldValue name='startnode'>

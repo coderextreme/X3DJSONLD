@@ -24,7 +24,7 @@
           },
           {
             "@name":"modified",
-            "@content":"Wed, 09 Dec 2026 04:30:41 GMT"
+            "@content":"Fri, 11 Dec 2026 06:57:57 GMT"
           },
           {
             "@name":"identifier",
@@ -36,7 +36,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -146,7 +146,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble1",
-                                "@translation":[1.0863,1.3077,0.9751],
+                                "@translation":[0.7574,0.7574,0.7574],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -176,7 +176,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble2",
-                                "@translation":[0.3508,1.3355,0.8687],
+                                "@translation":[0.2648,0.4648,0.386],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -206,7 +206,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble3",
-                                "@translation":[1.3586,0.9971,0.0059],
+                                "@translation":[0.5809,0.6182,0.0058],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -236,7 +236,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble4",
-                                "@translation":[1.5541,1.1849,0.0085],
+                                "@translation":[0.5202,0.5202,0.0052],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -266,7 +266,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble5",
-                                "@translation":[1.6386,1.1334,0.0826],
+                                "@translation":[0.6851,0.6851,0.0069],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -296,7 +296,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble6",
-                                "@translation":[1.0194,0.9922,0.1204],
+                                "@translation":[0.545,0.7421,0.0071],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -326,7 +326,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble7",
-                                "@translation":[0.2221,0.9631,0.096],
+                                "@translation":[0.774,0.5386,0.0054],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -356,7 +356,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble8",
-                                "@translation":[0.8629,0.355,0.0094],
+                                "@translation":[0.5331,0.4055,0.0052],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -386,7 +386,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble9",
-                                "@translation":[1.6111,1.7061,0.1267],
+                                "@translation":[0.4977,0.3929,0.0064],
                                 "-children":[
                                   { "Shape":
                                     {
@@ -416,7 +416,7 @@
                             { "Transform":
                               {
                                 "@DEF":"bubble10",
-                                "@translation":[0.9502,0.947,0.0804],
+                                "@translation":[0.6534,0.671,0.007],
                                 "-children":[
                                   { "Shape":
                                     {

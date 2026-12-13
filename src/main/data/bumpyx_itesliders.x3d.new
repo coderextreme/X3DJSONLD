@@ -1,0 +1,982 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" profile="Full" version="4.1" xsd:noNamespaceSchemaLocation="https://www.web3d.org/specifications/x3d-4.1.xsd" ><head><component name="Scripting" level="1"></component>
+<component name="EnvironmentalEffects" level="3"></component>
+<component name="Shaders" level="1"></component>
+<component name="CubeMapTexturing" level="1"></component>
+<component name="Texturing" level="1"></component>
+<component name="Rendering" level="1"></component>
+<component name="Grouping" level="3"></component>
+<component name="Core" level="1"></component>
+<meta name="title" content="bumpyx_itesliders.x3d"></meta>
+<meta name="description" content="*Bumpy flower with prototype sliders*"></meta>
+<meta name="creator" content="Doug Sanden, Christoph Valentin, John Carlson"></meta>
+<meta name="identifier" content="https://github.com/coderextreme/JSONverse/public/x3d/bumpyx_itesliders.x3d"></meta>
+<meta name="generator" content="x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"></meta>
+</head>
+<Scene><ProtoDeclare name="SliderProto"><ProtoInterface><field accessType="inputOutput" type="SFVec3f" name="sliderTranslation" value="0 0.7 0"></field>
+<field accessType="inputOutput" type="SFVec3f" name="transformTranslation"></field>
+<field accessType="inputOutput" type="SFVec3f" name="sensorTranslation"></field>
+<field accessType="inputOutput" type="MFString" name="textString" value="&quot;a=&quot;"></field>
+<field accessType="inputOutput" type="SFFloat" name="parameterScale" value="30"></field>
+<field accessType="inputOutput" type="SFString" name="parameterName" value="a"></field>
+<field accessType="inputOutput" type="MFString" name="petNames"></field>
+<field accessType="inputOutput" type="SFNode" name="shaderNode"></field>
+</ProtoInterface>
+<ProtoBody><Group><Transform DEF="protoSlider"><Transform DEF="protoTransform"><PlaneSensor DEF="protoSensor" description="Grab with mouse to adjust slider" maxPosition="1 0"></PlaneSensor>
+<Transform><TouchSensor DEF="protoTS"></TouchSensor>
+</Transform>
+<Transform><Shape><Appearance><Material containerField="material"></Material>
+</Appearance>
+<Text DEF="protoText"><FontStyle size="0.23"></FontStyle>
+<IS><connect nodeField="string" protoField="textString"></connect>
+</IS>
+</Text>
+</Shape>
+</Transform>
+<IS><connect nodeField="translation" protoField="transformTranslation"></connect>
+<connect nodeField="translation" protoField="sensorTranslation"></connect>
+</IS>
+</Transform>
+<IS><connect nodeField="translation" protoField="sliderTranslation"></connect>
+</IS>
+</Transform>
+<Script DEF="protoValueTransformerScript" directOutput="true" mustEvaluate="true"><field accessType="inputOutput" type="SFFloat" name="protoScale"></field>
+<field accessType="inputOutput" type="MFString" name="petNames"></field>
+<field accessType="inputOutput" type="SFString" name="protoParameterName"></field>
+<field accessType="inputOutput" type="SFNode" name="shader"></field>
+<field accessType="inputOnly" type="SFVec3f" name="newTranslation"></field>
+<field accessType="outputOnly" type="SFFloat" name="protoValue_changed"></field>
+<field accessType="outputOnly" type="MFString" name="protoText_changed"></field>
+<![CDATA[ecmascript:
+var x3duser;
+
+class Sessions {
+	get user() {
+	    return this._user;
+	}
+	set user(value) {
+	    this._user = value;
+	}
+	get sockets() {
+	    return this._sockets;
+	}
+	set sockets(value) {
+	    this._sockets = value;
+	}
+	constructor() {
+	      this._user = this;
+	      this._sockets = {};
+	      this.reconnect();
+
+	}
+	operateOnSessions(callback) {
+		var UserGlobalSessions = JSON.parse($('#sessionjson').val());
+		if (UserGlobalSessions !== null && (typeof UserGlobalSessions === 'object') && UserGlobalSessions.length > 0 && typeof this._user !== 'undefined') {
+			UserGlobalSessions = this.updateSessions();
+			for (var g in UserGlobalSessions) {
+				if (UserGlobalSessions.hasOwnProperty(g) && parseInt(g, 10) >= 0) {
+					var session = UserGlobalSessions[g];
+					var sessionname = session['Session Petname'];
+					var socket = this._user._sockets[sessionname];
+					if (socket) {
+						Browser.println("Loading", UserGlobalSessions);
+						socket.emit('clientsessions', UserGlobalSessions);
+					}
+					callback(sessionname, session, this);
+				}
+			}
+			$('#sessionjson').val(JSON.stringify(UserGlobalSessions, null, 2));
+		}
+	}
+	updateSessions() {
+		// try {
+			var UserGlobalSessions = JSON.parse($('#sessionjson').val());
+			var unpackedSessions = [];
+			for (var g in UserGlobalSessions) {
+				if (UserGlobalSessions.hasOwnProperty(g) && parseInt(g, 10) >= 0) {
+					var session = UserGlobalSessions[g];
+					var sessionnames = session['Session Petname'].split(":");
+					var sessiontokens = session['Session Token'].split(":");
+					if (sessionnames.length != sessiontokens.length) {
+						alert("Corrupted sessions, see matching colons");
+					} else {
+						for (var us in sessiontokens) {
+							var unpackedSession = {
+								"Session Petname" :sessionnames[us],
+								"Session Token" :sessiontokens[us],
+								"Session Type" :session["Session Type"],
+								"Session Link" :session["Session Link"]
+							}
+							unpackedSessions.push(unpackedSession);
+						}
+					}
+				}
+			}
+			UserGlobalSessions = unpackedSessions;
+		/*
+			this.operateOnSessions(function (sessionname, session, user) {
+				var socket = this._user._sockets[sessionname];
+				if (socket) {
+					Browser.println("Loading", UserGlobalSessions);
+					socket.emit('clientsessions', UserGlobalSessions);
+				}
+			});
+			*/
+			$('#sessionjson').val(JSON.stringify(UserGlobalSessions, null, 2));
+			return UserGlobalSessions;
+		/*
+		} catch (e) {
+			Browser.println(e);
+		}
+		*/
+	}
+	disconnect() {
+	    // try {
+		for (var sn in this._sockets) {
+			Browser.println("disconnecting "+sn);
+			var socket = this._sockets[sn];
+			if (socket !== null) {
+				socket.disconnect();
+				delete this._sockets[sn];
+			}
+		}
+		this._sockets = {};
+		/*
+            } catch (e) {
+		    Browser.println(e);
+		    alert(e);
+	    }
+	    */
+	}
+	reconnect() {
+		'use strict';
+		// try {
+			Browser.println("Reconnecting");
+			var username = $('#username').val();
+			while (username.trim() === "") {
+				username = prompt("Please specify a username:");
+				$('#username').val(username);
+			}
+			this.disconnect();
+			this.operateOnSessions(function (sessionname, session, user) {
+				var sessiontoken = session['Session Token'];
+				var sessionlink = session['Session Link'];
+				var socket = user._sockets[sessionname];
+				if (!socket) {
+					if (sessionlink && typeof sessionlink === 'string') {
+						try {
+							socket = null;
+							socket = io(sessionlink, {
+								maxHttpBufferSize: 1e8, pingTimeout: 60000,
+								transports: [ "polling" ]
+							});
+							Browser.println('Connected to remote scene server', sessionlink);
+						} catch (e) {
+							Browser.println(e);
+						}
+					} else {
+						// Browser.println('Session Link must be specificed in Session Description for scene collaboration');
+					}
+					if (socket === null || typeof socket === 'undefined') {
+					     // if all else fails, connect back to same host
+					     try {
+						 socket = io({
+							maxHttpBufferSize: 1e8, pingTimeout: 60000,
+							transports: [ "polling" ]
+						});
+						Browser.println('Connected to chat server');
+					    } catch (e) {
+						Browser.println(e);
+					    }
+					}
+					if (socket === null || typeof socket === 'undefined') {
+					     // if all else fails, connect to 127.0.0.1
+					     try {
+						 socket = io("http://127.0.0.1:8088", {
+							maxHttpBufferSize: 1e8, pingTimeout: 60000,
+							transports: [ "polling" ]
+						});
+						Browser.println('Connected to chat server');
+					    } catch (e) {
+						Browser.println(e);
+					    }
+					}
+					if (socket === null || typeof socket === 'undefined') {
+					     // if all else fails, connect to websocket
+					     try {
+						 socket = io("ws://127.0.0.1:8088", {
+							maxHttpBufferSize: 1e8, pingTimeout: 60000,
+							transports: [ "websocket" ]
+						});
+						Browser.println('Connected to chat server');
+					    } catch (e) {
+						Browser.println(e);
+					    }
+					}
+					if (socket !== null) {
+						user._sockets[sessionname] = socket;
+						socket.on('html_servermessage', user.html_servermessage);
+						socket.on('serverpeers', user.serverpeers);
+						socket.on('serversessions', user.serversessions);
+						socket.on('html_serverupdate', user.html_serverupdate);
+						socket.on('servercapability', user.servercapability);
+						socket.emit('clientjoin');
+						// socket.emit("clientsessions", UserGlobalSessions);
+						// socket.emit('clientrejoin', location.href);
+						socket.emit("clientactivesession", sessiontoken);
+						socket.emit('clientactivename', username);
+						// socket.emit('clientmove', [0,0,0], [0,0,0]);
+					} else {
+						Browser.println("Couldn't connect to", sessionlink);
+					}
+				}
+			});
+		/*
+		} catch (e) {
+			Browser.println("ERROR RECONNECTING", e);
+		}
+		*/
+	}
+	serversessions(msg) {
+		var oldsession = $('#session').val();
+		$('#session').empty();
+		var sessions = msg;
+		// Browser.println(sessions);
+		var noop = $("<option>", {
+		  value: "common room",
+		  text: "common room"
+		});
+		$('#session').append(noop);
+
+		$('#blocksessions').empty();
+
+		for (var g in sessions) {
+		    if (sessions.hasOwnProperty(g) && parseInt(g, 10) >= 0) {
+			var session = sessions[g];
+			// Browser.println(session);
+			var option = $("<option>", {
+			  value: session['Session Token'],
+			  text: session['Session Petname'] 
+			});
+
+			$('#session').append(option);
+			$('#blocksessions').append(option);
+		    }
+		}
+		$('#session').val(oldsession);
+	}
+	html_servermessage (msg) {
+		$('#messages').append($('<li>').text(msg));
+		Browser.println("message from server", msg);
+		scrollToBottom();
+	}
+	serverpeers(msg) {
+		$('#score').empty();
+		$('#score').append($('<li>').text("Session members:"));
+		if (typeof msg === 'object') {
+			for (var m in msg) {
+				if (!msg[m].startsWith("x3dbot#")) {
+					$('#score').append($('<li>').text(msg[m]));
+				}
+			}
+		} else {
+			$('#score').append($('<li>').text(msg));
+		}
+	}
+	html_serverupdate(p) {
+		if (p) {
+			this.html_servermessage(p.username+"#"+p.usernumber+" at "+p.position+" turns "+p.orientation);
+		}
+	}
+	servercapability() {
+		if ( history.pushState ) {
+			var href = location.href;
+			var i = href.indexOf("?");
+			if (i >= 0) {
+				href = href.substring(0, i);
+			}
+			history.pushState( {}, document.title, href+"?"+arguments[0].id );
+		}
+	}
+}
+
+var usersessions = new Sessions();
+
+hAnimJoints = {};
+linksShapes = {};
+nodes = [];
+
+
+class X3DUser {
+	get sockets() {
+	    return this._sockets;
+	}
+	set sockets(value) {
+	    this._sockets = value;
+	}
+	constructor(sessions) {
+	      x3duser = this;
+	      this._x3duser = this;
+	      this._sessions = sessions;
+	      this._sockets = this._sessions._sockets;
+	}
+	emit(api, UserGlobalSessions) {
+        	this.socket.emit(api, UserGlobalSessions);
+	}
+	updateSessions() {
+		try {
+			var UserGlobalSessions = JSON.parse($('#sessionjson').val());
+			var unpackedSessions = [];
+			for (var g in UserGlobalSessions) {
+				if (UserGlobalSessions.hasOwnProperty(g) && parseInt(g, 10) >= 0) {
+					var session = UserGlobalSessions[g];
+					var sessionnames = session['Session Petname'].split(":");
+					var sessiontokens = session['Session Token'].split(":");
+					if (sessionnames.length != sessiontokens.length) {
+						alert("Corrupted sessions, see matching colons");
+					} else {
+						for (var us in sessiontokens) {
+							var unpackedSession = {
+								"Session Petname" :sessionnames[us],
+								"Session Token" :sessiontokens[us],
+								"Session Type" :session["Session Type"],
+								"Session Link" :session["Session Link"]
+							}
+							unpackedSessions.push(unpackedSession);
+						}
+					}
+				}
+			}
+			UserGlobalSessions = unpackedSessions;
+			$('#sessionjson').val(JSON.stringify(UserGlobalSessions, null, 2));
+			return UserGlobalSessions;
+		} catch (e) {
+			Browser.println(e);
+		}
+	}
+	loadX3D(selector, x3d) {
+        try {
+            if (typeof Browser !== 'undefined') {
+			   // Import the X3D scene and handle the Promise
+			   Browser.createX3DFromString(x3d)
+			       .then(function(importedScene) {
+					   // Replace the current world with the imported scene
+					   Browser.replaceWorld(importedScene);
+			       })
+			       .catch(function(error) {
+				 	   Browser.println('Error importing X3D scene:', error);
+			       });
+			} else {
+				alert("X_ITE could not replaceWorld in loadX3D()");
+				Browser.println("X_ITE could not replaceWorld in loadX3D()", selector, x3d);
+			}
+		} catch (e) {
+			Browser.println(e);
+		}
+	}
+
+	loadURL(selector, url) {
+		try {
+			if (typeof Browser !== 'undefined') {
+				   // Import the X3D scene and handle the Promise
+				   Browser.loadURL(new X3D.MFString (url))
+				       .then(() => {
+					       Browser.println('Success importing URL:', url);
+					   })
+					   .catch(function(error) {
+					       Browser.println('Error importing URL:', error);
+					   });
+			} else {
+				Browser.println("X_ITE could not load URL in loadURL()", selector, url);
+			}
+		} catch (e) {
+			Browser.println(e);
+		}
+	}
+	serverpublish(msg) {
+		x3duser = new X3DUser(usersessions);
+		Browser.println("Receiving publish", msg);
+		if (msg[0].startsWith("http://") || msg[0].startsWith("https://")) {
+			x3duser.loadURL("#scene", msg[0]);
+		} else {
+			x3duser.loadX3D("#scene", msg[0]);
+		}
+		reconnect(x3duser);
+	}
+	servercapability() {
+		if ( history.pushState ) {
+			var href = location.href;
+			var i = href.indexOf("?");
+			if (i >= 0) {
+				href = href.substring(0, i);
+			}
+			history.pushState( {}, document.title, href+"?"+arguments[0].id );
+		}
+	}
+
+}
+
+const x3d_serverupdate =  function (usernumber, position, orientation, allowedToken) {
+    'use strict';
+    Browser.println("Called x3d_serverupdate with", usernumber, position, orientation, allowedToken);
+    Browser.println("Relevant extra info", allowedToken, token_test(allowedToken));
+    if (position !== null && orientation !== null && token_test(allowedToken) && position[0] ===  protoParameterName) {
+        orientation[0] = parseFloat(orientation[0]);
+        var ps = Browser.currentScene.getNamedNode("protoSensor");
+        var t = Browser.currentScene.getNamedNode("protoTransform");
+        var txt = Browser.currentScene.getNamedNode("protoText");
+        if (shader) {
+            Browser.println("old", shader.getField(protoParameterName).getValue());
+            shader.getField(protoParameterName).setValue(orientation[0] * protoScale);
+            Browser.println("new", shader.getField(protoParameterName).getValue());
+        } else {
+            Browser.println('ComposedShader not found');
+        }
+        if (txt) {
+            var stringField = txt.getField("string");
+            Browser.println("old", stringField.getValue());
+            var label = protoParameterName;
+            stringField.setValue(new MFString(label+"="+(orientation[0] * protoScale).toFixed(2)));
+            Browser.println("new", stringField.getValue());
+        } else {
+            Browser.println('ComposedShader not found');
+        }
+        if (ps) {
+            ps.offset = new SFVec3f(orientation[0], ps.offset[1], ps.offset[2]);
+        } else {
+            Browser.println("Not found protoSensor");
+        }
+        if (t) {
+            t.translation = new SFVec3f(orientation[0], t.translation[1], t.translation[2]);
+        } else {
+            Browser.println("Not found protoTransform");
+        }
+    }
+};
+
+const reconnect = function (x3duser) {
+    'use strict';
+	try {
+	        x3duser._sockets = x3duser._sessions._sockets;
+		Browser.println("reconnect!");
+		var UserGlobalSessions = x3duser.updateSessions();
+		for (var g in UserGlobalSessions) {
+			var session = UserGlobalSessions[g];
+			var sessionname = session['Session Petname'];
+			var sessiontoken = session['Session Token'];
+			var socket = x3duser._sockets[sessionname];
+			if (socket !== null) {
+				// socket.emit('x3d_clientjoin');
+				socket.emit("x3d_clientsessions", UserGlobalSessions);
+				socket.emit("x3d_clientactivesession", sessiontoken);
+				if (x3d_serverupdate !== null) {
+					x3duser._sockets[sessionname].on('x3d_serverupdate', x3d_serverupdate);
+				} else {
+					Browser.println("FATAL skeleton reconnect Can't service x3d_serverupdate", sessionname, sessiontoken);
+				}
+				$('#session').on("change",function(){
+					reconnect(x3duser);
+				 });
+				 socket.on('serverpublish', X3DUser.prototype.serverpublish);
+				 socket.on('servercapability', X3DUser.prototype.servercapability);
+				 // No need to rejoin, since Sessions does
+				 // socket.emit('clientrejoin', location.href);
+				 // socket.emit('clientmove', [0,0,0], [0,0,0]);
+				 // socket.emit('clientjoin');
+			} else {
+				Browser.println("Couldn't connect to", sessionlink);
+			}
+		}
+	} catch (e) {
+		Browser.println("ERROR RECONNECTING", e);
+	}
+};
+
+const token_test = function(test_token) {
+        'use strict';
+        var UserGlobalSessions = x3duser.updateSessions();
+        for (var g in UserGlobalSessions) {
+            var session = UserGlobalSessions[g];
+            var sessiontoken = session['Session Token'];
+            if (test_token === sessiontoken) {
+                return true;
+            }
+        }
+	x3duser.emit("x3d_clientsessions", UserGlobalSessions);
+	return false;
+};
+
+const initialize = function () {
+    'use strict';
+    Browser.println("Called intialize");
+    reconnect(x3duser);
+};
+
+const newTranslation = function(Value) {
+    'use strict';
+    for (var p in petNames) {
+        var petName = petNames[p];
+        if (x3duser._sockets[petName] !== null && typeof x3duser._sockets[petName] !== 'undefined') {
+            protoValue_changed = Value.x * protoScale;
+            protoText_changed = new MFString(protoParameterName+'='+protoValue_changed.toFixed(2));
+            x3duser._sockets[petName].emit("x3d_clientmove", [protoParameterName],[Value.x]);
+        } else {
+            Browser.println("No socket for ", petName);
+        }
+    }
+};
+
+x3duser = new X3DUser(usersessions);
+reconnect(x3duser);]]><IS><connect nodeField="protoScale" protoField="parameterScale"></connect>
+<connect nodeField="petNames" protoField="petNames"></connect>
+<connect nodeField="protoParameterName" protoField="parameterName"></connect>
+<connect nodeField="shader" protoField="shaderNode"></connect>
+</IS>
+</Script>
+</Group>
+<ROUTE fromNode="protoSensor" fromField="translation_changed" toNode="protoTransform" toField="set_translation"></ROUTE>
+<ROUTE fromNode="protoSensor" fromField="translation_changed" toNode="protoValueTransformerScript" toField="newTranslation"></ROUTE>
+<ROUTE fromNode="protoValueTransformerScript" fromField="protoText_changed" toNode="protoText" toField="set_string"></ROUTE>
+</ProtoBody>
+</ProtoDeclare>
+<LayerSet activeLayer="1" order="1 2 3"><Layer><NavigationInfo type="&quot;EXAMINE&quot;" avatarSize="0.25 1.75 0.75"></NavigationInfo>
+<DirectionalLight ambientIntensity="0.2" direction="0 -1 0"></DirectionalLight>
+<DirectionalLight ambientIntensity="0.2" direction="-1 -0.1 -1"></DirectionalLight>
+<Viewpoint description="My Overview" position="0 1.75 60" fieldOfView="1.570796"></Viewpoint>
+<Group><Transform translation="25 0 0" rotation="0 0 -1 1.57"><Shape><Appearance><Material containerField="material" DEF="RED" diffuseColor="1 0 0" emissiveColor="1 0 0"></Material>
+</Appearance>
+<Cylinder DEF="Shaft" height="50" radius="0.35"></Cylinder>
+</Shape>
+</Transform>
+<Transform translation="50 0 0" rotation="0 0 -1 1.57"><Shape><Appearance><Material containerField="material" USE="RED"></Material>
+</Appearance>
+<Cone DEF="Tip" height="3" bottomRadius="0.8"></Cone>
+</Shape>
+</Transform>
+<Transform translation="0 25 0"><Shape><Appearance><Material containerField="material" DEF="GREEN" diffuseColor="0 1 0" emissiveColor="0 1 0"></Material>
+</Appearance>
+<Cylinder USE="Shaft"></Cylinder>
+</Shape>
+</Transform>
+<Transform translation="0 50 0"><Shape><Appearance><Material containerField="material" USE="GREEN"></Material>
+</Appearance>
+<Cone USE="Tip"></Cone>
+</Shape>
+</Transform>
+<Transform translation="0 0 25" rotation="1 0 0 1.57"><Shape><Appearance><Material containerField="material" DEF="BLUE" diffuseColor="0 0 1" emissiveColor="0 0 1"></Material>
+</Appearance>
+<Cylinder USE="Shaft"></Cylinder>
+</Shape>
+</Transform>
+<Transform translation="0 0 50" rotation="1 0 0 1.57"><Shape><Appearance><Material containerField="material" USE="BLUE"></Material>
+</Appearance>
+<Cone USE="Tip"></Cone>
+</Shape>
+</Transform>
+</Group>
+<Transform DEF="FlowerTransform"><Background frontUrl="&quot;../resources/images/all_probes/stpeters_cross/stpeters_front.png&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_front.png&quot;" backUrl="&quot;../resources/images/all_probes/stpeters_cross/stpeters_back.png&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_back.png&quot;" leftUrl="&quot;../resources/images/all_probes/stpeters_cross/stpeters_left.png&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_left.png&quot;" rightUrl="&quot;../resources/images/all_probes/stpeters_cross/stpeters_right.png&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_right.png&quot;" topUrl="&quot;../resources/images/all_probes/stpeters_cross/stpeters_top.png&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_top.png&quot;" bottomUrl="&quot;../resources/images/all_probes/stpeters_cross/stpeters_bottom.png&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_bottom.png&quot;"></Background>
+<Transform><Shape><Appearance><Material containerField="material" diffuseColor="0.7 0.7 0.7" specularColor="0.5 0.5 0.5"></Material>
+<ComposedCubeMapTexture DEF="texture"><ImageTexture containerField="frontTexture" url="&quot;../resources/images/all_probes/stpeters_cross/stpeters_front.png&quot; &quot;https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_front.png&quot;"></ImageTexture>
+<ImageTexture containerField="backTexture" url="&quot;../resources/images/all_probes/stpeters_cross/stpeters_back.png&quot; &quot;https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_back.png&quot;"></ImageTexture>
+<ImageTexture containerField="leftTexture" url="&quot;../resources/images/all_probes/stpeters_cross/stpeters_left.png&quot; &quot;https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_left.png&quot;"></ImageTexture>
+<ImageTexture containerField="rightTexture" url="&quot;../resources/images/all_probes/stpeters_cross/stpeters_right.png&quot; &quot;https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_right.png&quot;"></ImageTexture>
+<ImageTexture containerField="topTexture" url="&quot;../resources/images/all_probes/stpeters_cross/stpeters_top.png&quot; &quot;https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_top.png&quot;"></ImageTexture>
+<ImageTexture containerField="bottomTexture" url="&quot;../resources/images/all_probes/stpeters_cross/stpeters_bottom.png&quot; &quot;https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_bottom.png&quot;"></ImageTexture>
+</ComposedCubeMapTexture>
+<ComposedShader DEF="x_iteShader" language="GLSL"><ShaderPart url="&quot;../shaders/x_ite_flowers_chromatic.vs&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/shaders/x_ite_flowers_chromatic.vs&quot;"></ShaderPart>
+<ShaderPart type="FRAGMENT" url="&quot;../shaders/x_ite.fs&quot; &quot;https://coderextreme.net/X3DJSONLD/src/main/shaders/x_ite.fs&quot;"></ShaderPart>
+<field accessType="inputOnly" type="SFVec3f" name="chromaticDispertion"></field>
+<field accessType="inputOnly" type="SFNode" name="cube"></field>
+<field accessType="inputOnly" type="SFFloat" name="bias"></field>
+<field accessType="inputOnly" type="SFFloat" name="scale"></field>
+<field accessType="inputOnly" type="SFFloat" name="power"></field>
+<field accessType="inputOutput" type="SFFloat" name="a" value="15"></field>
+<field accessType="inputOutput" type="SFFloat" name="b" value="5"></field>
+<field accessType="inputOutput" type="SFFloat" name="c" value="5"></field>
+<field accessType="inputOutput" type="SFFloat" name="d" value="5"></field>
+<field accessType="inputOutput" type="SFFloat" name="tdelta"></field>
+<field accessType="inputOutput" type="SFFloat" name="pdelta"></field>
+</ComposedShader>
+</Appearance>
+<IndexedFaceSet DEF="Orbit" convex="false"><Coordinate DEF="OrbitCoordinates"></Coordinate>
+</IndexedFaceSet>
+</Shape>
+</Transform>
+</Transform>
+<Script DEF="OrbitScript"><field accessType="inputOutput" type="MFVec3f" name="coordinates"></field>
+<field accessType="outputOnly" type="MFInt32" name="coordIndexes"></field>
+<field accessType="inputOutput" type="SFFloat" name="a" value="10"></field>
+<field accessType="inputOutput" type="SFFloat" name="b" value="10"></field>
+<field accessType="inputOutput" type="SFFloat" name="c" value="2"></field>
+<field accessType="inputOutput" type="SFFloat" name="d" value="2"></field>
+<field accessType="inputOutput" type="SFFloat" name="pdelta"></field>
+<field accessType="inputOutput" type="SFFloat" name="tdelta"></field>
+<![CDATA[ecmascript:
+
+function initialize() {
+     var resolution = 300;
+     var theta = 0.0;
+     var phi = 0.0;
+     var delta = (2 * 3.141592653) / (resolution-1);
+     var crds = new MFVec3f();
+     for ( i = 0; i < resolution; i++) {
+     	for ( j = 0; j < resolution; j++) {
+		var rho = a + b * Math.cos(c * theta + tdelta) * Math.cos(d * phi + pdelta);
+		crds.push(new SFVec3f(
+			rho * Math.cos(phi) * Math.cos(theta),
+			rho * Math.cos(phi) * Math.sin(theta),
+			rho * Math.sin(phi)
+		));
+		theta += delta;
+	}
+	phi += delta;
+     }
+     coordinates = crds;
+
+
+     var cis = new MFInt32();
+     for ( i = 0; i < resolution-1; i++) {
+     	for ( j = 0; j < resolution-1; j++) {
+	     cis.push(i*resolution+j);
+	     cis.push(i*resolution+j+1);
+	     cis.push((i+1)*resolution+j+1);
+	     cis.push((i+1)*resolution+j);
+	     cis.push(-1);
+	}
+    }
+    coordIndexes = cis;
+}]]></Script>
+</Layer>
+<LayoutLayer><Layout containerField="layout" align="&quot;LEFT&quot; &quot;BOTTOM&quot;" offset="-0.2 0.19" size="0.4 0.6"></Layout>
+<Viewport containerField="viewport"></Viewport>
+<Transform translation="0 0 -3"><Shape><Appearance><Material containerField="material" diffuseColor="0 0 0" transparency="0.7"></Material>
+</Appearance>
+<Box size="100 100 0.02"></Box>
+</Shape>
+</Transform>
+<Transform DEF="equationTransform"><Transform translation="0 0 -20"><Shape><Appearance><Material containerField="material" diffuseColor="1 1 0"></Material>
+</Appearance>
+<Text DEF="equation" string="&quot;r = a + b * cos(c * theta + tdelta) * cos (d * phi + pdelta)&quot;"><FontStyle size="0.09"></FontStyle>
+</Text>
+</Shape>
+</Transform>
+</Transform>
+<ProtoInstance DEF="aPI" name="SliderProto"><fieldValue name="petNames" value="&quot;yottzumm&quot; &quot;group1-petname&quot;"></fieldValue>
+<fieldValue name="shaderNode"><ComposedShader USE="x_iteShader"></ComposedShader>
+</fieldValue>
+</ProtoInstance>
+<ProtoInstance DEF="bPI" name="SliderProto"><fieldValue name="sliderTranslation" value="0 0.4 0"></fieldValue>
+<fieldValue name="textString" value="&quot;b=&quot;"></fieldValue>
+<fieldValue name="parameterName" value="b"></fieldValue>
+<fieldValue name="petNames" value="&quot;yottzumm&quot; &quot;group1-petname&quot;"></fieldValue>
+<fieldValue name="shaderNode"><ComposedShader USE="x_iteShader"></ComposedShader>
+</fieldValue>
+</ProtoInstance>
+<ProtoInstance DEF="cPI" name="SliderProto"><fieldValue name="sliderTranslation" value="0 0.1 0"></fieldValue>
+<fieldValue name="textString" value="&quot;c=&quot;"></fieldValue>
+<fieldValue name="parameterScale" value="20"></fieldValue>
+<fieldValue name="parameterName" value="c"></fieldValue>
+<fieldValue name="petNames" value="&quot;yottzumm&quot; &quot;yottzumm2&quot; &quot;group1-petname&quot;"></fieldValue>
+<fieldValue name="shaderNode"><ComposedShader USE="x_iteShader"></ComposedShader>
+</fieldValue>
+</ProtoInstance>
+<ProtoInstance DEF="dPI" name="SliderProto"><fieldValue name="sliderTranslation" value="0 -0.2 0"></fieldValue>
+<fieldValue name="textString" value="&quot;d=&quot;"></fieldValue>
+<fieldValue name="parameterScale" value="20"></fieldValue>
+<fieldValue name="parameterName" value="d"></fieldValue>
+<fieldValue name="petNames" value="&quot;yottzumm&quot; &quot;yottzumm2&quot; &quot;group1-petname&quot;"></fieldValue>
+<fieldValue name="shaderNode"><ComposedShader USE="x_iteShader"></ComposedShader>
+</fieldValue>
+</ProtoInstance>
+<ProtoInstance DEF="tdeltaPI" name="SliderProto"><fieldValue name="sliderTranslation" value="0 -0.5 0"></fieldValue>
+<fieldValue name="textString" value="&quot;tdelta=&quot;"></fieldValue>
+<fieldValue name="parameterScale" value="6.28"></fieldValue>
+<fieldValue name="parameterName" value="tdelta"></fieldValue>
+<fieldValue name="petNames" value="&quot;yottzumm2&quot; &quot;group1-petname&quot;"></fieldValue>
+<fieldValue name="shaderNode"><ComposedShader USE="x_iteShader"></ComposedShader>
+</fieldValue>
+</ProtoInstance>
+<ProtoInstance DEF="pdeltaPI" name="SliderProto"><fieldValue name="sliderTranslation" value="0 -0.8 0"></fieldValue>
+<fieldValue name="textString" value="&quot;pdelta=&quot;"></fieldValue>
+<fieldValue name="parameterScale" value="6.28"></fieldValue>
+<fieldValue name="parameterName" value="pdelta"></fieldValue>
+<fieldValue name="petNames" value="&quot;yottzumm2&quot; &quot;group1-petname&quot;"></fieldValue>
+<fieldValue name="shaderNode"><ComposedShader USE="x_iteShader"></ComposedShader>
+</fieldValue>
+</ProtoInstance>
+</LayoutLayer>
+<Layer><Viewpoint description="My Humanoids" position="0 1.75 80" fieldOfView="1.570796"></Viewpoint>
+<Script DEF="HumanoidScript" directOutput="true" mustEvaluate="true"><![CDATA[ecmascript:
+const addHAnimJoint = function(node) {
+	const hAnimJoint = Browser.currentScene.createNode('HAnimJoint');
+	Browser.currentScene.addNamedNode(node.id, hAnimJoint);
+	updateJointPosition(node, hAnimJoint);
+	return hAnimJoint;
+}
+
+const updateJointPosition = function(node, hAnimJoint) {
+	hAnimJoint.center = new SFVec3f(node.x, node.y, node.z);
+	hAnimJoint.translation = new SFVec3f(node.offsetx, node.offsety, node.offsetz);
+}
+
+const updateJointSphere = function(node, hAnimSegment) {
+	// update Sphere color
+	hAnimSegment.children[0].children[0].appearance.material.diffuseColor = new SFColor(node.red, node.green, node.blue);
+	hAnimSegment.children[0].children[0].appearance.material.emissiveColor = new SFColor(node.red, node.green, node.blue);
+	
+	// update Sphere position
+	hAnimSegment.children[0].translation = new SFVec3f(node.x + node.offsetx, node.y + node.offsety, node.z + node.offsetz);
+}
+
+const addHAnimSegment = function(link, sourceNode, targetNode) {
+	// set up bone geometry
+	const shape = Browser.currentScene.createNode('Shape');
+	const appearance = Browser.currentScene.createNode('Appearance');
+	const material = Browser.currentScene.createNode('Material');
+	const hAnimSegment = Browser.currentScene.createNode('HAnimSegment');
+	Browser.currentScene.addNamedNode('trans'+link, hAnimSegment);
+
+	// set up joint geometry
+	const transform = Browser.currentScene.createNode('Transform');
+	const shape2 = Browser.currentScene.createNode('Shape');
+	const appearance2 = Browser.currentScene.createNode('Appearance');
+	const material2 = Browser.currentScene.createNode('Material');
+	const sphere = Browser.currentScene.createNode('Sphere');
+
+	sphere.radius = 3;
+	material2.transparency = 0.0; // Start fully opaque
+	appearance2.material = material2;
+	shape2.geometry = sphere;
+	shape2.appearance = appearance2;
+	addChild(transform, shape2);
+	addChild(hAnimSegment, transform);
+
+	material.diffuseColor = new SFColor(1.0, 1.0, 1.0);
+	material.emissiveColor = new SFColor(1.0, 1.0, 1.0);
+	appearance.material = material;
+	const lineSet = Browser.currentScene.createNode('LineSet');
+	const coordinate = Browser.currentScene.createNode('Coordinate');
+	if (coordinate && typeof sourceNode.x !== 'undefined') {
+		coordinate.point = new MFVec3f(
+			new SFVec3f(
+				sourceNode.x + sourceNode.offsetx,
+				sourceNode.y + sourceNode.offsety,
+				sourceNode.z + sourceNode.offsetz),
+			new SFVec3f(
+				targetNode.x + targetNode.offsetx,
+				targetNode.y + targetNode.offsety,
+				targetNode.z + targetNode.offsetz));
+	}
+	Browser.currentScene.addNamedNode('point'+link, coordinate);
+	lineSet.coord = coordinate;
+	lineSet.vertexCount = new MFInt32(2);
+	shape.appearance = appearance;
+	shape.geometry = lineSet;
+	addChild(hAnimSegment, shape);
+	/*
+	Browser.println("LineSet created", JSON.stringify({
+	  source: [sourceNode.x, sourceNode.y, sourceNode.z],
+	  target: [targetNode.x, targetNode.y, targetNode.z],
+	  vertexCount: lineSet.vertexCount,
+	  hasCoord: lineSet.coord !== null
+	}));
+	*/
+	return hAnimSegment;
+}
+
+const addChild = function(node, value) {
+	node.children.push(value);
+}
+
+const ensureHumanoidExists = function(nick, humanoidGroup) {
+  var hAnimHumanoid = null;
+  var humanoidDEF = nick+'_humanoid';
+  try {
+    hAnimHumanoid = Browser.currentScene.getNamedNode(humanoidDEF);
+  } catch (e) {
+    // Create the hAnimHumanoid if it doesn't exist
+    hAnimHumanoid = Browser.currentScene.createNode('HAnimHumanoid');
+    Browser.currentScene.addNamedNode(humanoidDEF, hAnimHumanoid);
+
+    humanoidGroup.children.push(hAnimHumanoid);
+  }
+  return hAnimHumanoid;
+}
+
+const x3d_serveravatar = function(usernumber, dml, allowedToken) {
+      var header = ["0", "0"];
+      var command = ["DUMMY"];
+      dml.forEach((line, index) => {
+        var header_command = line.split(",");
+	if (header_command.length == 1) {
+		command = header_command[0].split("|");
+	} else if (header_command.length == 2) {
+      		header = header_command[0].split("|");
+		command = header_command[1].split("|");
+	}
+
+	var timestamp = parseInt(header[0]);
+	var sequence = parseInt(header[1]);
+	const NICK = 0;
+	const GEOMETRY = 1;
+	const ID = 2;
+	const SQL = 3;
+	const RED = 4;
+	const SOURCE = 4;
+	const GREEN = 5;
+	const TARGET = 5;
+	const BLUE = 6;
+	const X = 7;
+	const Y = 8;
+	const Z = 9;
+	const OFFSET_X = 10;
+	const OFFSET_Y = 11;
+	const OFFSET_Z = 12;
+	var nick = command[NICK];
+
+
+	if (command[GEOMETRY] === "J") { // JOINT
+		var node = nodes.find(n => n.id === nick+command[ID]);
+		if (!node) {
+			node = {};
+		}
+		node.id = nick+command[ID];
+		node.sql = command[SQL];
+		node.red = parseFloat(command[RED]);
+		node.green = parseFloat(command[GREEN]);
+		node.blue = parseFloat(command[BLUE]);
+		node.x = 10 * parseFloat(command[X]);
+		node.y = 10 * parseFloat(command[Y]);
+		node.z = parseFloat(command[Z]);
+		node.offsetx = parseFloat(command[OFFSET_X]);
+		node.offsety = parseFloat(command[OFFSET_Y]);
+		node.offsetz = parseFloat(command[OFFSET_Z]);
+
+		// TODO humanoidGroup must be present in scene
+		var humanoidGroup = Browser.currentScene.getNamedNode('humanoidGroup');
+		var hAnimHumanoid = ensureHumanoidExists(nick, humanoidGroup);
+		var hAnimJoint = null;
+		try {
+			hAnimJoint = Browser.currentScene.getNamedNode(node.id);
+		} catch (e) {
+			hAnimJoint = null;
+		}
+		if (hAnimJoint === null) {
+			hAnimJoint = addHAnimJoint(node);
+		}
+		if (node.sql === 'U') {  // UPDATE
+			updateJointPosition(node, hAnimJoint);
+		}
+		if (!hAnimJoints[node.id]) {
+			if (hAnimHumanoid !== null) {
+				hAnimHumanoid.skeleton.push(hAnimJoint);
+				// Browser.println("SUCCESSFUL JOINT", node.id, node.x, node.y, node.z);
+			} else {
+				Browser.println("FATAL JOINT", node.id);
+			}
+			hAnimJoints[node.id] = hAnimJoint;
+			nodes.push(node);
+		} else {
+			hAnimJoints[node.id] = hAnimJoint;
+		}
+	} else if (command[GEOMETRY] === "S") {  // SEGMENT
+		const sourceNode = nodes.find(n => n.id === nick+command[SOURCE]);
+		const targetNode = nodes.find(n => n.id === nick+command[TARGET]);
+		var sql = command[SQL];
+		var link = nick+command[SOURCE]+command[TARGET];
+		if (sourceNode && targetNode) {
+		  var hAnimSegment = null;
+		  try {
+		  	hAnimSegment = Browser.currentScene.getNamedNode('trans'+link);
+		  } catch (e) {
+		  	hAnimSegment = null;
+		  }
+		  if (hAnimSegment === null) {
+			hAnimSegment = addHAnimSegment(link, sourceNode, targetNode);
+			if (hAnimSegment !== null && !linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`]) {
+		  		linksShapes[`${sourceNode.id}-${targetNode.id}-${link}`] = hAnimSegment;
+				addChild(hAnimJoints[sourceNode.id], hAnimSegment);
+				Browser.println("SUCCESSFUL SEGMENT", link, sourceNode.id, targetNode.id);
+			}
+		  }
+		  updateJointSphere(sourceNode, hAnimSegment);
+		  if (sql === 'U') { // UPDATE
+			  var coordinate = Browser.currentScene.getNamedNode('point'+link);
+			  if (coordinate) {
+				  if (typeof sourceNode.x !== 'undefined') {
+					coordinate.point = new MFVec3f(
+						new SFVec3f(
+							sourceNode.x + sourceNode.offsetx,
+							sourceNode.y + sourceNode.offsety,
+							sourceNode.z + sourceNode.offsetz),
+						new SFVec3f(
+							targetNode.x + targetNode.offsetx,
+							targetNode.y + targetNode.offsety,
+							targetNode.z + targetNode.offsetz));
+					// Browser.println("SUCCESSFUL COORDINATE", link, coordinate.point);
+				  } else {
+					Browser.println("FATAL COORDINATE", link, `${sourceNode.id} ${sourceNode.x} ${sourceNode.y} ${sourceNode.z}, ${targetNode.id} ${targetNode.x} ${targetNode.y} ${targetNode.z}`);
+				  }
+						
+			  } else {
+				Browser.println("COULDN'T FIND COORDINATE", link)
+		          }
+
+		  }
+		  // Create arrow for directed relationship
+		  //createArrow(sourceNode, targetNode, link);
+
+		  // Create property label for link
+		  //createArcLabel(link, sourceNode, targetNode, link);
+		}
+	} else {
+		Browser.print("DEBUG", line);
+	}
+      });
+      /*
+      var xml = Browser.currentScene.toXMLString();
+      if (document.querySelector("#x3d").innerHTML !== xml) {
+      	document.querySelector("#x3d").innerHTML = xml;
+      }
+      */
+}
+
+const reconnect = function (x3duser) {
+    'use strict';
+	try {
+	        x3duser._sockets = x3duser._sessions._sockets;
+		Browser.println("reconnect!");
+		var UserGlobalSessions = x3duser.updateSessions();
+		for (var g in UserGlobalSessions) {
+			var session = UserGlobalSessions[g];
+			var sessionname = session['Session Petname'];
+			var sessiontoken = session['Session Token'];
+			var socket = x3duser._sockets[sessionname];
+			if (socket !== null) {
+				if (x3d_serveravatar !== null) {
+					x3duser._sockets[sessionname].on('x3d_serveravatar', x3d_serveravatar);
+				} else {
+					Browser.println("reconnect Can't service x3d_serveravatar", sessionname, sessiontoken);
+				}
+			} else {
+				Browser.println("Couldn't connect to", sessionlink);
+			}
+		}
+	} catch (e) {
+		Browser.println("ERROR RECONNECTING", e);
+	}
+};
+
+
+if (typeof x3duser !== 'undefined') {
+	reconnect(x3duser);
+}]]></Script>
+<Group DEF="humanoidGroup"><Group></Group>
+</Group>
+</Layer>
+</LayerSet>
+<ROUTE fromNode="OrbitScript" fromField="coordIndexes" toNode="Orbit" toField="set_coordIndex"></ROUTE>
+<ROUTE fromNode="OrbitScript" fromField="coordinates_changed" toNode="OrbitCoordinates" toField="set_point"></ROUTE>
+</Scene>
+</X3D>

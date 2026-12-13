@@ -66,6 +66,7 @@
         <field accessType='inputOutput' name='pdelta' type='SFFloat' value='0.5'/>
 <![CDATA[
 ecmascript:
+
 			function initialize() {
 			    translation = new SFVec3f(0, 0, 0);
 			    velocity = new SFVec3f(
@@ -93,6 +94,7 @@ ecmascript:
 			    }
 			    animate_flowers();
 			}
+
 			function animate_flowers(fraction, eventTime) {
 				var choice = Math.floor(Math.random() * 4);
 				switch (choice) {

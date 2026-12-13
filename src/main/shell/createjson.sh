@@ -7,14 +7,13 @@ IFS=$'\n\t'
 
 # accepts files with .x3d extension
 
-. ./classpath
+. ../shell/classpath
 
 ${PYTHON} -m pip install --upgrade pip
 ${PIP} install x3d
 ${PIP} install xmlschema
-# ${PYTHON} ../python/classes.py
 pushd ../java
-javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
+"${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
 export DONPATH=net/x3djsail
 export X3DJSAIL_JSONEXT=json
@@ -39,5 +38,5 @@ for FILE in "${X3DFILES[@]}"; do
 	echo "converting $FILE to $X3DJSAIL_JSONFILE"
 	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJSON -tofile $X3DJSAIL_JSONFILE"
 	echo "TODO, Replace with stylesheet, wrong file extension"
-	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
+	"${JAVA}" -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
 done

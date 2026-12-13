@@ -12,11 +12,17 @@
       <field accessType='initializeOnly' name='unlocked' type='SFBool'/>
 <![CDATA[
 ecmascript:
+
       function combinationEntered (value) {
+
         unlocked = value;
+
       }
+
       function openVault(value) {
+
       if (unlocked) vaultUnlocked = value;
+
       }
 ]]>
     </Script>

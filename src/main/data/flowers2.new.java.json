@@ -26,7 +26,7 @@
           },
           {
             "@name":"modified",
-            "@content":"Tue, 08 Dec 2026 12:02:24 GMT"
+            "@content":"Fri, 11 Dec 2026 06:58:25 GMT"
           },
           {
             "@name":"description",
@@ -42,7 +42,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -221,6 +221,7 @@
 "",
 "",
 "ecmascript:",
+"",
 "\t\t\tfunction initialize() {",
 "\t\t\t     generateCoordinates();",
 "\t\t\t     var arrIndex = 0;",
@@ -234,6 +235,7 @@
 "\t\t\t\t}",
 "\t\t\t    }",
 "\t\t\t}",
+"",
 "\t\t\tfunction generateCoordinates() {",
 "\t\t\t     var theta = 0.0;",
 "\t\t\t     var phi = 0.0;",
@@ -252,6 +254,7 @@
 "\t\t\t\tphi += delta;",
 "\t\t\t     }",
 "\t\t\t}",
+"",
 "\t\t\tfunction set_fraction(fraction, eventTime) {",
 "\t\t\t\tvar choice = Math.floor(Math.random() * 4);",
 "\t\t\t\tswitch (choice) {",

@@ -16,7 +16,7 @@
           },
           {
             "@name":"generator",
-            "@content":"x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy"
+            "@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"
           },
           {
             "@name":"generator",
@@ -28,7 +28,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -130,6 +130,7 @@
 "",
 "",
 "ecmascript:",
+"",
 "var e = 5;",
 "var f = 5;",
 "var g = 5;",
@@ -137,6 +138,7 @@
 "var resolution = 100;",
 "var t = 0;",
 "var p = 0;",
+"",
 "function initialize() {",
 "     generateCoordinates(resolution);",
 "     var localci = new MFInt32();",
@@ -152,6 +154,7 @@
 "    }",
 "    coordIndexes = localci;",
 "}",
+"",
 "function generateCoordinates(resolution) {",
 "     var theta = 0.0;",
 "     var phi = 0.0;",
@@ -172,6 +175,7 @@
 "     }",
 "     coordinates = localc;",
 "}",
+"",
 "function set_fraction(fraction, eventTime) {",
 "\tt += 0.5;",
 "\tp += 0.5;",

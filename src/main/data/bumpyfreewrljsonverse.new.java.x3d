@@ -17,7 +17,7 @@
     <meta content='*if manually translating VRML-to-X3D, enter name of person translating here*' name='translator'/>
     <meta content='*enter date of initial version here*' name='created'/>
     <meta content='*enter date of translation here*' name='translated'/>
-    <meta content='Wed, 09 Dec 2026 04:30:42 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 06:57:58 GMT' name='modified'/>
     <meta content='*enter version here, if any*' name='version'/>
     <meta content='*enter reference citation or relative/online url here*' name='reference'/>
     <meta content='*enter additional url/bibliographic reference information here*' name='reference'/>
@@ -89,7 +89,9 @@ const newTranslation = function(Value) {
 	'use strict';
 	protoValue_changed = Value.x * protoScale;
 	protoText_changed = new MFString(protoParameterName+'='+protoValue_changed.toFixed(2));
+
         var orientation = Value.x;
+
         var ps = Browser.currentScene.getNamedNode("protoSensor");
         var t = Browser.currentScene.getNamedNode("protoTransform");
         var txt = Browser.currentScene.getNamedNode("protoText");
@@ -241,6 +243,7 @@ function initialize() {
      }
      coordinates = crds;
      // coordinates = new MFVec3f(...crds);
+
 
      var cis = new MFInt32();
      var intCount = 0;

@@ -7,7 +7,7 @@
     <meta content='Prototypes for HAnimBehavior node, which collects OrientationInterpolators for aggregate animation of an HAnim humanoid model, and HAnimBodyBehaviorChooser, which selects one body and enables/disables multiple aggregated behaviors.' name='description'/>
     <meta content='Don Brutzman, Jeff Weekley, MV4205 Advanced X3D Authoring class, and Keith Victor' name='creator'/>
     <meta content='2 May 2006' name='created'/>
-    <meta content='Tue, 08 Dec 2026 12:02:27 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 09:16:55 GMT' name='modified'/>
     <meta content='Web3D2007BlendedBehaviorsChangeableBodies.pdf' name='reference'/>
     <meta content='https://www.web3d.org/files/specifications/19774/V1.0' name='reference'/>
     <meta content='https://www.web3d.org/x3d/specifications/ISO-IEC-19775-X3DAbstractSpecification_Revision1_to_Part1/Part01/components/hanim.html' name='reference'/>

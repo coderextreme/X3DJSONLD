@@ -6,7 +6,7 @@
     <meta content='flowers2.x3d' name='title'/>
     <meta content='John Carlson' name='creator'/>
     <meta content='23 January 2005' name='created'/>
-    <meta content='Tue, 08 Dec 2026 12:02:24 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 06:58:25 GMT' name='modified'/>
     <meta content='2 random mathematical roses in spherical dimensions. rho = a + b * cos(c * theta) * cos(d * phi)' name='description'/>
     <meta content='https://coderextreme.net/X3DJSONLD/src/main/data/flowers2.x3d' name='identifier'/>
     <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
@@ -53,6 +53,7 @@
             <field accessType='inputOutput' name='resolution' type='SFInt32' value='50'/>
 <![CDATA[
 ecmascript:
+
 			function initialize() {
 			     generateCoordinates();
 			     var arrIndex = 0;
@@ -66,6 +67,7 @@ ecmascript:
 				}
 			    }
 			}
+
 			function generateCoordinates() {
 			     var theta = 0.0;
 			     var phi = 0.0;
@@ -84,6 +86,7 @@ ecmascript:
 				phi += delta;
 			     }
 			}
+
 			function set_fraction(fraction, eventTime) {
 				var choice = Math.floor(Math.random() * 4);
 				switch (choice) {

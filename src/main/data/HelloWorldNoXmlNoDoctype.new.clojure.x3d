@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D profile='Immersive' version='4.1' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.1.xsd'>
+  <head>
+    <meta content='HelloWorldNoXmlNoDoctype.x3d' name='title'/>
+    <meta content='Test X3D loading with no XML declaration or DOCTYPE present.' name='description'/>
+    <meta content='27 November 2025' name='created'/>
+    <meta content='Tue, 08 Dec 2026 12:02:52 GMT' name='modified'/>
+    <meta content='Don Brutzman' name='creator'/>
+    <meta content='https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/HelloWorldScenes/HelloWorldX3D4' name='reference'/>
+    <meta content='https://www.web3d.org/x3d/stylesheets/java/examples/HelloWorldNoXmlNoDoctype.x3d' name='identifier'/>
+    <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
+  </head>
+  <Scene>
+    <WorldInfo DEF='WorldInfoPrimary' info='"Example scene to illustrate a simple X3D4 model"' title='Hello World X3D4!'/>
+    <WorldInfo DEF='WorldInfoSecondary' title='test HTML CSS fields'/>
+    <NavigationInfo/>
+    <Group>
+      <Viewpoint DEF='ViewUpClose' centerOfRotation='0 -1 0' description='Hello world!' position='0 -1 7'/>
+      <Transform rotation='0 1 0 3'>
+        <Shape>
+          <Appearance>
+            <Material DEF='MaterialOffWhite' diffuseColor='0.9804 0.9765 0.9647'/>
+            <ImageTexture DEF='ImageCloudlessEarth' url='"earth-topo.png" "earth-topo.jpg" "earth-topo-small.gif" "https://www.web3d.org/x3d/content/examples/Basic/earth-topo.png" "https://www.web3d.org/x3d/content/examples/Basic/earth-topo.jpg" "https://www.web3d.org/x3d/content/examples/Basic/earth-topo-small.gif"'/>
+          </Appearance>
+          <Sphere/>
+        </Shape>
+      </Transform>
+      <Transform translation='0 -2 0'>
+        <Shape>
+          <Appearance>
+            <Material USE='MaterialOffWhite'/>
+          </Appearance>
+          <Text DEF='TextMessage' string='"Hello" "X3D 4!"'>
+            <FontStyle justify='"MIDDLE" "MIDDLE"'/>
+          </Text>
+        </Shape>
+      </Transform>
+    </Group>
+  </Scene>
+</X3D>

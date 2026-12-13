@@ -16,7 +16,7 @@
           },
           {
             "@name":"generator",
-            "@content":"x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy"
+            "@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"
           },
           {
             "@name":"generator",
@@ -28,7 +28,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -60,7 +60,7 @@
                 { "Transform":
                   {
                     "@DEF":"DECLpoint_INSTANCE_node",
-                    "@translation":[0,2.0367,0],
+                    "@translation":[0,2.4533,0],
                     "-children":[
                       { "Shape":
                         {
@@ -150,7 +150,7 @@
                 { "Transform":
                   {
                     "@DEF":"DECLpoint_INSTANCE1000_node",
-                    "@translation":[0,2.0367,0],
+                    "@translation":[0,2.4533,0],
                     "-children":[
                       { "Shape":
                         {

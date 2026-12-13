@@ -26,7 +26,7 @@
           },
           {
             "@name":"generator",
-            "@content":"x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy"
+            "@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"
           },
           {
             "@name":"generator",
@@ -42,7 +42,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -126,8 +126,10 @@
 "ecmascript:",
 "function initialize() {",
 "    velocity = new SFVec3f(Math.random() * 0.25 - 0.125, Math.random() * 0.25 - 0.125, Math.random() * 0.25 - 0.125);",
+"",
 "    scalvel = new SFVec3f(Math.random() * 0.4, Math.random() * 0.4, Math.random() * 0.4);",
 "}",
+"",
 "function set_fraction(value) {",
 "    if (typeof translation === 'undefined') {",
 "\t\ttranslation = new SFVec3f(0, 0, 0);",

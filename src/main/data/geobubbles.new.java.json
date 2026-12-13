@@ -22,7 +22,7 @@
           },
           {
             "@name":"generator",
-            "@content":"x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy"
+            "@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"
           },
           {
             "@name":"generator",
@@ -34,7 +34,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -52,7 +52,7 @@
             {
               "@DEF":"Tour",
               "@description":"Tour Views",
-              "@position":[0.0012,0.0004,4]
+              "@position":[0.0008,0.0007,4]
             }
           },
           { "Background":
@@ -137,6 +137,7 @@
 "",
 "",
 "ecmascript:",
+"",
 "               function set_cycle(value) {",
 "                        var cartesianMult = -150;  // -150 if cartesian, 1 if geo",
 "                        var ov = val;",

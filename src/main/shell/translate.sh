@@ -6,6 +6,6 @@ IFS=$'\n\t'
 
 # accepts files with .x3d extension
 
-. ./classpath
+. ../shell/classpath
 
-ls -d "$@" | grep -v intermediate | grep -v '\.new' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js"
+ls -d "$@" | grep -v intermediate | grep -v '\.new' | sed 's/\.x3d$/.x3dj/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js"

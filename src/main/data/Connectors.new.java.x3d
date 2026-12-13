@@ -5,7 +5,7 @@
     <meta content='World of Titania' name='comment'/>
     <meta content='Fri, 04 Sep 2015 10:19:01 GMT' name='created'/>
     <meta content='Holger Seelig' name='creator'/>
-    <meta content='x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
+    <meta content='x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
     <meta content='Titania V3.0.4, https://titania.create3000.de' name='generator'/>
     <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
   </head>
@@ -36,6 +36,7 @@
           </IS>
 <![CDATA[
 ecmascript:
+
 function initialize ()
 {
 	var point         = new SFVec3f (cornerRadius, 0, 0);
@@ -44,26 +45,38 @@ function initialize ()
 	var corner        = new MFVec3f ();
 	var coordIndex    = new MFInt32 ();
 	var points        = new MFVec3f ();
+
 	for (var i = 0; i < cornerDimension * 4; ++ i)
 		coordIndex [coordIndex .length] = i;
+
 	geometry .coordIndex = coordIndex;
+
 	for (var i = 0; i < cornerDimension; ++i)
 		corner [i] = startRotation .slerp (endRotation, i / (cornerDimension - 1)) .multVec (point);
+
 	var translation = new SFVec3f (size .x / 2 - cornerRadius, size .y / 2 - cornerRadius, 0);
+
 	for (var i = 0; i < cornerDimension; ++ i)
 		points [points .length] = corner [i] .add (translation);
+
 	var translation = new SFVec3f (-size .x / 2 + cornerRadius, size .y / 2 - cornerRadius, 0);
 	var rotation    = new SFRotation (0, 0, 1, Math .PI * 0.5);
+
 	for (var i = 0; i < cornerDimension; ++ i)
 		points [points .length] = rotation .multVec (corner [i]) .add (translation);
+
 	var translation = new SFVec3f (-size .x / 2 + cornerRadius, -size .y / 2 + cornerRadius, 0);
 	var rotation    = new SFRotation (0, 0, 1, Math .PI);
+
 	for (var i = 0; i < cornerDimension; ++ i)
 		points [points .length] = rotation .multVec (corner [i]) .add (translation);
+
 	var translation = new SFVec3f (size .x / 2 - cornerRadius, -size .y / 2 + cornerRadius, 0);
 	var rotation    = new SFRotation (0, 0, 1, Math .PI * 1.5);
+
 	for (var i = 0; i < cornerDimension; ++ i)
 		points [points .length] = rotation .multVec (corner [i]) .add (translation);
+
 	geometry .coord .point = points;
 }
 ]]>
@@ -217,19 +230,25 @@ function initialize ()
 {
 	Browser .addRoute (output, 'translation_changed', self, 'set_translation');
 	Browser .addRoute (input,  'translation_changed', self, 'set_translation');
+
 	set_translation ();
 }
+
 function set_translation ()
 {
 	geometry .vertexCount [0] = routeDimension;
+
 	var outPoint = output .translation .add (new SFVec3f ( 1, 0, 0));
 	var inPoint  = input  .translation .add (new SFVec3f (-1, 0, 0));
+
 	var w = inPoint .x - outPoint .x;
 	var h = outPoint .y - inPoint .y;
+
 	for (var i = 0; i < routeDimension; ++ i)
 	{
 		var t = i / (routeDimension - 1);
 		var y = h / 2 * (Math .cos (t * Math .PI) - 1);
+
 		geometry .coord .point [i] = outPoint .add (new SFVec3f (t * w, y, 0));
 	}
 }

@@ -18,7 +18,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -94,6 +94,7 @@
                 { "HAnimHumanoid":
                   {
                     "@DEF":"JoeHuman",
+                    "@version":"2.0",
                     "-skeleton":[
                       { "HAnimJoint":
                         {

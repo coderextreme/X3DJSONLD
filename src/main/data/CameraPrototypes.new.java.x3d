@@ -6,7 +6,7 @@
     <meta content='Camera, CameraShot and CameraMovement prototypes that demonstrate storyboard capabilities and precise camera operation. This is a developmental effort for potential X3D Specification improvement.' name='description'/>
     <meta content='Don Brutzman and Jeff Weekley' name='creator'/>
     <meta content='16 March 2009' name='created'/>
-    <meta content='Wed, 09 Dec 2026 04:30:44 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 06:58:00 GMT' name='modified'/>
     <meta content='Schematron rules, backed up by initialize() checks' name='TODO'/>
     <meta content='BeyondViewpointCameraNodesWeb3D2009.pdf' name='reference'/>
     <meta content='https://www.web3d.org/x3d/specifications/ISO-IEC-FDIS-19775-1.2-X3D-AbstractSpecification/Part01/components/navigation.html' name='reference'/>
@@ -145,14 +145,18 @@ ecmascript:
 function initialize () // CameraScript
 {
 //  tracePrint ('initialize start...');
+
     NavInfoNode.avatarSize[0]   = nearClipPlane;
+
     // remaining setups deferred to invocation of checkShots() method
     // thanks to Yvonne Jung Fraunhofer for diagnosing better approach to function initialization
     alwaysPrint ('initialize complete');
 }
+
 function checkShots (eventValue)
 {
     tracePrint ('checkShots() method should only occur after initialize() methods in all other Scripts are complete');
+
     // compute totalDuration by summing durations from contained CameraShot and CameraMovement nodes
     totalDuration= 0;
     shotCount  = shots.length;
@@ -186,6 +190,7 @@ function checkShots (eventValue)
     tracePrint ('number of contained CameraShot nodes=' + shotCount);
     tracePrint ('number of contained CameraMove nodes=' + movesCount);
     tracePrint ('totalDuration=' + totalDuration + ' seconds for all shots and moves');
+
     // compute interpolators
     var k = 0; // index for latest key, keyValuePosition, keyValueOrientation
     for (i = 0; i < shotCount; i++) // shots index
@@ -205,6 +210,7 @@ function checkShots (eventValue)
         }
         tracePrint (shots[i].description);
         tracePrint ('shots[i].moves.length=' + shots[i].moves.length);
+
         for (j = 0; j < shots[i].moves.length; j++) // moves index
         {
             var durationFloat =              shots[i].moves[j].duration;  // implicit type conversion from SFTime
@@ -220,6 +226,7 @@ function checkShots (eventValue)
             {
                 // using constructor SFRotation (SFVec3f fromVector, SFVec3f toVector)
                 // see X3D ECMAScript binding Table 7.18 — SFRotation instance creation functions
+
                 // test if difference vector is zero, if so maintain previous rotation
                 var shotVector = ViewpointNode.position.subtract(shots[i].moves[j].goalAimPoint).normalize();
                 if (shotVector.length() >= 0)
@@ -232,6 +239,7 @@ function checkShots (eventValue)
                 {
                     keyValueOrientation[k+1] = keyValueOrientation[k];  // no change
                 }
+
                 tracePrint ('shots[' + i + '].moves[' + j + '].goalAimPoint=' + shots[i].moves[j].goalAimPoint.toString());
                 tracePrint ('        ViewpointNode.position=' + ViewpointNode.position.toString());
                 tracePrint ('          shotVector     delta=' + ViewpointNode.position.subtract(shots[i].moves[j].goalAimPoint).toString());
@@ -240,9 +248,11 @@ function checkShots (eventValue)
                 tracePrint ('      keyValueOrientation[k+1]=' + keyValueOrientation[k+1].toString() + '\n');
             }
             k++; // update index to match latest key, keyValuePosition, keyValueOrientation
+
             // check animated parameter:  set true if any of moves are tracking moves
             if (!animated)  animated = shots[i].moves[j].tracking; // once true, remains true
          // tracePrint ('shots[' + i + '].moves[' + j + '].tracking=' + shots[i].moves[j].tracking + ', animated=' + animated);
+
             // intermediate trace
             tracePrint ('                key=' + key);
             tracePrint ('   keyValuePosition=' + keyValuePosition);
@@ -277,6 +287,7 @@ function checkShots (eventValue)
     CameraOI.key      = key;
     CameraPI.keyValue = keyValuePosition;
     CameraOI.keyValue = keyValueOrientation;
+
     if (!animated) // output results
     {
         tracePrint ('<PositionInterpolator    DEF=\'CameraPositionInterpolator\'    key=\'' + stripBrackets(CameraPI.key) + '\' keyValue=\'' + stripBrackets(CameraPI.keyValue) + '\'/>');
@@ -284,6 +295,7 @@ function checkShots (eventValue)
     }
     tracePrint ('checkShots() complete');
 }
+
 function stripBrackets (fieldArray)
 {
     // some browsers add brackets to array output strings, this function strips them
@@ -295,11 +307,14 @@ function stripBrackets (fieldArray)
     }
     return outputString;
 }
+
 function set_fraction (eventValue, timestamp) // input event received for inputOnly field
 {
    // traceEnabled = false;  // for testing purposes
+
    // if Camera is being animated, immediately recompute interpolator settings
    if (animated) checkShots (true);
+
    // trace progress on console with reduced output frequency
    if (frameCount == 0)
    {
@@ -307,6 +322,7 @@ function set_fraction (eventValue, timestamp) // input event received for inputO
       startTime      = timestamp;
       priorTraceTime = timestamp;
       alwaysPrint ('shotClock=' + (timestamp - startTime) + ' seconds, frameCount=' + frameCount + ', fraction=' + eventValue + ', position=' + ViewpointNode.position.toString() + ', orientation=' + ViewpointNode.orientation.toString());
+
       if (animated) // output results
       {
         // TODO how to report or speed up response?  alwaysPrint ('  aimPoint=' + aimPoint.toString());
@@ -318,6 +334,7 @@ function set_fraction (eventValue, timestamp) // input event received for inputO
    {
       alwaysPrint ('shotClock=' + (timestamp - startTime) + ' seconds, frameCount=' + frameCount + ', fraction=' + eventValue + ', position=' + ViewpointNode.position.toString() + ', orientation=' + ViewpointNode.orientation.toString());
       priorTraceTime = timestamp;
+
       if (animated) // output results
       {
         // TODO how to report or speed up response?  alwaysPrint ('  aimPoint=' + aimPoint.toString());
@@ -345,6 +362,7 @@ function set_fraction (eventValue, timestamp) // input event received for inputO
       frameCount++;
    }
 }
+
 function set_bind (eventValue) // input event received for inputOnly field
 {
    // need to ensure CameraShot nodes are properly initialized
@@ -362,74 +380,92 @@ function set_bind (eventValue) // input event received for inputOnly field
        tracePrint ('Camera has been unbound');
    }
 }
+
 function set_description (eventValue) // input event received for inputOutput field
 {
     description = eventValue;
 }
+
 function set_position (eventValue) // input event received for inputOutput field
 {
     position = eventValue;
 }
+
 function set_orientation (eventValue) // input event received for inputOutput field
 {
     orientation = eventValue;
 }
+
 function set_fieldOfView (eventValue) // input event received for inputOutput field
 {
     fieldOfView = eventValue;
 }
+
 function set_nearClipPlane (eventValue) // input event received for inputOutput field
 {
     nearClipPlane = eventValue;
 }
+
 function set_farClipPlane (eventValue) // input event received for inputOutput field
 {
     farClipPlane = eventValue;
 }
+
 function set_shots (eventValue) // input event received for inputOutput field
 {
     shots = eventValue;
 }
+
 function set_filterColor (eventValue) // input event received for inputOutput field
 {
     filterColor = eventValue;
 }
+
 function set_filterTransparency (eventValue) // input event received for inputOutput field
 {
     filterTransparency = eventValue;
 }
+
 function set_upVector (eventValue) // input event received for inputOutput field
 {
     upVector = eventValue;
 }
+
 function set_fStop (eventValue) // input event received for inputOutput field
 {
     fStop = eventValue;
 }
+
 function set_focusDistance (eventValue) // input event received for inputOutput field
 {
     focusDistance = eventValue;
 }
+
 function set_offlineRender (eventValue) // input event received for inputOutput field
 {
     offlineRender = eventValue;
 }
+
 function set_key (eventValue) // input event received for inputOutput field
 {
     key = eventValue;
 }
+
 function set_keyValuePosition (eventValue) // input event received for inputOutput field
 {
     keyValuePosition = eventValue;
 }
+
 function set_keyValueOrientation (eventValue) // input event received for inputOutput field
 {
     keyValueOrientation = eventValue;
 }
+
 function set_animated (eventValue) // input event received for inputOutput field
 {
     animated = eventValue;
 }
+
 function tracePrint (outputValue)
 {
 	if (traceEnabled) alwaysPrint (outputValue);
@@ -439,6 +475,7 @@ function alwaysPrint (outputValue)
     // try to ensure outputValue is converted to string despite Browser.println idiosyncracies
     var outputString = outputValue.toString(); // utility function according to spec
     if (outputString == null) outputString = outputValue; // direct cast
+
     if  (description.length > 0)
          Browser.print ('[Camera: ' + description + '] ' + outputString + '\n');
     else
@@ -506,6 +543,7 @@ ecmascript:
 function initialize () // CameraShotScript
 {
 //  tracePrint ('initialize start...');
+
     // compute shotDuration by summing durations from contained CameraMovement nodes
     shotDuration = 0;
     for (i = 0; i < moves.length; i++)
@@ -513,57 +551,72 @@ function initialize () // CameraShotScript
         shotDuration = shotDuration + moves[i].duration;
     }
     alwaysPrint ('number of contained CameraMove nodes=' + moves.length + ', shotDuration=' + shotDuration + ' seconds');
+
 //  tracePrint ('... initialize() complete');
 }
+
 function set_description (eventValue) // input event received for inputOutput field
 {
     description = eventValue;
 }
+
 function set_enabled (eventValue) // input event received for inputOutput field
 {
     enabled = eventValue;
 }
+
 function set_moves (eventValue) // input event received for inputOutput field
 {
     moves = eventValue;
 }
+
 function set_initialPosition (eventValue) // input event received for inputOutput field
 {
     initialPosition = eventValue;
 }
+
 function set_initialOrientation (eventValue) // input event received for inputOutput field
 {
     initialOrientation = eventValue;
 }
+
 function set_initialAimPoint (eventValue) // input event received for inputOutput field
 {
     initialAimPoint = eventValue;
 }
+
 function set_initialFieldOfView (eventValue) // input event received for inputOutput field
 {
     initialFieldOfView = eventValue;
 }
+
 function set_initialFStop (eventValue) // input event received for inputOutput field
 {
     initialFStop = eventValue;
 }
+
 function set_initialFocusDistance (eventValue) // input event received for inputOutput field
 {
     initialFocusDistance = eventValue;
 }
+
 function set_key (eventValue) // input event received for inputOutput field
 {
     key = eventValue;
 }
+
 function set_keyValuePosition (eventValue) // input event received for inputOutput field
 {
     keyValuePosition = eventValue;
 }
+
 function set_keyValueOrientation (eventValue) // input event received for inputOutput field
 {
     keyValueOrientation = eventValue;
 }
+
 // TODO consider method set_active for constructed Camera node BooleanSequencer to send isActive
+
 function tracePrint (outputValue)
 {
 	if (traceEnabled) alwaysPrint (outputValue);
@@ -573,6 +626,7 @@ function alwaysPrint (outputValue)
 	// try to ensure outputValue is converted to string despite browser idiosyncracies
     var outputString = outputValue.toString(); // utility function according to spec
     if (outputString == null) outputString = outputValue; // direct cast
+
     if  (description.length > 0)
          Browser.print ('[CameraShot: ' + description + '] ' + outputString + '\n');
     else
@@ -644,58 +698,73 @@ function initialize () // CameraMovementScript
     }
     tracePrint ('... initialize complete');
 }
+
 function set_goalAimPoint (eventValue) // input event received for inputOutput field
 {
     goalAimPoint_changed = eventValue;
     tracePrint ('goalAimPoint=' + goalAimPoint.toString());
+
     // updated goalOrientation tracking is handled by Camera recomputing the OrientationInterpolator
 }
+
 function set_description (eventValue) // input event received for inputOutput field
 {
     description = eventValue;
 }
+
 function set_enabled (eventValue) // input event received for inputOutput field
 {
     enabled = eventValue;
 }
+
 function set_duration (eventValue) // input event received for inputOutput field
 {
     duration = eventValue;
 }
+
 function set_goalPosition (eventValue) // input event received for inputOutput field
 {
     goalPosition = eventValue;
 }
+
 function set_goalOrientation (eventValue) // input event received for inputOutput field
 {
     goalOrientation = eventValue;
 }
+
 function set_tracking (eventValue) // input event received for inputOutput field
 {
     tracking = eventValue;
 }
+
 function set_goalFieldOfView (eventValue) // input event received for inputOutput field
 {
     goalFieldOfView = eventValue;
 }
+
 function set_goalFStop (eventValue) // input event received for inputOutput field
 {
     goalFStop = eventValue;
 }
+
 function set_goalFocusDistance (eventValue) // input event received for inputOutput field
 {
     goalFocusDistance = eventValue;
 }
+
 // TODO consider method set_active for constructed Camera node BooleanSequencer to send isActive
+
 function tracePrint (outputValue)
 {
 	if (traceEnabled) alwaysPrint (outputValue);
 }
+
 function alwaysPrint (outputValue)
 {
 	// try to ensure outputValue is converted to string despite browser idiosyncracies
     var outputString = outputValue.toString(); // utility function according to spec
     if (outputString == null) outputString = outputValue; // direct cast
+
     if  (description.length > 0)
          Browser.print ('[CameraMovement: ' + description + '] ' + outputString + '\n');
     else
@@ -750,41 +819,51 @@ ecmascript:
 function initialize () // OfflineRenderScript
 {
 //  tracePrint ('initialize start...');
+
     tracePrint ('... initialize complete');
 }
+
 function set_description (eventValue) // input event received for inputOutput field
 {
     description = eventValue;
 }
+
 function set_enabled (eventValue) // input event received for inputOutput field
 {
     enabled = eventValue;
 }
+
 function set_frameRate (eventValue) // input event received for inputOutput field
 {
     frameRate = eventValue;
 }
+
 function set_frameSize (eventValue) // input event received for inputOutput field
 {
     frameSize = eventValue;
 }
+
 function set_pixelAspectRatio (eventValue) // input event received for inputOutput field
 {
     pixelAspectRatio = eventValue;
 }
+
 function set_startTime (eventValue) // input event received for inputOnly field
 {
    // do something with input eventValue;
 }
+
 function tracePrint (outputValue)
 {
 	if (traceEnabled) alwaysPrint (outputValue);
 }
+
 function alwaysPrint (outputValue)
 {
 	// try to ensure outputValue is converted to string despite browser idiosyncracies
     var outputString = outputValue.toString(); // utility function according to spec
     if (outputString == null) outputString = outputValue; // direct cast
+
     if  (description.length > 0)
          Browser.print ('[OfflineRender: ' + description + '] ' + outputString + '\n');
     else

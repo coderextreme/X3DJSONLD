@@ -16,7 +16,7 @@
           },
           {
             "@name":"generator",
-            "@content":"x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy"
+            "@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"
           },
           {
             "@name":"generator",
@@ -28,7 +28,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"11 December 2026"
           },
           {
             "@name":"generator",
@@ -400,7 +400,7 @@
               "fieldValue": [
                 {
                   "@name":"translation",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }
@@ -412,7 +412,7 @@
               "fieldValue": [
                 {
                   "@name":"translation",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }
@@ -424,7 +424,7 @@
               "fieldValue": [
                 {
                   "@name":"translation",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }
@@ -436,7 +436,7 @@
               "fieldValue": [
                 {
                   "@name":"translation",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }
@@ -470,11 +470,11 @@
                 },
                 {
                   "@name":"set_startpoint",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 },
                 {
                   "@name":"set_endpoint",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }
@@ -508,11 +508,11 @@
                 },
                 {
                   "@name":"set_startpoint",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 },
                 {
                   "@name":"set_endpoint",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }
@@ -546,11 +546,11 @@
                 },
                 {
                   "@name":"set_startpoint",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 },
                 {
                   "@name":"set_endpoint",
-                  "@value":[0,3.2783,0]
+                  "@value":[0,3.7017,0]
                 }
               ]
             }

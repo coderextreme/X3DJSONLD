@@ -6,7 +6,7 @@
     <meta content='bubs2.x3d' name='title'/>
     <meta content='John Carlson' name='creator'/>
     <meta content='Tour around a prismatic sphere' name='description'/>
-    <meta content='x3d-tidy V3.2.6, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
+    <meta content='x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy' name='generator'/>
     <meta content='X3D-Edit, https://savage.nps.edu/X3D-Edit' name='generator'/>
     <meta content='X3dToJson.xslt, https://www.web3d.org/x3d/stylesheets/X3dToJson.html' name='generator'/>
     <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
@@ -32,8 +32,10 @@
 ecmascript:
 function initialize() {
     velocity = new SFVec3f(Math.random() * 0.25 - 0.125, Math.random() * 0.25 - 0.125, Math.random() * 0.25 - 0.125);
+
     scalvel = new SFVec3f(Math.random() * 0.4, Math.random() * 0.4, Math.random() * 0.4);
 }
+
 function set_fraction(value) {
     if (typeof translation === 'undefined') {
 		translation = new SFVec3f(0, 0, 0);

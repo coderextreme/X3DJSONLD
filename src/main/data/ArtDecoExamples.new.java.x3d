@@ -7,7 +7,7 @@
     <meta content='David Roussel' name='creator'/>
     <meta content='James Harney, Don Brutzman NPS' name='translator'/>
     <meta content='7 April 2002' name='created'/>
-    <meta content='Wed, 09 Dec 2026 04:30:32 GMT' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 06:57:48 GMT' name='modified'/>
     <meta content='http://vrmlstuff.free.fr/materials' name='reference'/>
     <meta content='Universal Media Material Library' name='subject'/>
     <meta content='https://www.web3d.org/x3d/content/examples/Basic/UniversalMediaMaterials/ArtDecoExamples.x3d' name='identifier'/>
@@ -56,7 +56,7 @@
       <Viewpoint DEF='PersRight' description='Low Right' orientation='0.7429 0.3077 0.5945 1.2171' position='6.9282 -6.9282 6.9282'/>
       <Viewpoint DEF='PersLeft' description='Low Left' orientation='0.7429 -0.3077 -0.5945 1.2171' position='-6.9282 -6.9282 6.9282'/>
       <Viewpoint DEF='Back' description='Back view' orientation='0 1 0 3.1416' position='0 0 -12'/>
-      <Transform DEF='Close_travel' translation='0 -0.1767 0'>
+      <Transform DEF='Close_travel' translation='0 2.455 0'>
         <PositionInterpolator DEF='Close_Mover' key='0 0.25 0.5 0.75 1' keyValue='0 2.5 0 0 0 0 0 -2.5 0 0 0 0 0 2.5 0'/>
         <TimeSensor DEF='Close_Time' cycleInterval='12' loop='true'/>
         <Viewpoint DEF='Close' description='Close Front' position='0 0 6'/>

@@ -7,14 +7,14 @@ IFS=$'\n\t'
 
 # accepts files with .x3d extension
 
-. ./classpath
+. ../shell/classpath
 
 ${PYTHON} -m pip install --upgrade pip
 ${PIP} install x3d
 ${PIP} install xmlschema
-# ${PYTHON} ../python/classes.py
+
 pushd ../java
-javac -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
+"${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
 export DONPATH=net/x3djsail
 export X3DJSAIL_JSONEXT=json
@@ -37,18 +37,18 @@ for FILE in "${X3DFILES[@]}"; do
 	PYTHONFILE=../python/"$FOLDER"/"$BASE".py
 
 	echo "converting $FILE to $X3DJSAIL_JSONFILE"
-	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJSON -tofile $X3DJSAIL_JSONFILE"
+	echo ""${JAVA}" -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJSON -tofile $X3DJSAIL_JSONFILE"
 	echo "TODO, Replace with stylesheet, wrong file extension"
-	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
+	"${JAVA}" -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJSON -tofile "$X3DJSAIL_JSONFILE"
 
 	echo "converting $FILE to $JAVAFILE"
-	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJava -tofile $JAVAFILE"
-	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJava -tofile "$JAVAFILE"
+	echo ""${JAVA}" -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toJava -tofile $JAVAFILE"
+	"${JAVA}" -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toJava -tofile "$JAVAFILE"
 	{ echo "package $PACKAGE;"; echo ""; cat  "$JAVAFILE"; } > "$JAVAFILE".tmp && mv "$JAVAFILE".tmp "$JAVAFILE"
 
 	echo "converting $FILE to $PYTHONFILE"
-	echo "java -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toPython -tofile $PYTHONFILE"
-	java -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toPython -tofile "$PYTHONFILE"
+	echo ""${JAVA}" -cp ${CLASSPATH} org.web3d.x3d.jsail.CommandLine $FILE -toPython -tofile $PYTHONFILE"
+	"${JAVA}" -cp "${CLASSPATH}" org.web3d.x3d.jsail.CommandLine "$FILE" -toPython -tofile "$PYTHONFILE"
 
 	echo "graaljs stylesheet no longer supported.  Use several.sh, translate.sh and local.sh"
 	echo "node.js stylesheet no longer supported.  Use several.sh, translate.sh and local.sh"
@@ -57,11 +57,11 @@ for FILE in "${X3DFILES[@]}"; do
 	pushd ../java
 		echo "compiling java"
 		mkdir -p ./"$FOLDER"
-		echo "find ./$FOLDER -name ${BASE}.java | xargs -L 1 -P $PROCESSORS javac -cp $CLASSPATH -proc:full -J-Xss1g -J-Xmx4g"
-		find ./"$FOLDER" -name "${BASE}.java" | xargs -L 1 -P "$PROCESSORS" javac -cp "$CLASSPATH" -proc:full -J-Xss1g -J-Xmx4g
+		echo "find ./$FOLDER -name ${BASE}.java | xargs -L 1 -P $PROCESSORS "${JAVAC} -cp $CLASSPATH -proc:full -J-Xss1g -J-Xmx4g"
+		find ./"$FOLDER" -name "${BASE}.java" | xargs -L 1 -P "$PROCESSORS" "${JAVAC} -cp "$CLASSPATH" -proc:full -J-Xss1g -J-Xmx4g
 		echo "running java: TODO, VRML broken"
-		echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
-		java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
+		echo ""${JAVA}" -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
+		"${JAVA}" -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
 	popd
 	pushd ../python
 		mkdir -p ./"$FOLDER"

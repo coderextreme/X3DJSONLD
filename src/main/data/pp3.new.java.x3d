@@ -1,22 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
-<X3D profile='Immersive' version='4.0' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.0.xsd'>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.1//EN" "https://www.web3d.org/specifications/x3d-4.1.dtd">
+<X3D profile='Immersive' version='4.1' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.1.xsd'>
   <head>
     <meta content='pp3.x3d' name='title'/>
     <meta content='John Carlson' name='creator'/>
     <meta content='John Carlson' name='translator'/>
     <meta content='5 May 2015' name='created'/>
-    <meta content='23 Dec 2022' name='modified'/>
+    <meta content='Fri, 11 Dec 2026 09:54:30 GMT' name='modified'/>
     <meta content='A process pipeline between three spheres (try typing on spheres and blue' name='description'/>
-    <meta content='https://coderextreme.net/x3d/pp3.x3d' name='identifier'/>
-    <meta content='manual' name='generator'/>
     <meta content='X3DJSAIL https://www.web3d.org/specifications/java/X3DJSAIL.html' name='generator'/>
   </head>
   <Scene>
     <ProtoDeclare name='Process'>
+      <ProtoInterface/>
       <ProtoBody>
         <Group>
-          <!-- left -->
           <Transform scale='0.5 0.5 0.5'>
             <Shape>
               <Appearance>
@@ -24,9 +22,7 @@
               </Appearance>
               <Extrusion creaseAngle='0.785' crossSection='1 0 0.92 -0.38 0.71 -0.71 0.38 -0.92 0 -1 -0.38 -0.92 -0.71 -0.71 -0.92 -0.38 -1 0 -0.92 0.38 -0.71 0.71 -0.38 0.92 0 1 0.38 0.92 0.71 0.71 0.92 0.38 1 0' spine='-2.5 0 0 -2 0 0 -1.5 0 0'/>
             </Shape>
-            <!-- <Transform translation="-2.5 0 0"> <Shape> <Text DEF="LeftString" string='"l"'/> </Shape> </Transform> <StringSensor DEF="LeftSensor" enabled="false"/> <TouchSensor DEF="LeftTouch" enabled="true"/> -->
           </Transform>
-          <!-- right -->
           <Transform scale='0.5 0.5 0.5'>
             <Shape>
               <Appearance>
@@ -45,7 +41,6 @@
             <StringSensor DEF='RightSensor' enabled='false'/>
             <TouchSensor DEF='RightTouch' description='touch to activate'/>
           </Transform>
-          <!-- up -->
           <Transform scale='0.5 0.5 0.5'>
             <Shape>
               <Appearance>
@@ -64,7 +59,6 @@
             <StringSensor DEF='UpSensor' enabled='false'/>
             <TouchSensor DEF='UpTouch' description='touch to activate'/>
           </Transform>
-          <!-- down -->
           <Transform scale='0.5 0.5 0.5'>
             <Shape>
               <Appearance>
@@ -72,9 +66,7 @@
               </Appearance>
               <Extrusion creaseAngle='0.785' crossSection='1 0 0.92 -0.38 0.71 -0.71 0.38 -0.92 0 -1 -0.38 -0.92 -0.71 -0.71 -0.92 -0.38 -1 0 -0.92 0.38 -0.71 0.71 -0.38 0.92 0 1 0.38 0.92 0.71 0.71 0.92 0.38 1 0' spine='0 -2.5 0 0 -2 0 0 -1.5 0'/>
             </Shape>
-            <!-- <Transform translation="-0.5 -2.5 0"> <Shape> <Text DEF="DownString" string='"d"'/> </Shape> </Transform> <StringSensor DEF="DownSensor" enabled="false"/> <TouchSensor description='touch to activate' DEF="DownTouch" enabled="true"/> -->
           </Transform>
-          <!-- center -->
           <Transform>
             <Shape>
               <Appearance>
@@ -99,9 +91,11 @@
           <field accessType='outputOnly' name='rightlines' type='MFString'/>
 <![CDATA[
 ecmascript:
+
 function initialize() {
 	rightlines = new MFString("");
 }
+
 function set_rightstring(rightstr) {
 	rightlines = new MFString(rightstr);
 }
@@ -112,9 +106,11 @@ function set_rightstring(rightstr) {
           <field accessType='outputOnly' name='uplines' type='MFString'/>
 <![CDATA[
 ecmascript:
+
 function initialize() {
 	uplines = new MFString("");
 }
+
 function set_upstring(upstr) {
 	uplines = new MFString(upstr);
 }
@@ -125,9 +121,11 @@ function set_upstring(upstr) {
           <field accessType='outputOnly' name='centerlines' type='MFString'/>
 <![CDATA[
 ecmascript:
+
 function initialize() {
 	centerlines = new MFString("");
 }
+
 function set_centerstring(centerstr) {
 	centerlines = new MFString(centerstr);
 }
