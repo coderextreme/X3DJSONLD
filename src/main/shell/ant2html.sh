@@ -1,7 +1,8 @@
 #!/bin/bash
 # Shell script for ant2html
-. classpath
+. ../shell/classpath
 
 export OVERWRITE=---overwrite
 
-java -cp "${CLASSPATH}" ../java/net/coderextreme/RunSaxon.java "${OVERWRITE}" --../xslt/ant2html.xsl -html build.xml
+echo "${JAVA} -cp ${CLASSPATH} ../java/net/coderextreme/RunSaxon.java ${OVERWRITE} --../xslt/ant2html.xsl -html build.xml"
+"${JAVA}" -cp "${CLASSPATH}" ../java/net/coderextreme/RunSaxon.java "${OVERWRITE}" --../xslt/ant2html.xsl -html build.xml

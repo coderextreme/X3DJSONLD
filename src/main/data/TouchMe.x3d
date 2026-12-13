@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D profile='Immersive' version='4.0' xmlns:xsd='https://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.0.xsd'>
+<head>
+<component name="Core" level="1" />
+<component name="Grouping" level="1" />
+<component name="Text" level="1" />
+<meta name="title" content="TouchMe.x3d" />
+<meta name="identifier" content="https://coderextreme.net/X3DJSONLD/src/main/data/ManyTouchMe.x3d" />
+<meta name="description" content="A single pressable button" />
+<meta name="created" content="12 December 2026" />
+<meta name="creator" content="John Carlson" />
+</head>
+<Scene>
+    <Viewpoint position="0 20 110" />
+    <ScalarInterpolator DEF="AnimationAdapter_JinJawDrop" key="0 0.25 0.5 0.75 1" keyValue="0 0.5 1 0.5 0" />
+    <TimeSensor DEF="JinJawDrop_Clock" cycleInterval="0.99" enabled="false" loop="true" />
+    <ProtoDeclare name="MenuItem">
+        <ProtoInterface>
+        <field name="translation" accessType="inputOutput" type="SFVec3f" />
+        <field name="textTranslation" accessType="inputOutput" type="SFVec3f" />
+        <field name="description" accessType="inputOutput" type="SFString" />
+        <field name="menuItemString" accessType="inputOutput" type="MFString" />
+        <field name="startTime" accessType="outputOnly" type="SFTime" value="-1" />
+        <field name="stopTime" accessType="outputOnly" type="SFTime" value="-1" />
+        <field name="enabled" accessType="outputOnly" type="SFBool" value="false" />
+        <field name="untoggle" accessType="inputOnly" type="SFBool" value="false" />
+        <field name="size" accessType="initializeOnly" type="SFVec2f" value="40.0 3.0" />
+        <field name="fontSize" accessType="inputOutput" type="SFFloat" value="2.4" />
+        <field name="spacing" accessType="initializeOnly" type="SFFloat" value="1.2" />
+        </ProtoInterface>
+        <ProtoBody>
+        <Group>
+        <Transform>
+          <IS>
+              <connect nodeField="translation" protoField="translation" />
+          </IS>
+          <TouchSensor DEF="StartStopAnimationUnit_Sensor">
+            <IS>
+              <connect nodeField="description" protoField="description" />
+            </IS>
+          </TouchSensor>
+        <Transform translation="0 0 0">
+          <IS>
+              <connect nodeField="translation" protoField="textTranslation" />
+          </IS>
+          <Shape>
+            <Appearance>
+              <Material diffuseColor="1 1 1" />
+            </Appearance>
+            <Text>
+                <IS>
+                    <connect nodeField="string" protoField="menuItemString" />
+                </IS>
+              <FontStyle justify="&quot;MIDDLE&quot; &quot;MIDDLE&quot;">
+                <IS>
+                    <connect nodeField="size" protoField="fontSize" />
+                    <connect nodeField="spacing" protoField="spacing" />
+                </IS>
+              </FontStyle>
+            </Text>
+          </Shape>
+        </Transform>
+        <Transform translation="0 0 -0.01">
+          <Switch DEF="itemMaterial" whichChoice="0">
+          <Shape>
+            <Appearance>
+                <Material diffuseColor="0 0 1" />
+            </Appearance>
+            <Rectangle2D size="40.0 3.0">
+                <IS>
+                    <connect nodeField="size" protoField="size" />
+                </IS>
+            </Rectangle2D>
+          </Shape>
+          <Shape>
+            <Appearance>
+                <Material diffuseColor="0 1 0" />
+            </Appearance>
+            <Rectangle2D size="40.0 3.0">
+                <IS>
+                    <connect nodeField="size" protoField="size" />
+                </IS>
+            </Rectangle2D>
+          </Shape>
+          </Switch>
+        </Transform>
+        </Transform>
+      <TimeTrigger DEF="startTime">
+            <IS>
+            <connect nodeField="triggerTime" protoField="startTime" />
+            </IS>
+      </TimeTrigger>
+      <TimeTrigger DEF="stopTime">
+            <IS>
+            <connect nodeField="triggerTime" protoField="stopTime" />
+            </IS>
+      </TimeTrigger>
+      <BooleanFilter DEF="veryTrue">
+            <IS>
+            <connect nodeField="inputTrue" protoField="enabled" />
+            </IS>
+      </BooleanFilter>
+      <BooleanFilter DEF="veryFalse" />
+      <BooleanSequencer DEF="clickBetweenStates" key="0 1" keyValue="true false" />
+      <IntegerSequencer DEF="toggler" key="0 1" keyValue="1 0" />
+      <IntegerSequencer DEF="untoggler" key="0 1" keyValue="0 0">
+            <IS>
+            <connect nodeField="next" protoField="untoggle" />
+            </IS>
+      </IntegerSequencer>
+
+      <ROUTE fromNode="clickBetweenStates" fromField="value_changed" toNode="veryTrue" toField="set_boolean" />
+      <ROUTE fromNode="veryTrue" fromField="inputTrue" toNode="startTime" toField="set_boolean" />
+      <ROUTE fromNode="clickBetweenStates" fromField="value_changed" toNode="veryFalse" toField="set_boolean" />
+      <ROUTE fromNode="veryFalse" fromField="inputFalse" toNode="stopTime" toField="set_boolean" />
+      <ROUTE fromNode="StartStopAnimationUnit_Sensor" fromField="isActive" toNode="toggler" toField="next" />
+      <ROUTE fromNode="toggler" fromField="value_changed" toNode="itemMaterial" toField="whichChoice" />
+      <ROUTE fromNode="untoggler" fromField="value_changed" toNode="itemMaterial" toField="whichChoice" />
+
+      <ROUTE fromNode="StartStopAnimationUnit_Sensor" fromField="isActive" toNode="clickBetweenStates" toField="next" />
+      </Group>
+      </ProtoBody>
+      </ProtoDeclare>
+<ProtoInstance DEF="AUJinJawDrop" name="MenuItem">
+<fieldValue name="translation" value="65 39.39999999999999 0" />
+<fieldValue name="textTranslation" value="0 0 0" />
+<fieldValue name="description" value="Jin Jaw Drop" />
+<fieldValue name="menuItemString" value="&quot;JinJawDrop&quot;" />
+<fieldValue name="size" value="40.0 3.0" />
+<fieldValue name="fontSize" value="2.4" />
+<fieldValue name="spacing" value="1.2" />
+</ProtoInstance>
+<ROUTE fromNode="JinJawDrop_Clock" fromField="fraction_changed" toNode="AnimationAdapter_JinJawDrop" toField="set_fraction" />
+<ROUTE fromNode="AUJinJawDrop" fromField="startTime" toNode="JinJawDrop_Clock" toField="startTime" />
+<ROUTE fromNode="AUJinJawDrop" fromField="stopTime" toNode="JinJawDrop_Clock" toField="stopTime" />
+<ROUTE fromNode="AUJinJawDrop" fromField="enabled" toNode="JinJawDrop_Clock" toField="enabled" />
+</Scene>
+</X3D>

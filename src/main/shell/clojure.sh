@@ -7,7 +7,7 @@ IFS=$'\n\t'
 
 # accepts files with .x3d extension
 
-. ./classpath
+. ../shell/classpath
 
 export QUOTEX3DJSONLD=$(echo "${X3DJSONLD}" | sed 's/\//\\\//g')
 export MAINTODOTDOT="s/${QUOTEX3DJSONLD}\/src\/main/../"

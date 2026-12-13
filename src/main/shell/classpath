@@ -7,6 +7,8 @@ if uname | grep -q "Linux"; then
   export OUTPUTFOLDER=net/coderextreme
   export NODE=node
   export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
+  export JAVA=${HOMESFOLDER}/$USERNAME/Downloads/graalvm-community-25.6.5.1+2.1/bin/java
+  export JAVAC=${HOMESFOLDER}/$USERNAME/Downloads/graalvm-community-25.6.5.1+2.1/bin/javac
   export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD
   export GRAALREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/graalvm
   export WEB3DREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/web3d/x3d/X3DJSAIL
@@ -39,34 +41,18 @@ fi
 
 export PIP=pip3
 #export PIP=pipx
+export PYTHON=python
 
+#${PYTHON} -m pip install --upgrade pip
 #${PIP} install x3d
 #${PIP} install xmlschema
 
 export PYTHONPATH="${PYTHONPATH-"."}:${OUTPUTFOLDER}/data:${OUTPUTFOLDER}/personal:${OUTPUTFOLDER}/physics"
 export PATH="${HOME}/bin:${JAVA_HOME-/usr/lib/jvm/default-runtime}/bin:${JAVA_HOME-/usr/lib/jvm/default-runtime}/jre/bin/server:${PATH}"
 
-export PYTHON=python
 export JSONEXT=x3dj
 export PROCESSORS=1
 export NODEDIR=${X3DJSONLD}/src/main/node
 export NODE_OPTIONS="--max-old-space-size=8192"
 # allow caps
 export LEIN_BREAK_CONVENTION=true
-# ${HOME}\\apache-maven-3.5.2\\bin\\mvn clean install
-# sh replaceclass.sh
-# ${HOME}\\apache-maven-3.5.2\\bin\\mvn install
-#
-
-function jjs() {
-	if uname | grep -q "Linux"; then
-		${DOWNLOADS}/graaljs-community-24.2.2-linux-amd64/bin/js --experimental-options --polyglot --vm.Djs.allowAllAccess=true --vm.Xss1g --vm.Xmx4g --jvm --vm.classpath="${GRAAL_CLASSPATH}" "$@"
-	else
-  		${DOWNLOADS}/graaljs-community-jvm-24.1.1-windows-amd64/graaljs-community-24.1.1-windows-amd64/bin/js.exe --experimental-options --polyglot --vm.Djs.allowAllAccess=true --vm.Xss1g --vm.Xmx4g --jvm --vm.classpath="${GRAAL_CLASSPATH}" "$@"
-  	fi
-
-}
-
-function graalpy() {
-	( "${GRAALPY}" --jvm --vm.cp="${CLASSPATH}" "$@")
-}

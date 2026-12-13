@@ -26,9 +26,6 @@
 		<maven-surefire-plugin.version>2.22.22</maven-surefire-plugin.version>
 		<xml-maven-plugin.version>1.0.2</xml-maven-plugin.version>
 		<!-- Use a recent stable version matching your environment -->
-		<!--
-		<graalvm.version>25.4.4.1.1</graalvm.version>
-		-->
 		<graalvm.version>25.6.5.1</graalvm.version>
     		<maven.compiler.release>21</maven.compiler.release>
 	</properties>
