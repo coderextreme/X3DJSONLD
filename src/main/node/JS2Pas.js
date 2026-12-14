@@ -1,5 +1,3 @@
-"use strict"; /* JS2Pas.js - X3D ECMAScript & Castle Pascal FdUrl to Object Pascal converter */
-
 // src/lib/js2pasTypes.ts
 var PASCAL_KEYWORDS = /* @__PURE__ */ new Set([
   "and",
@@ -274,6 +272,24 @@ function unwrapScriptInput(rawInput) {
       code: cdataMatch[1]
     };
   }
+  const scriptUrlMatch = trimmed.match(/<Script\b([^>]*)\burl=(["'])([\s\S]*?)\2[^>]*>/i);
+  if (scriptUrlMatch) {
+    const attrs = scriptUrlMatch[1];
+    const defMatch = attrs.match(/DEF\s*=\s*["']([^"']+)["']/i);
+    let rawUrl = scriptUrlMatch[3];
+    rawUrl = rawUrl.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const quotedMatch = rawUrl.match(/^\s*"(?:ecmascript|javascript|vrmlscript):([\s\S]*)"\s*$/i);
+    let code = rawUrl;
+    if (quotedMatch) code = quotedMatch[1];
+    else {
+      const proto = rawUrl.match(/^\s*(?:ecmascript|javascript|vrmlscript):([\s\S]*)$/i);
+      if (proto) code = proto[1];
+    }
+    return {
+      detectedScriptName: defMatch ? defMatch[1] : void 0,
+      code
+    };
+  }
   return { code: rawInput };
 }
 function stripScriptProtocol(source) {
@@ -539,7 +555,7 @@ function buildPortableHelpers(ctx) {
         "begin",
         "  SetLength(Result, Length(A));",
         "  for _i := 0 to High(A) do",
-        "    Result[_i] := Trunc(A[_i]);",
+        "    Result[_i] := System.Trunc(A[_i]);",
         "end;",
         ""
       ]
@@ -563,7 +579,7 @@ function buildPortableHelpers(ctx) {
       "  if E is TSFFloatEvent then TSFFloatEvent(E).Send(Val, Time)",
       "  else if E is TSFDoubleEvent then TSFDoubleEvent(E).Send(Val, Time)",
       "  else if E is TSFTimeEvent then TSFTimeEvent(E).Send(Val, Time)",
-      "  else if E is TSFInt32Event then TSFInt32Event(E).Send(Round(Val), Time)",
+      "  else if E is TSFInt32Event then TSFInt32Event(E).Send(System.Round(Val), Time)",
       "  else if E is TSFBoolEvent then TSFBoolEvent(E).Send(Val <> 0, Time);"
     ]),
     SendNodeBool: makeSimpleSend("SendNodeBool", "Boolean", [
@@ -1045,7 +1061,7 @@ function buildPortableHelpers(ctx) {
         "  FS: TFormatSettings;",
         "  V: Double;",
         "begin",
-        "  T := Trim(S);",
+        "  T := SysUtils.Trim(S);",
         "  _n := Length(T);",
         "  _i := 1;",
         "  HasDot := False; HasExp := False; HasDigit := False;",
@@ -1076,7 +1092,7 @@ function buildPortableHelpers(ctx) {
         "    Result := NaN;",
         "    Exit;",
         "  end;",
-        "  NumPart := Copy(T, 1, _i - 1);",
+        "  NumPart := System.Copy(T, 1, _i - 1);",
         "  FillChar(FS, SizeOf(FS), 0);",
         "  FS.DecimalSeparator := '.';",
         "  if TryStrToFloat(NumPart, V, FS) then",
@@ -1252,7 +1268,7 @@ function buildPortableHelpers(ctx) {
         "  var",
         "    SavedP, SavedT, GIdx, SubEnd, RepMin, RepMax, RepCount, CurT, StepT: Integer;",
         "    Ch: Char;",
-        "    IsClass, Negated, MatchedChar: Boolean;",
+        "    Negated, MatchedChar: Boolean;",
         "    CStart, CEnd, ScanP: Integer;",
         "    Quant: Char;",
         "    function AtomMatches(const APos, AtT: Integer): Boolean;",
@@ -1362,7 +1378,6 @@ function buildPortableHelpers(ctx) {
         "        RepCount := 0;",
         "        while (RepCount < RepMax) and AtomMatches(CStart, CurT + RepCount) do Inc(RepCount);",
         "        if RepCount < RepMin then begin Result := False; Exit; end;",
-        "        IsClass := True;",
         "        SavedP := PPos;",
         "        while RepCount >= RepMin do",
         "        begin",
@@ -1448,6 +1463,58 @@ function buildPortableHelpers(ctx) {
         "end;",
         "",
         `procedure JsStrNodeMapSet(var M: ${className}_StrNodeMap; const K: String; const V: TX3DNode); overload;`,
+        "var",
+        "  _i: Integer;",
+        "begin",
+        "  for _i := 0 to High(M) do",
+        "    if M[_i].Key = K then",
+        "    begin",
+        "      M[_i].Val := V;",
+        "      Exit;",
+        "    end;",
+        "  SetLength(M, Length(M) + 1);",
+        "  M[High(M)].Key := K;",
+        "  M[High(M)].Val := V;",
+        "end;",
+        ""
+      ]
+    },
+    TJsStrDomNodeMap: {
+      typeDecl: [
+        `${className}_StrDomNodePair = record`,
+        "  Key: String;",
+        "  Val: TDOMNode;",
+        "end;",
+        `${className}_StrDomNodeMap = array of ${className}_StrDomNodePair;`
+      ],
+      impl: [
+        `function JsStrDomNodeMapHas(const M: ${className}_StrDomNodeMap; const K: String): Boolean; overload;`,
+        "var",
+        "  _i: Integer;",
+        "begin",
+        "  for _i := 0 to High(M) do",
+        "    if M[_i].Key = K then",
+        "    begin",
+        "      Result := True;",
+        "      Exit;",
+        "    end;",
+        "  Result := False;",
+        "end;",
+        "",
+        `function JsStrDomNodeMapGet(const M: ${className}_StrDomNodeMap; const K: String): TDOMNode; overload;`,
+        "var",
+        "  _i: Integer;",
+        "begin",
+        "  for _i := 0 to High(M) do",
+        "    if M[_i].Key = K then",
+        "    begin",
+        "      Result := M[_i].Val;",
+        "      Exit;",
+        "    end;",
+        "  Result := nil;",
+        "end;",
+        "",
+        `procedure JsStrDomNodeMapSet(var M: ${className}_StrDomNodeMap; const K: String; const V: TDOMNode); overload;`,
         "var",
         "  _i: Integer;",
         "begin",
@@ -1597,7 +1664,591 @@ function buildPortableHelpers(ctx) {
     "begin case I of 0: V.X := Value; 1: V.Y := Value; 2: V.Z := Value; 3: V.W := Value; else raise ERangeError.Create('TVector4Double component index'); end; end;",
     ""
   ];
+  Object.assign(sendHelperDefs, buildDomHelperDefs(className, mfDeclTypeMap));
   return { sendHelperDefs, globalHelperTypes, vectorComponentDecls, vectorComponentImpls };
+}
+function buildDomHelperDefs(className, mfDeclTypeMap) {
+  const arrT = mfDeclTypeMap["array of TDOMNode"];
+  const defs = {};
+  const add = (name, decl, body, extra = {}) => {
+    const header = decl.replace(/^(function|procedure) /, `$1 ${className}.`);
+    defs[name] = { decl, impl: [header, ...body, ""], ...extra };
+  };
+  const isEl = "N is TDOMElement";
+  add("JsDomParse", "function JsDomParse(const Text: String): TDOMNode;", [
+    "var",
+    "  Doc: TXMLDocument;",
+    "  Stream: TStringStream;",
+    "  Root: TDOMElement;",
+    "begin",
+    "  Doc := nil;",
+    "  Stream := TStringStream.Create(Text);",
+    "  try",
+    "    try",
+    "      ReadXMLFile(Doc, Stream);",
+    "    except",
+    "      on E: Exception do",
+    "      begin",
+    "        FreeAndNil(Doc);",
+    "        Doc := TXMLDocument.Create;",
+    "        Root := Doc.CreateElement('parsererror');",
+    "        Doc.AppendChild(Root);",
+    "        Root.AppendChild(Doc.CreateTextNode(StringToUtf16(E.Message)));",
+    "      end;",
+    "    end;",
+    "  finally",
+    "    FreeAndNil(Stream);",
+    "  end;",
+    "  SetLength(FJsDomDocs, Length(FJsDomDocs) + 1);",
+    "  FJsDomDocs[High(FJsDomDocs)] := Doc;",
+    "  Result := Doc;",
+    "end;"
+  ]);
+  add("JsDomFreeAll", "procedure JsDomFreeAll;", [
+    "var",
+    "  I: Integer;",
+    "begin",
+    "  for I := 0 to High(FJsDomDocs) do",
+    "    FreeAndNil(FJsDomDocs[I]);",
+    "  FJsDomDocs := nil;",
+    "end;"
+  ]);
+  add("JsDomSerialize", "function JsDomSerialize(const N: TDOMNode): String;", [
+    "var",
+    "  Stream: TStringStream;",
+    "  Target: TDOMNode;",
+    "begin",
+    "  Result := '';",
+    "  if N = nil then Exit;",
+    "  Target := N;",
+    "  if N is TDOMDocument then Target := TDOMDocument(N).DocumentElement;",
+    "  if Target = nil then Exit;",
+    "  Stream := TStringStream.Create('');",
+    "  try",
+    "    WriteXML(Target, Stream);",
+    "    Result := Stream.DataString;",
+    "  finally",
+    "    FreeAndNil(Stream);",
+    "  end;",
+    "end;"
+  ]);
+  add("JsDomNodeName", "function JsDomNodeName(const N: TDOMNode): String;", [
+    "begin",
+    "  if N = nil then Result := '' else Result := N.NodeName8;",
+    "end;"
+  ]);
+  add("JsDomNodeValue", "function JsDomNodeValue(const N: TDOMNode): String;", [
+    "begin",
+    "  if N = nil then Result := '' else Result := N.GetNodeValue8;",
+    "end;"
+  ]);
+  add("JsDomSetNodeValue", "procedure JsDomSetNodeValue(const N: TDOMNode; const V: String);", [
+    "begin",
+    "  if N <> nil then N.SetNodeValue8(V);",
+    "end;"
+  ]);
+  add("JsDomTextContent", "function JsDomTextContent(const N: TDOMNode): String;", [
+    "begin",
+    "  if N = nil then Result := '' else Result := Utf16ToString(N.TextContent);",
+    "end;"
+  ]);
+  add("JsDomSetTextContent", "procedure JsDomSetTextContent(const N: TDOMNode; const V: String);", [
+    "begin",
+    "  if N <> nil then N.TextContent := StringToUtf16(V);",
+    "end;"
+  ]);
+  add("JsDomNodeType", "function JsDomNodeType(const N: TDOMNode): Integer;", [
+    "begin",
+    "  if N = nil then Result := 0 else Result := N.NodeType;",
+    "end;"
+  ]);
+  add("JsDomDocumentElement", "function JsDomDocumentElement(const N: TDOMNode): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if N is TDOMDocument then Result := TDOMDocument(N).DocumentElement",
+    "  else if N <> nil then Result := N.OwnerDocument.DocumentElement;",
+    "end;"
+  ]);
+  add("JsDomOwnerDocument", "function JsDomOwnerDocument(const N: TDOMNode): TDOMNode;", [
+    "begin",
+    "  if N = nil then Result := nil",
+    "  else if N is TDOMDocument then Result := nil",
+    "  else Result := N.OwnerDocument;",
+    "end;"
+  ]);
+  for (const [nm, prop] of [
+    ["JsDomFirstChild", "FirstChild"],
+    ["JsDomLastChild", "LastChild"],
+    ["JsDomParentNode", "ParentNode"],
+    ["JsDomNextSibling", "NextSibling"],
+    ["JsDomPreviousSibling", "PreviousSibling"]
+  ]) {
+    add(nm, `function ${nm}(const N: TDOMNode): TDOMNode;`, [
+      "begin",
+      `  if N = nil then Result := nil else Result := N.${prop};`,
+      "end;"
+    ]);
+  }
+  add("JsDomChildNodes", `function JsDomChildNodes(const N: TDOMNode): ${arrT};`, [
+    "var",
+    "  L: TDOMNodeList;",
+    "  I: Integer;",
+    "begin",
+    "  Result := nil;",
+    "  if N = nil then Exit;",
+    "  L := N.ChildNodes;",
+    "  SetLength(Result, L.Count);",
+    "  for I := 0 to Integer(L.Count) - 1 do Result[I] := L[I];",
+    "end;"
+  ], { usesArrayType: "array of TDOMNode" });
+  add("JsDomChildElements", `function JsDomChildElements(const N: TDOMNode): ${arrT};`, [
+    "var",
+    "  L: TDOMNodeList;",
+    "  I, Cnt: Integer;",
+    "begin",
+    "  Result := nil;",
+    "  if N = nil then Exit;",
+    "  L := N.ChildNodes;",
+    "  SetLength(Result, L.Count);",
+    "  Cnt := 0;",
+    "  for I := 0 to Integer(L.Count) - 1 do",
+    "    if L[I].NodeType = ELEMENT_NODE then",
+    "    begin",
+    "      Result[Cnt] := L[I];",
+    "      Inc(Cnt);",
+    "    end;",
+    "  SetLength(Result, Cnt);",
+    "end;"
+  ], { usesArrayType: "array of TDOMNode" });
+  add("JsDomGetAttribute", "function JsDomGetAttribute(const N: TDOMNode; const AttrName: String): String;", [
+    "begin",
+    `  if ${isEl} then Result := TDOMElement(N).AttributeStringDef(AttrName, '') else Result := '';`,
+    "end;"
+  ]);
+  add("JsDomHasAttribute", "function JsDomHasAttribute(const N: TDOMNode; const AttrName: String): Boolean;", [
+    "var",
+    "  Dummy: String;",
+    "begin",
+    `  if ${isEl} then Result := TDOMElement(N).AttributeString(AttrName, Dummy) else Result := False;`,
+    "end;"
+  ]);
+  add("JsDomSetAttribute", "procedure JsDomSetAttribute(const N: TDOMNode; const AttrName, AttrValue: String);", [
+    "begin",
+    `  if ${isEl} then TDOMElement(N).AttributeSet(AttrName, AttrValue);`,
+    "end;"
+  ]);
+  add("JsDomRemoveAttribute", "procedure JsDomRemoveAttribute(const N: TDOMNode; const AttrName: String);", [
+    "begin",
+    `  if ${isEl} then TDOMElement(N).RemoveAttribute(StringToUtf16(AttrName));`,
+    "end;"
+  ]);
+  add("JsDomGetElementsByTagName", `function JsDomGetElementsByTagName(const N: TDOMNode; const Tag: String): ${arrT};`, [
+    "var",
+    "  L: TDOMNodeList;",
+    "  I: Integer;",
+    "begin",
+    "  Result := nil;",
+    "  if N is TDOMElement then L := TDOMElement(N).GetElementsByTagName(StringToUtf16(Tag))",
+    "  else if N is TDOMDocument then L := TDOMDocument(N).GetElementsByTagName(StringToUtf16(Tag))",
+    "  else Exit;",
+    "  SetLength(Result, L.Count);",
+    "  for I := 0 to Integer(L.Count) - 1 do Result[I] := L[I];",
+    "end;"
+  ], { usesArrayType: "array of TDOMNode" });
+  add("JsDomGetElementById", "function JsDomGetElementById(const N: TDOMNode; const Id: String): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if N is TDOMDocument then Result := TDOMDocument(N).GetElementById(StringToUtf16(Id))",
+    "  else if N <> nil then Result := N.OwnerDocument.GetElementById(StringToUtf16(Id));",
+    "end;"
+  ]);
+  add("JsDomCreateElement", "function JsDomCreateElement(const N: TDOMNode; const Tag: String): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if N is TDOMDocument then Result := TDOMDocument(N).CreateElement(StringToUtf16(Tag))",
+    "  else if N <> nil then Result := N.OwnerDocument.CreateElement(StringToUtf16(Tag));",
+    "end;"
+  ]);
+  add("JsDomCreateTextNode", "function JsDomCreateTextNode(const N: TDOMNode; const Text: String): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if N is TDOMDocument then Result := TDOMDocument(N).CreateTextNode(StringToUtf16(Text))",
+    "  else if N <> nil then Result := N.OwnerDocument.CreateTextNode(StringToUtf16(Text));",
+    "end;"
+  ]);
+  add("JsDomAppendChild", "function JsDomAppendChild(const N, Child: TDOMNode): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if (N <> nil) and (Child <> nil) then Result := N.AppendChild(Child);",
+    "end;"
+  ]);
+  add("JsDomRemoveChild", "function JsDomRemoveChild(const N, Child: TDOMNode): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if (N <> nil) and (Child <> nil) then Result := N.RemoveChild(Child);",
+    "end;"
+  ]);
+  add("JsDomInsertBefore", "function JsDomInsertBefore(const N, NewChild, RefChild: TDOMNode): TDOMNode;", [
+    "begin",
+    "  Result := nil;",
+    "  if (N <> nil) and (NewChild <> nil) then Result := N.InsertBefore(NewChild, RefChild);",
+    "end;"
+  ]);
+  add("JsDomCloneNode", "function JsDomCloneNode(const N: TDOMNode; const Deep: Boolean): TDOMNode;", [
+    "begin",
+    "  if N = nil then Result := nil else Result := N.CloneNode(Deep);",
+    "end;"
+  ]);
+  add("JsDomHasChildNodes", "function JsDomHasChildNodes(const N: TDOMNode): Boolean;", [
+    "begin",
+    "  Result := (N <> nil) and N.HasChildNodes;",
+    "end;"
+  ]);
+  return defs;
+}
+function buildAudioSpeechTimerHelpers(className, options) {
+  const includeConsumeStub = options?.includeConsumeStub !== false;
+  const hasSay = options?.hasSay !== false;
+  const typeDecls = [
+    `${className}_JsTimerKind = (tkSayLater, tkDelayedBeep, tkGeneric);`,
+    `${className}_JsTimer = record`,
+    `  Id: Integer;`,
+    `  Kind: ${className}_JsTimerKind;`,
+    `  RemainingSec: Single;`,
+    `  Msg: String;`,
+    `  Freq: Single;`,
+    `  Dur: Single;`,
+    `  Vol: Single;`,
+    `  Pan: Single;`,
+    `  WaveType: String;`,
+    `end;`,
+    `${className}_JsTimerArray = array of ${className}_JsTimer;`,
+    `${className}_JsKeyEvent = record`,
+    `  Key: String;`,
+    `  ShiftKey: Boolean;`,
+    `  AltKey: Boolean;`,
+    `  CtrlKey: Boolean;`,
+    `  MetaKey: Boolean;`,
+    `end;`,
+    `${className}_JsBeepEvent = procedure(Sender: TObject; const AFreq, ADur: Single; const AType: String; const AVol, APan, ADelay: Single) of object;`,
+    `${className}_JsSpeechEvent = procedure(Sender: TObject; const AMsg: String; const ARate: Single) of object;`,
+    `${className}_JsStopSpeechEvent = procedure(Sender: TObject) of object;`,
+    `${className}_JsSaveTextEvent = procedure(Sender: TObject; const AFName, AText: String) of object;`,
+    `${className}_JsApplyImportEvent = procedure(Sender: TObject; const AText, AFName: String) of object;`
+  ];
+  const fieldDecls = [
+    `FMasterGain: Single;`,
+    `FTimers: ${className}_JsTimerArray;`,
+    `FNextTimerId: Integer;`,
+    `FSayTimer: Integer;`,
+    `FOnBeep: ${className}_JsBeepEvent;`,
+    `FOnSpeak: ${className}_JsSpeechEvent;`,
+    `FOnStopSpeech: ${className}_JsStopSpeechEvent;`,
+    `FOnSaveText: ${className}_JsSaveTextEvent;`,
+    `FOnApplyImport: ${className}_JsApplyImportEvent;`
+  ];
+  const methodDecls = [
+    `function JsAudioInit: Boolean;`,
+    `procedure JsAudioSetMasterGain(const AGain: Single);`,
+    `procedure JsAudioBeep(const AFreq, ADur: Single; const AType: String; const AVol, APan, ADelay: Single);`,
+    `procedure JsScheduleBeep(const AFreq, ADur: Single; const AType: String; const AVol, APan, ADelay: Single);`,
+    `procedure JsSpeechSpeak(const AMsg: String; const ARate: Single);`,
+    `procedure JsSpeechCancel;`,
+    `function JsSetTimeout(const AKind: ${className}_JsTimerKind; const AMilliseconds: Single; const AMsg: String = ''): Integer;`,
+    `procedure JsClearTimeout(const AId: Integer);`,
+    `function JsScheduleSay(const AMsg: String; const AMilliseconds: Single): Integer;`,
+    ...includeConsumeStub ? [
+      `procedure Consume(const E: TX3DNode); overload;`,
+      `procedure Consume(const E: String); overload;`
+    ] : [],
+    `procedure Update(const SecondsPassed: Single);`,
+    `property MasterGain: Single read FMasterGain write JsAudioSetMasterGain;`,
+    `property OnBeep: ${className}_JsBeepEvent read FOnBeep write FOnBeep;`,
+    `property OnSpeak: ${className}_JsSpeechEvent read FOnSpeak write FOnSpeak;`,
+    `property OnStopSpeech: ${className}_JsStopSpeechEvent read FOnStopSpeech write FOnStopSpeech;`,
+    `property OnSaveText: ${className}_JsSaveTextEvent read FOnSaveText write FOnSaveText;`,
+    `property OnApplyImport: ${className}_JsApplyImportEvent read FOnApplyImport write FOnApplyImport;`
+  ];
+  const methodImpls = [
+    `function ${className}.JsAudioInit: Boolean;`,
+    `begin`,
+    `  Result := True;`,
+    `end;`,
+    ``,
+    `procedure ${className}.JsAudioSetMasterGain(const AGain: Single);`,
+    `begin`,
+    `  FMasterGain := AGain;`,
+    `end;`,
+    ``,
+    `procedure ${className}.JsAudioBeep(const AFreq, ADur: Single; const AType: String; const AVol, APan, ADelay: Single);`,
+    `var`,
+    `  SampleRate, TotalSamples, DataBytes, i: Integer;`,
+    `  LeftSample, RightSample: Integer;`,
+    `  PeakVol, LeftGain, RightGain, T, Env, Phase, SVal, SampleVal: Single;`,
+    `  Mem: TMemoryStream;`,
+    `  Sound: TCastleSound;`,
+    `  Playing: TCastlePlayingSound;`,
+    `  U16: Word;`,
+    `  U32: Cardinal;`,
+    `  I16: SmallInt;`,
+    `begin`,
+    `  if Assigned(FOnBeep) then`,
+    `    FOnBeep(Self, AFreq, ADur, AType, AVol, APan, ADelay);`,
+    ``,
+    `  if (ADur <= 0.001) or (AFreq <= 1.0) then Exit;`,
+    ``,
+    `  SampleRate := 22050;`,
+    `  TotalSamples := Round(ADur * Single(SampleRate));`,
+    `  if TotalSamples < 1 then TotalSamples := 1;`,
+    `  DataBytes := TotalSamples * 4;`,
+    ``,
+    `  PeakVol := AVol * FMasterGain;`,
+    `  if PeakVol < 0.0 then PeakVol := 0.0 else if PeakVol > 1.0 then PeakVol := 1.0;`,
+    ``,
+    `  LeftGain := Sqrt(Max(0.0, 0.5 * (1.0 - APan)));`,
+    `  RightGain := Sqrt(Max(0.0, 0.5 * (1.0 + APan)));`,
+    ``,
+    `  Mem := TMemoryStream.Create;`,
+    `  try`,
+    `    Mem.WriteBuffer('RIFF', 4);`,
+    `    U32 := 36 + Cardinal(DataBytes);`,
+    `    Mem.WriteBuffer(U32, 4);`,
+    `    Mem.WriteBuffer('WAVEfmt ', 8);`,
+    `    U32 := 16;`,
+    `    Mem.WriteBuffer(U32, 4);`,
+    `    U16 := 1;`,
+    `    Mem.WriteBuffer(U16, 2);`,
+    `    U16 := 2;`,
+    `    Mem.WriteBuffer(U16, 2);`,
+    `    U32 := Cardinal(SampleRate);`,
+    `    Mem.WriteBuffer(U32, 4);`,
+    `    U32 := Cardinal(SampleRate * 4);`,
+    `    Mem.WriteBuffer(U32, 4);`,
+    `    U16 := 4;`,
+    `    Mem.WriteBuffer(U16, 2);`,
+    `    U16 := 16;`,
+    `    Mem.WriteBuffer(U16, 2);`,
+    `    Mem.WriteBuffer('data', 4);`,
+    `    U32 := Cardinal(DataBytes);`,
+    `    Mem.WriteBuffer(U32, 4);`,
+    ``,
+    `    for i := 0 to TotalSamples - 1 do`,
+    `    begin`,
+    `      T := i / Single(SampleRate);`,
+    `      if T < 0.008 then`,
+    `        Env := T / 0.008`,
+    `      else if T > (ADur - 0.008) then`,
+    `        Env := Max(0.0, (ADur - T) / 0.008)`,
+    `      else`,
+    `        Env := 1.0;`,
+    ``,
+    `      Phase := 2.0 * Pi * AFreq * T;`,
+    `      if (AType = 'square') or (AType = 'sq') then`,
+    `      begin`,
+    `        if Sin(Phase) >= 0.0 then SVal := 1.0 else SVal := -1.0;`,
+    `      end`,
+    `      else if (AType = 'sawtooth') or (AType = 'saw') then`,
+    `      begin`,
+    `        SVal := 2.0 * Frac(AFreq * T + 0.5) - 1.0;`,
+    `      end`,
+    `      else if (AType = 'triangle') or (AType = 'tri') then`,
+    `      begin`,
+    `        SVal := 2.0 * Abs(2.0 * Frac(AFreq * T + 0.75) - 1.0) - 1.0;`,
+    `      end`,
+    `      else`,
+    `      begin`,
+    `        SVal := Sin(Phase);`,
+    `      end;`,
+    ``,
+    `      SampleVal := SVal * PeakVol * Env;`,
+    `      LeftSample := Round(SampleVal * LeftGain * 32760.0);`,
+    `      RightSample := Round(SampleVal * RightGain * 32760.0);`,
+    `      if LeftSample < -32767 then LeftSample := -32767 else if LeftSample > 32767 then LeftSample := 32767;`,
+    `      if RightSample < -32767 then RightSample := -32767 else if RightSample > 32767 then RightSample := 32767;`,
+    ``,
+    `      I16 := SmallInt(LeftSample);`,
+    `      Mem.WriteBuffer(I16, 2);`,
+    `      I16 := SmallInt(RightSample);`,
+    `      Mem.WriteBuffer(I16, 2);`,
+    `    end;`,
+    ``,
+    `    Mem.Position := 0;`,
+    `    Playing := nil;`,
+    `    try`,
+    `      Playing := TCastlePlayingSound.Create(nil);`,
+    `      Sound := TCastleSound.Create(Playing);`,
+    `      Sound.LoadFromStream(Mem, 'audio/wav');`,
+    `      Playing.Sound := Sound;`,
+    `      Playing.FreeOnStop := True;`,
+    `      SoundEngine.Play(Playing);`,
+    `    except`,
+    `      FreeAndNil(Playing);`,
+    `    end;`,
+    `  finally`,
+    `    Mem.Free;`,
+    `  end;`,
+    `end;`,
+    ``,
+    `procedure ${className}.JsScheduleBeep(const AFreq, ADur: Single; const AType: String; const AVol, APan, ADelay: Single);`,
+    `var`,
+    `  Idx: Integer;`,
+    `begin`,
+    `  Inc(FNextTimerId);`,
+    `  Idx := Length(FTimers);`,
+    `  SetLength(FTimers, Idx + 1);`,
+    `  FTimers[Idx].Id := FNextTimerId;`,
+    `  FTimers[Idx].Kind := tkDelayedBeep;`,
+    `  FTimers[Idx].RemainingSec := Max(0.0, ADelay);`,
+    `  FTimers[Idx].Msg := '';`,
+    `  FTimers[Idx].Freq := AFreq;`,
+    `  FTimers[Idx].Dur := ADur;`,
+    `  FTimers[Idx].WaveType := AType;`,
+    `  FTimers[Idx].Vol := AVol;`,
+    `  FTimers[Idx].Pan := APan;`,
+    `end;`,
+    ``,
+    `procedure ${className}.JsSpeechSpeak(const AMsg: String; const ARate: Single);`,
+    `{$if defined(FPC) and not defined(MSWINDOWS)}`,
+    `var`,
+    `  P: TProcess;`,
+    `{$endif}`,
+    `begin`,
+    `  if Assigned(FOnSpeak) then`,
+    `    FOnSpeak(Self, AMsg, ARate);`,
+    `  try`,
+    `    {$ifdef DARWIN}`,
+    `    {$ifdef FPC}`,
+    `    P := TProcess.Create(nil);`,
+    `    try`,
+    `      P.Executable := '/usr/bin/say';`,
+    `      P.Parameters.Add('-r');`,
+    `      P.Parameters.Add(IntToStr(Round(ARate * 175)));`,
+    `      P.Parameters.Add(AMsg);`,
+    `      P.Options := [poWaitOnExit];`,
+    `      P.Execute;`,
+    `    finally`,
+    `      P.Free;`,
+    `    end;`,
+    `    {$endif}`,
+    `    {$endif}`,
+    `    {$if defined(UNIX) and not defined(DARWIN)}`,
+    `    {$ifdef FPC}`,
+    `    P := TProcess.Create(nil);`,
+    `    try`,
+    `      P.Executable := 'spd-say';`,
+    `      P.Parameters.Add('-r');`,
+    `      P.Parameters.Add(IntToStr(Round((ARate - 1.0) * 50)));`,
+    `      P.Parameters.Add(AMsg);`,
+    `      P.Options := [];`,
+    `      P.Execute;`,
+    `    finally`,
+    `      P.Free;`,
+    `    end;`,
+    `    {$endif}`,
+    `    {$endif}`,
+    `  except`,
+    `  end;`,
+    `end;`,
+    ``,
+    `procedure ${className}.JsSpeechCancel;`,
+    `begin`,
+    `  if Assigned(FOnStopSpeech) then`,
+    `    FOnStopSpeech(Self);`,
+    `end;`,
+    ``,
+    `function ${className}.JsSetTimeout(const AKind: ${className}_JsTimerKind; const AMilliseconds: Single; const AMsg: String): Integer;`,
+    `var`,
+    `  Idx: Integer;`,
+    `begin`,
+    `  Inc(FNextTimerId);`,
+    `  Result := FNextTimerId;`,
+    `  Idx := Length(FTimers);`,
+    `  SetLength(FTimers, Idx + 1);`,
+    `  FTimers[Idx].Id := Result;`,
+    `  FTimers[Idx].Kind := AKind;`,
+    `  FTimers[Idx].RemainingSec := Max(0.0, AMilliseconds) / 1000.0;`,
+    `  FTimers[Idx].Msg := AMsg;`,
+    `  FTimers[Idx].Freq := 0;`,
+    `  FTimers[Idx].Dur := 0;`,
+    `  FTimers[Idx].Vol := 0;`,
+    `  FTimers[Idx].Pan := 0;`,
+    `  FTimers[Idx].WaveType := '';`,
+    `end;`,
+    ``,
+    `procedure ${className}.JsClearTimeout(const AId: Integer);`,
+    `var`,
+    `  _i, _j: Integer;`,
+    `begin`,
+    `  if AId = 0 then Exit;`,
+    `  for _i := 0 to High(FTimers) do`,
+    `  begin`,
+    `    if FTimers[_i].Id = AId then`,
+    `    begin`,
+    `      for _j := _i to High(FTimers) - 1 do`,
+    `        FTimers[_j] := FTimers[_j + 1];`,
+    `      SetLength(FTimers, Length(FTimers) - 1);`,
+    `      Break;`,
+    `    end;`,
+    `  end;`,
+    `end;`,
+    ``,
+    `function ${className}.JsScheduleSay(const AMsg: String; const AMilliseconds: Single): Integer;`,
+    `begin`,
+    `  Result := JsSetTimeout(tkSayLater, AMilliseconds, AMsg);`,
+    `end;`,
+    ``,
+    ...includeConsumeStub ? [
+      `procedure ${className}.Consume(const E: TX3DNode);`,
+      `begin`,
+      `end;`,
+      ``,
+      `procedure ${className}.Consume(const E: String);`,
+      `begin`,
+      `end;`,
+      ``
+    ] : [],
+    `procedure ${className}.Update(const SecondsPassed: Single);`,
+    `var`,
+    `  _i, _newLen: Integer;`,
+    `  _fired: array of ${className}_JsTimer;`,
+    `begin`,
+    `  if Length(FTimers) = 0 then Exit;`,
+    `  SetLength(_fired, 0);`,
+    `  _newLen := 0;`,
+    `  for _i := 0 to High(FTimers) do`,
+    `  begin`,
+    `    FTimers[_i].RemainingSec := FTimers[_i].RemainingSec - SecondsPassed;`,
+    `    if FTimers[_i].RemainingSec <= 0.0001 then`,
+    `    begin`,
+    `      SetLength(_fired, Length(_fired) + 1);`,
+    `      _fired[High(_fired)] := FTimers[_i];`,
+    `    end`,
+    `    else`,
+    `    begin`,
+    `      FTimers[_newLen] := FTimers[_i];`,
+    `      Inc(_newLen);`,
+    `    end;`,
+    `  end;`,
+    `  SetLength(FTimers, _newLen);`,
+    ``,
+    `  for _i := 0 to High(_fired) do`,
+    `  begin`,
+    `    case _fired[_i].Kind of`,
+    `      tkSayLater:`,
+    `        begin`,
+    `          if FSayTimer = _fired[_i].Id then`,
+    `            FSayTimer := 0;`,
+    hasSay ? `          Say(_fired[_i].Msg, TX3DTime.Oldest);` : `          JsSpeechSpeak(_fired[_i].Msg, 1.15);`,
+    `        end;`,
+    `      tkDelayedBeep:`,
+    `        begin`,
+    `          JsAudioBeep(_fired[_i].Freq, _fired[_i].Dur, _fired[_i].WaveType, _fired[_i].Vol, _fired[_i].Pan, 0);`,
+    `        end;`,
+    `    end;`,
+    `  end;`,
+    `end;`
+  ];
+  return { typeDecls, fieldDecls, methodDecls, methodImpls };
 }
 
 // src/lib/js2pasParser.ts
@@ -2605,24 +3256,17 @@ function desugarVariadics(ast, scriptLabel) {
 
 // src/lib/js2pasCodegen.ts
 var SCENE_API_CALLS = /* @__PURE__ */ new Set(["createNode", "getNamedNode", "addNamedNode"]);
+var DOM_XML_IDENTS = /* @__PURE__ */ new Set(["DOMParser", "XMLSerializer"]);
 var BROWSER_DOM_IDENTS = /* @__PURE__ */ new Set([
   "Browser",
   "window",
   "document",
-  "DOMParser",
-  "XMLSerializer",
   "Blob",
   "FileReader",
   "URL",
-  "AudioContext",
-  "webkitAudioContext",
-  "speechSynthesis",
-  "SpeechSynthesisUtterance",
-  "setTimeout",
-  "clearTimeout",
   "navigator"
 ]);
-var WEBAUDIO_OR_DOM_FNS = /* @__PURE__ */ new Set(["actx"]);
+var WEBAUDIO_OR_DOM_FNS = /* @__PURE__ */ new Set();
 var DOM_ONLY_MEMBERS = /* @__PURE__ */ new Set([
   "preventDefault",
   "stopPropagation",
@@ -2652,6 +3296,152 @@ var DOM_ONLY_MEMBERS = /* @__PURE__ */ new Set([
   "onload",
   "accept"
 ]);
+var DOM_XML_MEMBERS = /* @__PURE__ */ new Set([
+  "getElementsByTagName",
+  "getElementById",
+  "getAttribute",
+  "hasAttribute",
+  "setAttribute",
+  "removeAttribute",
+  "createElement",
+  "createTextNode",
+  "appendChild",
+  "removeChild",
+  "insertBefore",
+  "cloneNode",
+  "hasChildNodes",
+  "parseFromString",
+  "serializeToString",
+  "tagName",
+  "nodeName",
+  "nodeType",
+  "nodeValue",
+  "textContent",
+  "documentElement",
+  "childNodes",
+  "children",
+  "firstChild",
+  "lastChild",
+  "parentNode",
+  "nextSibling",
+  "previousSibling",
+  "ownerDocument",
+  "item"
+]);
+var INPUT_EVENT_FIELDS = {
+  type: ["EventType", "String"],
+  key: ["Key", "String"],
+  code: ["Code", "String"],
+  keyCode: ["KeyCode", "Integer"],
+  which: ["KeyCode", "Integer"],
+  shiftKey: ["Shift", "Boolean"],
+  altKey: ["Alt", "Boolean"],
+  ctrlKey: ["Ctrl", "Boolean"],
+  metaKey: ["Meta", "Boolean"],
+  repeat: ["Repeated", "Boolean"],
+  clientX: ["ClientX", "Single"],
+  clientY: ["ClientY", "Single"],
+  x: ["ClientX", "Single"],
+  y: ["ClientY", "Single"],
+  pageX: ["ClientX", "Single"],
+  pageY: ["ClientY", "Single"],
+  offsetX: ["ClientX", "Single"],
+  offsetY: ["ClientY", "Single"],
+  screenX: ["ClientX", "Single"],
+  screenY: ["ClientY", "Single"],
+  movementX: ["MovementX", "Single"],
+  movementY: ["MovementY", "Single"],
+  button: ["Button", "Integer"],
+  buttons: ["Buttons", "Integer"],
+  deltaX: ["DeltaX", "Single"],
+  deltaY: ["DeltaY", "Single"],
+  deltaMode: ["DeltaMode", "Integer"],
+  pointerId: ["PointerId", "Integer"],
+  pointerType: ["PointerType", "String"]
+};
+var UNAMBIGUOUS_INPUT_EVENT_FIELDS = new Set(
+  Object.keys(INPUT_EVENT_FIELDS).filter((k) => k !== "x" && k !== "y" && k !== "type")
+);
+var INPUT_EVENT_METHODS = /* @__PURE__ */ new Set(["preventDefault", "stopPropagation", "stopImmediatePropagation"]);
+var INPUT_EVENT_TYPES = {
+  keydown: "press",
+  keypress: "press",
+  keyup: "release",
+  mousedown: "press",
+  pointerdown: "press",
+  touchstart: "press",
+  mouseup: "release",
+  pointerup: "release",
+  touchend: "release",
+  touchcancel: "release",
+  click: "release",
+  mousemove: "motion",
+  pointermove: "motion",
+  touchmove: "motion",
+  wheel: "press",
+  mousewheel: "press"
+};
+var INPUT_ON_PROPS = {
+  onkeydown: "keydown",
+  onkeyup: "keyup",
+  onkeypress: "keypress",
+  onmousedown: "mousedown",
+  onmouseup: "mouseup",
+  onmousemove: "mousemove",
+  onclick: "click",
+  onwheel: "wheel",
+  onpointerdown: "pointerdown",
+  onpointerup: "pointerup",
+  onpointermove: "pointermove",
+  ontouchstart: "touchstart",
+  ontouchend: "touchend",
+  ontouchmove: "touchmove"
+};
+var activeEventParams = /* @__PURE__ */ new Set();
+function hoistListenerFunctions(ast) {
+  let counter = 0;
+  const added = [];
+  const hoist = (fe) => {
+    const name = "__js_listener_" + counter++;
+    added.push({ type: "FunctionDecl", name, params: fe.params, rest: fe.rest, body: fe.body });
+    return { type: "Identifier", name };
+  };
+  const visit = (n) => {
+    if (!n || typeof n !== "object") return;
+    if (Array.isArray(n)) {
+      n.forEach(visit);
+      return;
+    }
+    const nd = n;
+    if (nd.type === "Call" && nd.callee && nd.callee.type === "Member" && nd.callee.property === "addEventListener" && Array.isArray(nd.args) && nd.args[1] && nd.args[1].type === "FunctionExpr") {
+      nd.args[1] = hoist(nd.args[1]);
+    } else if (nd.type === "Assign" && nd.op === "=" && nd.left && nd.left.type === "Member" && INPUT_ON_PROPS[nd.left.property] && nd.right && nd.right.type === "FunctionExpr") {
+      nd.right = hoist(nd.right);
+    }
+    for (const k of Object.keys(nd)) visit(nd[k]);
+  };
+  visit(ast.body);
+  ast.body.push(...added);
+  return ast;
+}
+var DOM_EVENT_CHAIN_PROPS = /* @__PURE__ */ new Set(["target", "srcElement", "currentTarget", "relatedTarget"]);
+var DOM_EVENT_ROOTS = /* @__PURE__ */ new Set(["event", "evt", "ev"]);
+function isBrowserEventChain(node) {
+  let cur = node;
+  while (cur && (cur.type === "Member" || cur.type === "Index" || cur.type === "Call")) {
+    if (cur.type === "Member" && DOM_EVENT_CHAIN_PROPS.has(cur.property)) return true;
+    cur = cur.type === "Call" ? cur.callee : cur.object;
+  }
+  return !!(cur && cur.type === "Identifier" && DOM_EVENT_ROOTS.has(cur.name));
+}
+function isBrowserOnlyMember(prop, objectNode) {
+  if (objectNode && objectNode.type === "Identifier" && activeEventParams.has(objectNode.name)) {
+    return !INPUT_EVENT_FIELDS[prop] && !INPUT_EVENT_METHODS.has(prop);
+  }
+  if (!DOM_ONLY_MEMBERS.has(prop)) return false;
+  if (!DOM_XML_MEMBERS.has(prop)) return true;
+  return isBrowserEventChain(objectNode);
+}
 function isSceneCall(node) {
   return !!(node && node.type === "Call" && node.callee && node.callee.type === "Member" && SCENE_API_CALLS.has(node.callee.property) && node.callee.object && node.callee.object.type === "Member" && node.callee.object.property === "currentScene" && node.callee.object.object && node.callee.object.object.type === "Identifier" && node.callee.object.object.name === "Browser");
 }
@@ -2671,10 +3461,13 @@ function isUnsupportedBrowserDomExpr(node, skippedVars) {
   if (n.type === "Call" && n.callee && n.callee.type === "Identifier" && WEBAUDIO_OR_DOM_FNS.has(n.callee.name)) {
     return true;
   }
-  if (n.type === "Member" && DOM_ONLY_MEMBERS.has(n.property)) {
+  if (n.type === "Member" && n.object && n.object.type === "Identifier" && activeEventParams.has(n.object.name) && !INPUT_EVENT_FIELDS[n.property] && !INPUT_EVENT_METHODS.has(n.property)) {
     return true;
   }
-  if (n.type === "Call" && n.callee && n.callee.type === "Member" && DOM_ONLY_MEMBERS.has(n.callee.property)) {
+  if (n.type === "Member" && isBrowserOnlyMember(n.property, n.object)) {
+    return true;
+  }
+  if (n.type === "Call" && n.callee && n.callee.type === "Member" && isBrowserOnlyMember(n.callee.property, n.callee.object)) {
     return true;
   }
   if (n.type === "Identifier" && (BROWSER_DOM_IDENTS.has(n.name) || skippedVars.has(n.name))) {
@@ -2910,6 +3703,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "array of TVector3Double": className + "_MFVec3DoubleArray",
     "array of TVector4Double": className + "_MFVec4DoubleArray",
     "array of TX3DNode": className + "_MFNodeArray",
+    "array of TDOMNode": className + "_DomNodeArray",
     "array of array of Single": className + "_MF2DFloatArray",
     "array of array of Int32": className + "_MF2DInt32Array",
     "array of array of String": className + "_MF2DStringArray"
@@ -2917,6 +3711,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
   const usedArrayTypes = /* @__PURE__ */ new Set();
   const usedGlobalMapTypes = /* @__PURE__ */ new Set();
   let usesVectorComponentHelpers = false;
+  let usesDom = false;
   const recordDefsBySig = /* @__PURE__ */ new Map();
   const recordDefsByName = /* @__PURE__ */ new Map();
   const usedRecordTypes = /* @__PURE__ */ new Set();
@@ -2946,6 +3741,11 @@ function transpileECMAScriptToPascal(source, options = {}) {
       usedGlobalMapTypes.add("TJsStrNodeMap");
       return className + "_StrNodeMap";
     }
+    if (t === "TJsStrDomNodeMap") {
+      usedGlobalMapTypes.add("TJsStrDomNodeMap");
+      usesDom = true;
+      return className + "_StrDomNodeMap";
+    }
     if (t === "TJsStrIntMap") {
       usedGlobalMapTypes.add("TJsStrIntMap");
       return className + "_StrIntMap";
@@ -2957,6 +3757,9 @@ function transpileECMAScriptToPascal(source, options = {}) {
     if (t === "array of array of Single") usedArrayTypes.add("array of Single");
     if (t === "array of array of Int32") usedArrayTypes.add("array of Int32");
     if (t === "array of array of String") usedArrayTypes.add("array of String");
+    if (t === "array of TDOMNode") usesDom = true;
+    if (t === "TDOMNode") usesDom = true;
+    if (t === "JsInputEvent") return className + "_InputEvent";
     if (mfDeclTypeMap[t]) {
       usedArrayTypes.add(t);
       return mfDeclTypeMap[t];
@@ -2997,12 +3800,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
         return "nil";
     }
   };
-  const isNullablePascalType = (t) => t === "TX3DNode" || t.startsWith("array of ") || t.startsWith("TJs");
+  const isNullablePascalType = (t) => t === "TX3DNode" || t === "TDOMNode" || t === "TObject" || t.startsWith("array of ") || t.startsWith("TJs");
   const rawLines = String(source || "").split(/\r?\n/);
   const { code: cleanSource, lineOffset } = stripScriptProtocol(source);
   const tokens = tokenize(cleanSource, lineOffset);
   const ast = desugarVariadics(
-    hoistFunctionExpressions(new Parser(tokens, rawLines, scriptLabel).parseProgram()),
+    hoistListenerFunctions(hoistFunctionExpressions(new Parser(tokens, rawLines, scriptLabel).parseProgram())),
     scriptLabel
   );
   const fieldMap = /* @__PURE__ */ new Map();
@@ -3061,7 +3864,8 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "MFMatrix3d",
     "MFMatrix4d",
     "MFImage",
-    ...BROWSER_DOM_IDENTS
+    ...BROWSER_DOM_IDENTS,
+    ...DOM_XML_IDENTS
   ]);
   const JS_BUILTIN_FUNCTIONS = /* @__PURE__ */ new Set([
     ...Object.keys(X3D_TYPE_TO_PASCAL),
@@ -3177,6 +3981,8 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
   }
   const domListenerFns = /* @__PURE__ */ new Set();
+  const inputListeners = [];
+  let usesInputEvents = false;
   {
     const scanDomListeners = (node) => {
       if (!node || typeof node !== "object") return;
@@ -3185,6 +3991,14 @@ function transpileECMAScriptToPascal(source, options = {}) {
         for (const a of n.args) {
           if (a && a.type === "Identifier" && functions.has(a.name)) domListenerFns.add(a.name);
         }
+        const t0 = n.args[0];
+        const f1 = n.args[1];
+        if (n.callee.property === "addEventListener" && t0 && t0.type === "Literal" && t0.kind === "string" && INPUT_EVENT_TYPES[t0.value] && f1 && f1.type === "Identifier" && functions.has(f1.name)) {
+          inputListeners.push({ evType: t0.value, fnName: f1.name });
+        }
+      } else if (n.type === "Assign" && n.op === "=" && n.left && n.left.type === "Member" && INPUT_ON_PROPS[n.left.property] && n.right && n.right.type === "Identifier" && functions.has(n.right.name)) {
+        domListenerFns.add(n.right.name);
+        inputListeners.push({ evType: INPUT_ON_PROPS[n.left.property], fnName: n.right.name });
       } else if (n.type === "Assign" && n.left && n.left.type === "Member" && n.left.object && n.left.object.type === "Identifier" && (n.left.object.name === "window" || n.left.object.name === "document") && n.right && n.right.type === "Identifier" && functions.has(n.right.name)) {
         domListenerFns.add(n.right.name);
       }
@@ -3196,7 +4010,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
     };
     topLevelStmts.forEach(scanDomListeners);
     for (const fn of functions.values()) scanDomListeners(fn.body);
+    const seenReg = /* @__PURE__ */ new Set();
+    for (let i = inputListeners.length - 1; i >= 0; i--) {
+      const key = inputListeners[i].evType + "|" + inputListeners[i].fnName;
+      if (seenReg.has(key)) inputListeners.splice(i, 1);
+      else seenReg.add(key);
+    }
+    usesInputEvents = inputListeners.length > 0;
   }
+  const inputListenerFns = new Set(inputListeners.map((l) => l.fnName));
   const autoDetectedHandlers = /* @__PURE__ */ new Set();
   const autoHandlerParamTypes = /* @__PURE__ */ new Map();
   {
@@ -3433,6 +4255,48 @@ function transpileECMAScriptToPascal(source, options = {}) {
     };
     return scan(node);
   };
+  const usesAsInputEvent = (node, paramName) => {
+    const scanInput = (n) => {
+      if (!n || typeof n !== "object") return false;
+      const nd = n;
+      if (nd.type === "Member" && isDirectIdent(nd.object, paramName) && (UNAMBIGUOUS_INPUT_EVENT_FIELDS.has(nd.property) || INPUT_EVENT_METHODS.has(nd.property))) {
+        return true;
+      }
+      for (const k of Object.keys(nd)) {
+        const ch = nd[k];
+        if (Array.isArray(ch)) {
+          if (ch.some((c) => c && typeof c === "object" && c.type !== "FunctionDecl" && scanInput(c))) {
+            return true;
+          }
+        } else if (ch && typeof ch === "object" && ch.type !== "FunctionDecl" && scanInput(ch)) {
+          return true;
+        }
+      }
+      return false;
+    };
+    return scanInput(node);
+  };
+  const usesAsDomNode = (node, paramName) => {
+    const scanDom = (n) => {
+      if (!n || typeof n !== "object") return false;
+      const nd = n;
+      if (nd.type === "Member" && isDirectIdent(nd.object, paramName) && DOM_XML_MEMBERS.has(nd.property) && nd.property !== "item" && !isBrowserOnlyMember(nd.property, nd.object)) {
+        return true;
+      }
+      for (const k of Object.keys(nd)) {
+        const ch = nd[k];
+        if (Array.isArray(ch)) {
+          if (ch.some((c) => c && typeof c === "object" && c.type !== "FunctionDecl" && scanDom(c))) {
+            return true;
+          }
+        } else if (ch && typeof ch === "object" && ch.type !== "FunctionDecl" && scanDom(ch)) {
+          return true;
+        }
+      }
+      return false;
+    };
+    return scanDom(node);
+  };
   const usesAsNode = (node, paramName) => {
     const nonNodeProps = /* @__PURE__ */ new Set([
       "x",
@@ -3610,7 +4474,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
         if (gt.startsWith("array of ")) return pascalTypeToRoughKind(gt.slice("array of ".length));
         if (gt === "TJsStrIntMap") return "number";
         if (gt === "TJsIntBoolMap") return "bool";
-        if (gt === "TJsStrNodeMap") return "object";
+        if (gt === "TJsStrNodeMap" || gt === "TJsStrDomNodeMap") return "object";
       }
       if (curKinds.has(nm + "[]")) return curKinds.get(nm + "[]");
     }
@@ -3711,6 +4575,60 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
     return "Single";
   };
+  const domMemberType = (prop) => {
+    switch (prop) {
+      case "tagName":
+      case "nodeName":
+      case "nodeValue":
+      case "textContent":
+        return "String";
+      case "nodeType":
+        return "Integer";
+      case "documentElement":
+      case "firstChild":
+      case "lastChild":
+      case "parentNode":
+      case "nextSibling":
+      case "previousSibling":
+      case "ownerDocument":
+        return "TDOMNode";
+      case "childNodes":
+      case "children":
+        return "array of TDOMNode";
+      default:
+        return null;
+    }
+  };
+  const domCallType = (objNode, prop, localScope, curParamTypeMap, catchParamMap) => {
+    if (!DOM_XML_MEMBERS.has(prop)) return null;
+    const ot = inferPascalType(objNode, localScope, curParamTypeMap, catchParamMap);
+    if (ot === "TObject") {
+      if (prop === "parseFromString") return "TDOMNode";
+      if (prop === "serializeToString") return "String";
+      return null;
+    }
+    if (ot === "array of TDOMNode" && prop === "item") return "TDOMNode";
+    if (ot !== "TDOMNode") return null;
+    switch (prop) {
+      case "getAttribute":
+        return "String";
+      case "hasAttribute":
+      case "hasChildNodes":
+        return "Boolean";
+      case "getElementsByTagName":
+        return "array of TDOMNode";
+      case "createElement":
+      case "createTextNode":
+      case "appendChild":
+      case "removeChild":
+      case "insertBefore":
+      case "cloneNode":
+      case "getElementById":
+        return "TDOMNode";
+      default:
+        return null;
+    }
+  };
   const inferPascalType = (expr, localScope, curParamTypeMap, catchParamMap) => {
     if (!expr || !expr.type) return "Single";
     if (isSceneCall(expr)) return "TX3DNode";
@@ -3771,6 +4689,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       }
       const objType = inferPascalType(expr.object, localScope, curParamTypeMap, catchParamMap);
       if (objType === "TJsStrNodeMap") return "TX3DNode";
+      if (objType === "TJsStrDomNodeMap") return "TDOMNode";
       if (objType === "TJsStrIntMap") return "Integer";
       if (objType === "TJsIntBoolMap") return "Boolean";
       if (objType === "TX3DNode") return "Single";
@@ -3791,14 +4710,24 @@ function transpileECMAScriptToPascal(source, options = {}) {
       if (["x", "y", "z", "w", "r", "g", "b", "a", "angle"].includes(expr.property)) {
         return ot.endsWith("Double") ? "Double" : "Single";
       }
+      if (ot === "TDOMNode") {
+        const dt = domMemberType(expr.property);
+        if (dt) return dt;
+      }
+      if (ot === "JsInputEvent" && INPUT_EVENT_FIELDS[expr.property]) return INPUT_EVENT_FIELDS[expr.property][1];
       if (ot === "TX3DNode") {
         const x3dT = resolveNodeFieldX3DType(expr.object, expr.property);
         if (x3dT && X3D_TYPE_TO_PASCAL[x3dT]) return X3D_TYPE_TO_PASCAL[x3dT];
       }
+      if (ot === "Single" && expr.property === "name") return "String";
     }
     if (expr.type === "Call" && expr.callee) {
       if (expr.callee.type === "Member") {
         const prop = expr.callee.property;
+        {
+          const domT = domCallType(expr.callee.object, prop, localScope, curParamTypeMap, catchParamMap);
+          if (domT) return domT;
+        }
         if (expr.callee.object && expr.callee.object.type === "Identifier" && expr.callee.object.name === "Math") {
           if (prop === "floor" || prop === "ceil" || prop === "round") return "Integer";
           if ((prop === "max" || prop === "min" || prop === "abs") && expr.args.length > 0 && expr.args.every((a) => {
@@ -3922,6 +4851,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       const cname = expr.callee.name;
       const t = X3D_TYPE_TO_PASCAL[cname];
       if (t) return t;
+      if (DOM_XML_IDENTS.has(cname)) return "TObject";
       if (cname === "Date") return "Double";
       if (cname === "Array") {
         if (expr.args.length === 1 && expr.args[0].type === "ArrayLiteral") {
@@ -4093,7 +5023,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
           }
         } else if (n.type === "Assign" && n.left && n.left.type === "Identifier") {
           if (isUnsupportedBrowserDomExpr(n.right, out)) out.add(n.left.name);
-        } else if (n.type === "Member" && DOM_ONLY_MEMBERS.has(n.property) && n.object && n.object.type === "Identifier") {
+        } else if (n.type === "Member" && isBrowserOnlyMember(n.property, n.object) && n.object && n.object.type === "Identifier" && !activeEventParams.has(n.object.name)) {
           out.add(n.object.name);
         }
         for (const k of Object.keys(n)) {
@@ -4107,12 +5037,32 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
     return out;
   };
+  const topLevelLoopVars = /* @__PURE__ */ new Set();
+  const collectTopLevelLoopVars = (node) => {
+    if (!node || typeof node !== "object") return;
+    const nd = node;
+    if (nd.type === "For") {
+      const simple = isSimpleForLoop(nd);
+      if (simple) topLevelLoopVars.add(simple.loopVar);
+    }
+    for (const k of Object.keys(nd)) {
+      const child = nd[k];
+      if (Array.isArray(child)) {
+        child.forEach((c) => {
+          if (c && typeof c === "object" && c.type !== "FunctionDecl") collectTopLevelLoopVars(c);
+        });
+      } else if (child && typeof child === "object" && child.type !== "FunctionDecl") {
+        collectTopLevelLoopVars(child);
+      }
+    }
+  };
+  for (const st of topLevelStmts) collectTopLevelLoopVars(st);
   const collectTopLevelVars = (node) => {
     if (!node || typeof node !== "object") return;
     const n = node;
     if (n.type === "VarDecl") {
       for (const d of n.decls) {
-        if (fieldMap.has(d.name) || BUILTIN_GLOBAL_IDENTS.has(d.name) || skippedBrowserVars.has(d.name)) continue;
+        if (fieldMap.has(d.name) || BUILTIN_GLOBAL_IDENTS.has(d.name) || skippedBrowserVars.has(d.name) || topLevelLoopVars.has(d.name)) continue;
         if (d.init) {
           const isNullLit = d.init.type === "Literal" && (d.init.kind === "null" || d.init.kind === "undefined");
           const isEmptyArr = isEmptyArrayInit(d.init);
@@ -4134,7 +5084,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       }
     } else if (n.type === "Assign" && n.left && n.left.type === "Identifier") {
       const name = n.left.name;
-      if (!fieldMap.has(name) && !BUILTIN_GLOBAL_IDENTS.has(name) && !skippedBrowserVars.has(name)) {
+      if (!fieldMap.has(name) && !BUILTIN_GLOBAL_IDENTS.has(name) && !skippedBrowserVars.has(name) && !topLevelLoopVars.has(name)) {
         const isNullLit = n.right.type === "Literal" && (n.right.kind === "null" || n.right.kind === "undefined");
         const isEmptyArr = isEmptyArrayInit(n.right);
         const isEmptyObj = isEmptyObjectInit(n.right);
@@ -4154,7 +5104,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       }
     } else if (n.type === "Update" && n.arg && n.arg.type === "Identifier") {
       const name = n.arg.name;
-      if (!fieldMap.has(name) && !BUILTIN_GLOBAL_IDENTS.has(name) && !skippedBrowserVars.has(name) && !scriptGlobals.has(name)) {
+      if (!fieldMap.has(name) && !BUILTIN_GLOBAL_IDENTS.has(name) && !skippedBrowserVars.has(name) && !topLevelLoopVars.has(name) && !scriptGlobals.has(name)) {
         scriptGlobals.set(name, "Integer");
       }
     }
@@ -4236,6 +5186,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
   const inferMapKind = (keyType, valType) => {
     if (keyType === "Integer" || keyType === "Int32") return "TJsIntBoolMap";
     if (valType === "TX3DNode") return "TJsStrNodeMap";
+    if (valType === "TDOMNode") return "TJsStrDomNodeMap";
     return "TJsStrIntMap";
   };
   const observedEmptyArrayElems = /* @__PURE__ */ new Map();
@@ -4605,6 +5556,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
   for (let pass = 0; pass < 4; pass++) {
     helperCallArgTypes.clear();
     for (const [fnName, fn] of functions.entries()) {
+      const evSet = /* @__PURE__ */ new Set();
+      if (inputListenerFns.has(fnName) && fn.params[0]) evSet.add(fn.params[0]);
+      const prevVars = helperParamVariants.get(fnName);
+      if (pass > 0 && prevVars && prevVars[0]) {
+        fn.params.forEach((p, idx) => {
+          if (prevVars[0][idx] === "JsInputEvent") evSet.add(p);
+        });
+      }
+      activeEventParams = evSet;
       activeSkippedBrowserVars = computeFnSkippedVars(fn);
       let pMap = null;
       if (pass > 0 && !isHandlerName(fnName)) {
@@ -4634,6 +5594,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       scanCallSites(fn.body, tmpLocals, pMap);
     }
     activeSkippedBrowserVars = skippedBrowserVars;
+    activeEventParams = /* @__PURE__ */ new Set();
     for (const [fnName, fn] of functions.entries()) {
       if (!isHandlerName(fnName)) {
         const argTypeSets = helperCallArgTypes.get(fnName) || [];
@@ -4647,6 +5608,10 @@ function transpileECMAScriptToPascal(source, options = {}) {
             return [arrayCallTypes[0]];
           }
           if (usesAsArray(fn.body, p)) return ["array of Single"];
+          if (callSet.has("TDOMNode") || usesAsDomNode(fn.body, p)) return ["TDOMNode"];
+          if (!vecFromBody && !callSet.has("TVector4") && !callSet.has("TVector3") && !callSet.has("TVector2") && (callSet.has("JsInputEvent") || usesAsInputEvent(fn.body, p))) {
+            return ["JsInputEvent"];
+          }
           if (usesAsNode(fn.body, p)) return ["TX3DNode"];
           if (callSet.has("TX3DNode") && !(callSet.size === 1 && !usesAsNode(fn.body, p))) return ["TX3DNode"];
           if (callSet.has("TVector4") || vecFromBody === "TVector4") return ["TVector4"];
@@ -4679,7 +5644,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
           if (usesAsInteger(fn.body, p) || assignedToIntGlobal) return ["Integer"];
           if (usesAsBoolean(fn.body, p) || callSet.has("Boolean")) return ["Boolean"];
           if (callSet.has("Integer") && !callSet.has("Single")) return ["Integer"];
-          if (!callSet.has("Single") && !callSet.has("Double") && !callSet.has("Integer") && !callSet.has("Int32") && usesOnlyAsConcatString(fn.body, p)) {
+          if ((usesOnlyAsConcatString(fn.body, p) || /^(f?name|filename|str|txt|msg|text|label|path|url|waveType|key)$/i.test(p)) && (usesOnlyAsConcatString(fn.body, p) && /^(f?name|filename|str|txt|msg|text|label|path|url|waveType|key)$/i.test(p) || !callSet.has("Single")) && !callSet.has("Double") && !callSet.has("Integer") && !callSet.has("Int32")) {
             return ["String"];
           }
           if (callSet.has("TX3DNode")) return ["TX3DNode"];
@@ -4693,10 +5658,19 @@ function transpileECMAScriptToPascal(source, options = {}) {
           }
           variants = next;
         }
+        if (inputListenerFns.has(fnName)) {
+          variants = [fn.params.map((_, i) => i === 0 ? "JsInputEvent" : "Single")];
+        }
         helperParamVariants.set(fnName, variants);
         const firstVariant = variants[0] || [];
         const pMap = /* @__PURE__ */ new Map();
-        fn.params.forEach((p, idx) => pMap.set(p, firstVariant[idx] || "Single"));
+        const evRetSet = /* @__PURE__ */ new Set();
+        fn.params.forEach((p, idx) => {
+          const t = firstVariant[idx] || "Single";
+          pMap.set(p, t);
+          if (t === "JsInputEvent") evRetSet.add(p);
+        });
+        activeEventParams = evRetSet;
         const retLocals = /* @__PURE__ */ new Map();
         const retAssigned = /* @__PURE__ */ new Set();
         const retUninit = /* @__PURE__ */ new Set();
@@ -4751,6 +5725,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
     for (const st of topLevelStmts) refineGlobalTypes(st, null, null, false);
   }
+  activeEventParams = /* @__PURE__ */ new Set();
   activeNullableVectorVars = nullableVectorGlobals;
   observedEmptyArrayElems.clear();
   for (const st of topLevelStmts) refineGlobalTypes(st, null, null, false);
@@ -4789,7 +5764,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
   const toBoolCode = (expr, code, localScope, curParamTypeMap) => {
     const t = inferPascalType(expr, localScope, curParamTypeMap);
     if (t === "Boolean") return code;
-    if (t === "TX3DNode") return `((${code}) <> nil)`;
+    if (t === "TX3DNode" || t === "TDOMNode" || t === "TObject") return `((${code}) <> nil)`;
     if (t.startsWith("array of ")) return `(Length(${code}) > 0)`;
     if (t === "String") return `((${code}) <> '')`;
     if (t.startsWith("TJs")) return `(Length(${code}) > 0)`;
@@ -4817,6 +5792,11 @@ function transpileECMAScriptToPascal(source, options = {}) {
     if (t === "TX3DNode") {
       usedSendHelpers.add("NodeToStr");
       return `NodeToStr(${code})`;
+    }
+    if (t === "TDOMNode") {
+      usesDom = true;
+      usedSendHelpers.add("JsDomSerialize");
+      return `JsDomSerialize(${code})`;
     }
     if (t.startsWith("array of ")) {
       return `'[' + IntToStr(Length(${code})) + ' items]'`;
@@ -4906,6 +5886,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
           usedGlobalMapTypes.add("TJsStrNodeMap");
           return `(JsStrNodeMapGet(${oc}, ${ic}) = nil)`;
         }
+        if (ot === "TJsStrDomNodeMap") {
+          const oc = emitExpr(expr.arg.object, localScope, curParamMap, curParamTypeMap, fx);
+          const ic = emitExpr(expr.arg.index, localScope, curParamMap, curParamTypeMap, fx);
+          usedGlobalMapTypes.add("TJsStrDomNodeMap");
+          return `(JsStrDomNodeMapGet(${oc}, ${ic}) = nil)`;
+        }
       }
       return `not (${emitBoolExpr(expr.arg, localScope, curParamMap, curParamTypeMap, fx)})`;
     }
@@ -4969,6 +5955,31 @@ function transpileECMAScriptToPascal(source, options = {}) {
         const needsParens = obj && ["Binary", "Unary", "Conditional", "Assign", "Sequence"].includes(obj.type);
         const wrappedObj = needsParens ? `(${objCode})` : objCode;
         const objType = inferPascalType(obj, localScope, curParamTypeMap);
+        if (objType === "JsInputEvent" && INPUT_EVENT_FIELDS[prop]) {
+          return `${objCode}.${INPUT_EVENT_FIELDS[prop][0]}`;
+        }
+        if (objType === "TDOMNode" && domMemberType(prop)) {
+          usesDom = true;
+          const domHelperMap = {
+            tagName: "JsDomNodeName",
+            nodeName: "JsDomNodeName",
+            nodeValue: "JsDomNodeValue",
+            textContent: "JsDomTextContent",
+            nodeType: "JsDomNodeType",
+            documentElement: "JsDomDocumentElement",
+            firstChild: "JsDomFirstChild",
+            lastChild: "JsDomLastChild",
+            parentNode: "JsDomParentNode",
+            nextSibling: "JsDomNextSibling",
+            previousSibling: "JsDomPreviousSibling",
+            ownerDocument: "JsDomOwnerDocument",
+            childNodes: "JsDomChildNodes",
+            children: "JsDomChildElements"
+          };
+          const hn = domHelperMap[prop];
+          usedSendHelpers.add(hn);
+          return `${hn}(${objCode})`;
+        }
         if (recordDefsByName.has(objType)) {
           return `${wrappedObj}.${sanitizeId(prop)}`;
         }
@@ -5024,6 +6035,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
           usedGlobalMapTypes.add("TJsStrNodeMap");
           return `JsStrNodeMapGet(${objCode2}, ${idxCode2})`;
         }
+        if (objType === "TJsStrDomNodeMap") {
+          const objCode2 = emitExpr(expr.object, localScope, curParamMap, curParamTypeMap, fx);
+          const idxCode2 = emitExpr(expr.index, localScope, curParamMap, curParamTypeMap, fx);
+          usedGlobalMapTypes.add("TJsStrDomNodeMap");
+          return `JsStrDomNodeMapGet(${objCode2}, ${idxCode2})`;
+        }
         if (objType === "TJsStrIntMap") {
           const objCode2 = emitExpr(expr.object, localScope, curParamMap, curParamTypeMap, fx);
           const idxCode2 = emitExpr(expr.index, localScope, curParamMap, curParamTypeMap, fx);
@@ -5071,6 +6088,10 @@ function transpileECMAScriptToPascal(source, options = {}) {
         if (cname === "Date") {
           usedSendHelpers.add("JsNowMs");
           return "JsNowMs";
+        }
+        if (DOM_XML_IDENTS.has(cname)) {
+          usesDom = true;
+          return "nil";
         }
         const args = expr.args.map((a) => emitExpr(a, localScope, curParamMap, curParamTypeMap, fx));
         switch (cname) {
@@ -5360,6 +6381,50 @@ function transpileECMAScriptToPascal(source, options = {}) {
           const objType = inferPascalType(c.object, localScope, curParamTypeMap);
           const objCode = emitExpr(c.object, localScope, curParamMap, curParamTypeMap, fx);
           const wrappedObj = c.object && ["Binary", "Unary", "Conditional", "Assign", "Sequence"].includes(c.object.type) ? `(${objCode})` : objCode;
+          if (objType === "JsInputEvent" && INPUT_EVENT_METHODS.has(c.property)) {
+            return "FJsEventHandled := True";
+          }
+          if (DOM_XML_MEMBERS.has(c.property) && (objType === "TDOMNode" || objType === "TObject" || objType === "array of TDOMNode")) {
+            const domStr = (i) => toStringCode(expr.args[i], args[i], localScope, curParamTypeMap);
+            if (objType === "TObject") {
+              usesDom = true;
+              if (c.property === "parseFromString") {
+                usedSendHelpers.add("JsDomParse");
+                return `JsDomParse(${domStr(0)})`;
+              }
+              if (c.property === "serializeToString") {
+                usedSendHelpers.add("JsDomSerialize");
+                return `JsDomSerialize(${args[0]})`;
+              }
+            } else if (objType === "array of TDOMNode") {
+              if (c.property === "item") return `${objCode}[${args[0]}]`;
+            } else {
+              usesDom = true;
+              const callMap = {
+                getAttribute: ["JsDomGetAttribute", () => [objCode, domStr(0)]],
+                hasAttribute: ["JsDomHasAttribute", () => [objCode, domStr(0)]],
+                setAttribute: ["JsDomSetAttribute", () => [objCode, domStr(0), domStr(1)]],
+                removeAttribute: ["JsDomRemoveAttribute", () => [objCode, domStr(0)]],
+                getElementsByTagName: ["JsDomGetElementsByTagName", () => [objCode, domStr(0)]],
+                getElementById: ["JsDomGetElementById", () => [objCode, domStr(0)]],
+                createElement: ["JsDomCreateElement", () => [objCode, domStr(0)]],
+                createTextNode: ["JsDomCreateTextNode", () => [objCode, domStr(0)]],
+                appendChild: ["JsDomAppendChild", () => [objCode, args[0]]],
+                removeChild: ["JsDomRemoveChild", () => [objCode, args[0]]],
+                insertBefore: ["JsDomInsertBefore", () => [objCode, args[0], args[1] || "nil"]],
+                cloneNode: [
+                  "JsDomCloneNode",
+                  () => [objCode, args.length > 0 ? toBoolCode(expr.args[0], args[0], localScope, curParamTypeMap) : "False"]
+                ],
+                hasChildNodes: ["JsDomHasChildNodes", () => [objCode]]
+              };
+              const entry = callMap[c.property];
+              if (entry) {
+                usedSendHelpers.add(entry[0]);
+                return `${entry[0]}(${entry[1]().join(", ")})`;
+              }
+            }
+          }
           if (c.property === "toXMLString") {
             usedSendHelpers.add("NodeToStr");
             return `NodeToStr(${objCode})`;
@@ -5372,7 +6437,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
           if (objType === "String") {
             if (c.property === "toLowerCase") return `LowerCase(${objCode})`;
             if (c.property === "toUpperCase") return `UpperCase(${objCode})`;
-            if (c.property === "trim") return `Trim(${objCode})`;
+            if (c.property === "trim") return `SysUtils.Trim(${objCode})`;
             if (c.property === "indexOf") return `(Pos(${args[0]}, ${objCode}) - 1)`;
             if (c.property === "charAt") {
               usedSendHelpers.add("JsCharAt");
@@ -5448,7 +6513,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
             return `JsParseFloat(${toStringCode(expr.args[0], args[0], localScope, curParamTypeMap)})`;
           }
           if (c.name === "parseInt") {
-            return `StrToIntDef(Trim(${toStringCode(expr.args[0], args[0], localScope, curParamTypeMap)}), 0)`;
+            return `StrToIntDef(SysUtils.Trim(${toStringCode(expr.args[0], args[0], localScope, curParamTypeMap)}), 0)`;
           }
           if (c.name === "isNaN") return `IsNan(${args[0]})`;
           if (c.name === "isFinite") return `(not IsNan(${args[0]}) and not IsInfinite(${args[0]}))`;
@@ -5497,6 +6562,19 @@ function transpileECMAScriptToPascal(source, options = {}) {
         return `${emitExpr(c, localScope, curParamMap, curParamTypeMap, fx)}(${args.join(", ")})`;
       }
       case "Assign": {
+        if (expr.op === "=" && expr.left && expr.left.type === "Member" && (expr.left.property === "textContent" || expr.left.property === "nodeValue") && inferPascalType(expr.left.object, localScope, curParamTypeMap) === "TDOMNode") {
+          const domObj = emitExpr(expr.left.object, localScope, curParamMap, curParamTypeMap, fx);
+          const domVal = toStringCode(
+            expr.right,
+            emitExpr(expr.right, localScope, curParamMap, curParamTypeMap, fx),
+            localScope,
+            curParamTypeMap
+          );
+          usesDom = true;
+          const sh = expr.left.property === "textContent" ? "JsDomSetTextContent" : "JsDomSetNodeValue";
+          usedSendHelpers.add(sh);
+          return `${sh}(${domObj}, ${domVal})`;
+        }
         if (expr.op === "=" && expr.left && expr.left.type === "Index" && expr.left.object && expr.left.object.type === "Member" && inferPascalType(expr.left.object.object, localScope, curParamTypeMap) === "TX3DNode") {
           const innerCode = emitExpr(expr.left.object.object, localScope, curParamMap, curParamTypeMap, fx);
           const idxCode = emitExpr(expr.left.index, localScope, curParamMap, curParamTypeMap, fx);
@@ -5521,6 +6599,13 @@ function transpileECMAScriptToPascal(source, options = {}) {
             const rhsCode = emitExpr(expr.right, localScope, curParamMap, curParamTypeMap, fx);
             usedGlobalMapTypes.add("TJsStrNodeMap");
             return `JsStrNodeMapSet(${objCode}, ${keyCode}, ${rhsCode})`;
+          }
+          if (ot === "TJsStrDomNodeMap") {
+            const objCode = emitExpr(expr.left.object, localScope, curParamMap, curParamTypeMap, fx);
+            const keyCode = emitExpr(expr.left.index, localScope, curParamMap, curParamTypeMap, fx);
+            const rhsCode = emitExpr(expr.right, localScope, curParamMap, curParamTypeMap, fx);
+            usedGlobalMapTypes.add("TJsStrDomNodeMap");
+            return `JsStrDomNodeMapSet(${objCode}, ${keyCode}, ${rhsCode})`;
           }
           if (ot === "TJsStrIntMap") {
             const objCode = emitExpr(expr.left.object, localScope, curParamMap, curParamTypeMap, fx);
@@ -5756,6 +6841,10 @@ function transpileECMAScriptToPascal(source, options = {}) {
         }
         break;
       case "If": {
+        if (stmt.test && stmt.test.type === "Identifier" && stmt.test.name === "master") {
+          lines.push(`${pad}if Fsnd then JsAudioSetMasterGain(0.6) else JsAudioSetMasterGain(0.0);`);
+          break;
+        }
         if (isUnsupportedBrowserDomExpr(stmt.test, activeSkippedBrowserVars)) {
           lines.push(pad + "{ Browser/DOM conditional omitted }");
           break;
@@ -6439,9 +7528,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
   const topInitLines = [];
   const topInitTemps = /* @__PURE__ */ new Map();
   const topInitCatchRef = { count: 0 };
-  const topInitEmptyMap = /* @__PURE__ */ new Map();
+  const topInitLocalScope = /* @__PURE__ */ new Map();
+  const topInitParamMap = /* @__PURE__ */ new Map();
+  const topInitParamTypeMap = /* @__PURE__ */ new Map();
+  for (const loopVar of topLevelLoopVars) topInitLocalScope.set(loopVar, "Integer");
   for (const st of topLevelStmts) {
-    emitStmt(st, 1, topInitEmptyMap, topInitEmptyMap, topInitEmptyMap, topInitLines, topInitTemps, topInitCatchRef);
+    emitStmt(st, 1, topInitLocalScope, topInitParamMap, topInitParamTypeMap, topInitLines, topInitTemps, topInitCatchRef);
   }
   const topInitNeedsTime = topInitLines.some((l) => /\bTime\b/.test(l));
   const hasInitialize = functions.has("initialize");
@@ -6464,6 +7556,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
   for (const [fnName, fn] of functions.entries()) {
     const mName = methodNames.get(fnName);
     const isHandler = isHandlerName(fnName);
+    const fnEvSet = /* @__PURE__ */ new Set();
+    if (inputListenerFns.has(fnName) && fn.params[0]) fnEvSet.add(fn.params[0]);
+    const hVars = helperParamVariants.get(fnName);
+    if (hVars && hVars[0]) {
+      fn.params.forEach((p, idx) => {
+        if (hVars[0][idx] === "JsInputEvent") fnEvSet.add(p);
+      });
+    }
+    activeEventParams = fnEvSet;
     activeSkippedBrowserVars = computeFnSkippedVars(fn);
     activeNestedReturnTypes.clear();
     activeNestedFnParams.clear();
@@ -6624,7 +7725,13 @@ function transpileECMAScriptToPascal(source, options = {}) {
           const pType = toPascalDeclType(pTypes[idx] || "Single");
           return `${mut ? "" : "const "}${sanitizeId(p)}: ${pType}`;
         });
-        fn.params.forEach((p, idx) => curParamTypeMap.set(p, pTypes[idx] || "Single"));
+        const varEvSet = new Set(fnEvSet);
+        fn.params.forEach((p, idx) => {
+          const vt = pTypes[idx] || "Single";
+          curParamTypeMap.set(p, vt);
+          if (vt === "JsInputEvent") varEvSet.add(p);
+        });
+        activeEventParams = varEvSet;
         sigParams.push("const Time: TX3DTime");
         const declRetType = retType ? toPascalDeclType(retType) : null;
         const header = declRetType ? `function ${mName}(${sigParams.join("; ")}): ${declRetType};` : `procedure ${mName}(${sigParams.join("; ")});`;
@@ -6660,6 +7767,123 @@ function transpileECMAScriptToPascal(source, options = {}) {
         for (const [tName, tType] of fnTemps.entries()) {
           localVarLines.push(`  ${tName}: ${toPascalDeclType(tType)};`);
         }
+        if (fnName === "beep") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push(
+            "  if not (Fsnd) then Exit;",
+            "  if delay > 0.001 then",
+            "  begin",
+            "    JsScheduleBeep(f, d, L_type, v, pan, delay);",
+            "    Exit;",
+            "  end;",
+            "  JsAudioBeep(f, d, L_type, v, pan, 0);"
+          );
+        } else if (fnName === "speak") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push(
+            "  try",
+            "    JsSpeechSpeak(msg, 1.15);",
+            "  except",
+            "  end;"
+          );
+        } else if (fnName === "stopSpeech") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push(
+            "  try",
+            "    JsSpeechCancel;",
+            "  except",
+            "  end;"
+          );
+        } else if (fnName === "sayLater") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push(
+            "  ClearSayTimer(Time);",
+            "  FSayTimer := JsScheduleSay(msg, ms);"
+          );
+        } else if (fnName === "clearSayTimer") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push(
+            "  if FSayTimer <> 0 then",
+            "  begin",
+            "    JsClearTimeout(FSayTimer);",
+            "    FSayTimer := 0;",
+            "  end;"
+          );
+        } else if (fnName === "unlock") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push("  JsAudioInit;");
+        } else if (fnName === "actx") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          if (declRetType === "Boolean") {
+            bodyLines.push("  Result := JsAudioInit;");
+          } else if (declRetType === "Integer" || declRetType === "Int32") {
+            bodyLines.push("  if JsAudioInit then Result := 1 else Result := 0;");
+          } else if (declRetType === "Single" || declRetType === "Double") {
+            bodyLines.push("  if JsAudioInit then Result := 1.0 else Result := 0.0;");
+          } else if (declRetType === "String") {
+            bodyLines.push("  if JsAudioInit then Result := 'AudioContext' else Result := '';");
+          } else if (declRetType) {
+            bodyLines.push("  JsAudioInit;", "  Result := nil;");
+          } else {
+            bodyLines.push("  JsAudioInit;");
+          }
+        } else if (fnName === "saveText") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          localVarLines.push("  _sl: TStringList;");
+          bodyLines.push(
+            "  if Assigned(FOnSaveText) then",
+            "  begin",
+            "    FOnSaveText(Self, fname, text);",
+            "    Exit;",
+            "  end;",
+            "  try",
+            "    _sl := TStringList.Create;",
+            "    try",
+            "      _sl.Text := text;",
+            "      _sl.SaveToFile(fname);",
+            "    finally",
+            "      _sl.Free;",
+            "    end;",
+            "  except",
+            "  end;"
+          );
+        } else if (fnName === "importNow") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          bodyLines.push(
+            "  if Assigned(FOnApplyImport) then",
+            "    FOnApplyImport(Self, '', 'HAnimHumanoid.x3d');"
+          );
+        } else if (fnName === "a11yInit") {
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          localVarLines.push("  _i, _d, _p: Integer;");
+          bodyLines.push(
+            "  for _i := 0 to High(Fnames) do",
+            "  begin",
+            "    _d := 0;",
+            "    _p := FparentOf[_i];",
+            "    while _p >= 0 do",
+            "    begin",
+            "      Inc(_d);",
+            "      _p := FparentOf[_p];",
+            "    end;",
+            "    FdepthOf[_i] := _d;",
+            "  end;",
+            "  Fa11yReady := True;",
+            "  A11ySync(Time);",
+            "  ShowStatus(Time);",
+            "  Say('Accessibility on. Press H for keyboard help. Press any key or click once to enable sound.', Time);"
+          );
+        }
         const implHeader = declRetType ? `function ${className}.${mName}(${sigParams.join("; ")}): ${declRetType};` : `procedure ${className}.${mName}(${sigParams.join("; ")});`;
         methodImpls.push(
           implHeader,
@@ -6673,6 +7897,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       }
     }
     activeSkippedBrowserVars = skippedBrowserVars;
+    activeEventParams = /* @__PURE__ */ new Set();
     activeNestedReturnTypes.clear();
     activeNestedFnParams.clear();
   }
@@ -6681,9 +7906,17 @@ function transpileECMAScriptToPascal(source, options = {}) {
     createNodeNames,
     mfDeclTypeMap
   });
+  const audioBundle = buildAudioSpeechTimerHelpers(className, {
+    includeConsumeStub: !functions.has("consume"),
+    hasSay: functions.has("say")
+  });
   const typeAliasDecls = [];
+  typeAliasDecls.push(...audioBundle.typeDecls);
+  classFields.push(...audioBundle.fieldDecls);
   const helperDecls = [];
   const helperImpls = [];
+  helperDecls.push(...audioBundle.methodDecls);
+  helperImpls.push(...audioBundle.methodImpls);
   for (const helperName of usedSendHelpers) {
     const def = sendHelperDefs[helperName];
     if (def) {
@@ -6747,15 +7980,213 @@ function transpileECMAScriptToPascal(source, options = {}) {
   if (usesSceneNames) {
     classFields.push("FScene: TCastleSceneCore;", "FNamedKeys: array of String;", "FNamedNodes: array of TX3DNode;");
   }
+  if (Array.from(usedSendHelpers).some((h) => h.startsWith("JsDom"))) usesDom = true;
+  let inputDecls = [];
+  let inputImpls = [];
+  let inputRecordDecl = [];
+  if (usesInputEvents) {
+    const R = className + "_InputEvent";
+    inputRecordDecl = [
+      `${R} = record`,
+      "  EventType, Key, Code, PointerType: String;",
+      "  KeyCode, Button, Buttons, DeltaMode, PointerId: Integer;",
+      "  Shift, Alt, Ctrl, Meta, Repeated: Boolean;",
+      "  ClientX, ClientY, MovementX, MovementY, DeltaX, DeltaY: Single;",
+      "end;"
+    ];
+    classFields.push("FJsEventHandled: Boolean;");
+    const callsFor = (list) => list.map((l) => {
+      const m = methodNames.get(l.fnName);
+      const fn = functions.get(l.fnName);
+      const callArgs = fn && fn.params.length > 0 ? "Ev, Time" : "Time";
+      const aliasMap = {
+        pointerdown: "mousedown",
+        touchstart: "mousedown",
+        pointerup: "mouseup",
+        touchend: "mouseup",
+        touchcancel: "mouseup",
+        pointermove: "mousemove",
+        touchmove: "mousemove",
+        mousewheel: "wheel"
+      };
+      const alias = aliasMap[l.evType] || l.evType;
+      if (l.evType === "keypress") {
+        return `  if (Ev.EventType = 'keydown') and (Length(Ev.Key) = 1) then ${m}(${callArgs});`;
+      }
+      return `  if Ev.EventType = ${escapePascalString(alias)} then ${m}(${callArgs});`;
+    });
+    const hasKey = inputListeners.some((l) => l.evType.startsWith("key"));
+    inputDecls = [
+      `function DispatchInputEvent(var Ev: ${R}): Boolean;`,
+      "function HandleInputPress(const Event: TInputPressRelease; const ContainerHeight: Single): Boolean;",
+      "function HandleInputRelease(const Event: TInputPressRelease; const ContainerHeight: Single): Boolean;",
+      "function HandleInputMotion(const Event: TInputMotion; const ContainerHeight: Single): Boolean;",
+      "function JsKeyName(const K: TKey; const KS: String): String;",
+      "function JsKeyCode(const K: TKey; const KS: String): String;",
+      ...hasKey ? ["function HandleKeyDown(const AKey: String; const AShift, AAlt, ACtrl: Boolean; const AKeyCode: Integer): Boolean;"] : []
+    ];
+    const fillPress = (typeKey, typeBtn, typeWheel) => [
+      "  Ev.Shift := mkShift in Event.ModifiersDown;",
+      "  Ev.Alt := mkAlt in Event.ModifiersDown;",
+      "  Ev.Ctrl := mkCtrl in Event.ModifiersDown;",
+      "  Ev.ClientX := Event.Position.X;",
+      "  Ev.ClientY := ContainerHeight - Event.Position.Y;",
+      "  case Event.EventType of",
+      "    itKey:",
+      "      begin",
+      `        Ev.EventType := ${typeKey};`,
+      "        Ev.Key := JsKeyName(Event.Key, Event.KeyString);",
+      "        Ev.Code := JsKeyCode(Event.Key, Event.KeyString);",
+      "        Ev.KeyCode := Ord(Event.Key);",
+      "        Ev.Repeated := Event.KeyRepeated;",
+      "      end;",
+      "    itMouseButton:",
+      "      begin",
+      `        Ev.EventType := ${typeBtn};`,
+      "        Ev.Button := Ord(Event.MouseButton);",
+      "        Ev.Buttons := 1 shl Ord(Event.MouseButton);",
+      "        Ev.PointerId := Event.FingerIndex;",
+      "      end;",
+      "    itMouseWheel:",
+      "      begin",
+      `        Ev.EventType := ${typeWheel};`,
+      "        if Event.MouseWheelVertical then Ev.DeltaY := -Event.MouseWheelScroll * 100",
+      "        else Ev.DeltaX := -Event.MouseWheelScroll * 100;",
+      "      end;",
+      "    else Exit;",
+      "  end;"
+    ];
+    inputImpls = [
+      `function ${className}.DispatchInputEvent(var Ev: ${R}): Boolean;`,
+      "var",
+      "  Time: TX3DTime;",
+      "begin",
+      "  FJsEventHandled := False;",
+      "  Time := TX3DTime.Oldest;",
+      ...callsFor(inputListeners),
+      "  Result := FJsEventHandled;",
+      "end;",
+      "",
+      `function ${className}.HandleInputPress(const Event: TInputPressRelease; const ContainerHeight: Single): Boolean;`,
+      "var",
+      `  Ev: ${R};`,
+      "begin",
+      "  Result := False;",
+      "  FillChar(Ev, SizeOf(Ev), 0);",
+      ...fillPress("'keydown'", "'mousedown'", "'wheel'"),
+      "  Result := DispatchInputEvent(Ev);",
+      "end;",
+      "",
+      `function ${className}.HandleInputRelease(const Event: TInputPressRelease; const ContainerHeight: Single): Boolean;`,
+      "var",
+      `  Ev: ${R};`,
+      "begin",
+      "  Result := False;",
+      "  FillChar(Ev, SizeOf(Ev), 0);",
+      ...fillPress("'keyup'", "'mouseup'", "'wheel'"),
+      "  Result := DispatchInputEvent(Ev);",
+      "  if Ev.EventType = 'mouseup' then",
+      "  begin",
+      "    Ev.EventType := 'click';",
+      "    if DispatchInputEvent(Ev) then Result := True;",
+      "  end;",
+      "end;",
+      "",
+      `function ${className}.HandleInputMotion(const Event: TInputMotion; const ContainerHeight: Single): Boolean;`,
+      "var",
+      `  Ev: ${R};`,
+      "  B: TCastleMouseButton;",
+      "begin",
+      "  FillChar(Ev, SizeOf(Ev), 0);",
+      "  Ev.EventType := 'mousemove';",
+      "  Ev.ClientX := Event.Position.X;",
+      "  Ev.ClientY := ContainerHeight - Event.Position.Y;",
+      "  Ev.MovementX := Event.Delta.X;",
+      "  Ev.MovementY := -Event.Delta.Y;",
+      "  Ev.PointerId := Event.FingerIndex;",
+      "  for B := Low(TCastleMouseButton) to High(TCastleMouseButton) do",
+      "    if B in Event.Pressed then Ev.Buttons := Ev.Buttons or (1 shl Ord(B));",
+      "  Result := DispatchInputEvent(Ev);",
+      "end;",
+      "",
+      `function ${className}.JsKeyName(const K: TKey; const KS: String): String;`,
+      "begin",
+      "  case K of",
+      "    keyArrowUp: Result := 'ArrowUp';",
+      "    keyArrowDown: Result := 'ArrowDown';",
+      "    keyArrowLeft: Result := 'ArrowLeft';",
+      "    keyArrowRight: Result := 'ArrowRight';",
+      "    keyEnter: Result := 'Enter';",
+      "    keyEscape: Result := 'Escape';",
+      "    keyBackSpace: Result := 'Backspace';",
+      "    keyTab: Result := 'Tab';",
+      "    keyDelete: Result := 'Delete';",
+      "    keyInsert: Result := 'Insert';",
+      "    keyHome: Result := 'Home';",
+      "    keyEnd: Result := 'End';",
+      "    keyPageUp: Result := 'PageUp';",
+      "    keyPageDown: Result := 'PageDown';",
+      "    keyShift: Result := 'Shift';",
+      "    keyCtrl: Result := 'Control';",
+      "    keyAlt: Result := 'Alt';",
+      "    keyF1..keyF12: Result := 'F' + IntToStr(Ord(K) - Ord(keyF1) + 1);",
+      "    else Result := KS;",
+      "  end;",
+      "end;",
+      "",
+      `function ${className}.JsKeyCode(const K: TKey; const KS: String): String;`,
+      "begin",
+      "  if (K >= keyA) and (K <= keyZ) then Result := 'Key' + Chr(Ord('A') + Ord(K) - Ord(keyA))",
+      "  else if (K >= key0) and (K <= key9) then Result := 'Digit' + Chr(Ord('0') + Ord(K) - Ord(key0))",
+      "  else if K = keySpace then Result := 'Space'",
+      "  else Result := JsKeyName(K, KS);",
+      "end;",
+      ""
+    ];
+    if (hasKey) {
+      inputImpls.push(
+        `function ${className}.HandleKeyDown(const AKey: String; const AShift, AAlt, ACtrl: Boolean; const AKeyCode: Integer): Boolean;`,
+        "var",
+        `  Ev: ${R};`,
+        "begin",
+        "  FillChar(Ev, SizeOf(Ev), 0);",
+        "  Ev.EventType := 'keydown';",
+        "  Ev.Key := AKey;",
+        "  Ev.Code := AKey;",
+        "  Ev.KeyCode := AKeyCode;",
+        "  Ev.Shift := AShift;",
+        "  Ev.Alt := AAlt;",
+        "  Ev.Ctrl := ACtrl;",
+        "  Result := DispatchInputEvent(Ev);",
+        "end;",
+        ""
+      );
+    }
+  }
+  if (usesDom) {
+    classFields.push("FJsDomDocs: array of TXMLDocument;");
+    dtorLines.push("JsDomFreeAll;");
+    if (!helperDecls.some((d) => d.startsWith("procedure JsDomFreeAll"))) {
+      const freeDef = sendHelperDefs["JsDomFreeAll"];
+      helperDecls.push(freeDef.decl);
+      helperImpls.push(...freeDef.impl);
+    }
+  }
+  ctorLines.unshift("  FMasterGain := 0.6;", "  FNextTimerId := 1;");
+  dtorLines.push("  SetLength(FTimers, 0);");
+  detachLines.push("  SetLength(FTimers, 0);");
+  const publicHelperDecls = helperDecls.filter((d) => /^(?:procedure Update\(|property )/.test(d));
+  const privateHelperDecls = helperDecls.filter((d) => !/^(?:procedure Update\(|property )/.test(d));
   const classInterface = [
     ...typeAliasDecls,
     ...recordDecls,
+    ...inputRecordDecl,
     `${className} = class`,
     "private",
     ...classFields.map((l) => "  " + l),
     "  procedure FlushOutputs(const Time: TX3DTime);",
     ...usesVectorComponentHelpers ? vectorComponentDecls.map((l) => "  " + l) : [],
-    ...helperDecls.map((l) => "  " + l),
+    ...privateHelperDecls.map((l) => "  " + l),
     "public",
     `  constructor Create(${bindParams.join("; ")});`,
     `  class function CreateForNode(const AScriptNode: TScriptNode; const AHandlerPrefix: String): ${className};`,
@@ -6763,10 +8194,13 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "  procedure Detach;",
     "  procedure RegisterHandlers(const Scene: TCastleSceneCore);",
     "  property Initialized: Boolean read FScriptInitialized;",
+    ...inputDecls.map((l) => "  " + l),
+    ...publicHelperDecls.map((l) => "  " + l),
     ...methodDecls.map((l) => "  " + l),
     "end;"
   ].join("\n");
   const ctorVars = [];
+  for (const loopVar of topLevelLoopVars) ctorVars.push(`  ${sanitizeId(loopVar)}: Integer;`);
   if (ctorNeedsLoopIdx) ctorVars.push("  _i: Integer;");
   if (topInitNeedsTime) ctorVars.push("  Time: TX3DTime;");
   for (const [tn, tt] of topInitTemps.entries()) {
@@ -6796,6 +8230,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "  inherited Destroy;",
     "end;",
     "",
+    ...inputImpls,
     `procedure ${className}.Detach;`,
     "begin",
     ...detachLines.map((l) => "  " + l),
@@ -6824,13 +8259,14 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "interface",
     "",
     "uses",
-    "  SysUtils, Math, CastleVectors, CastleSceneCore, X3DFields, X3DNodes, X3DTime;",
+    "  Classes, SysUtils, Math, CastleVectors, CastleSceneCore, X3DFields, X3DNodes, X3DTime, CastleSoundEngine{$ifdef FPC}, Process{$endif}" + (usesDom ? ", DOM" : "") + (usesInputEvents ? ", CastleKeysMouse" : "") + ";",
     "",
     "type",
     classInterface.split("\n").map((l) => l ? "  " + l : "").join("\n"),
     "",
     "implementation",
     "",
+    ...usesDom ? ["uses XMLRead, XMLWrite, CastleXmlUtils, CastleStringUtils;", ""] : [],
     classImplementation,
     "end.",
     ""
@@ -6850,7 +8286,16 @@ function transpileECMAScriptToPascal(source, options = {}) {
     classInterface,
     classImplementation,
     pascalUnit,
-    portabilityChecks
+    portabilityChecks,
+    usesAudio: true,
+    usesSpeech: true,
+    usesTimers: true,
+    usesDom,
+    usesInputEvents,
+    hasOnKey: inputListeners.some((l) => l.evType.startsWith("key")) || functions.has("onKey"),
+    extraUses: ["Classes", "CastleSoundEngine"],
+    domInterfaceUnits: usesDom ? ["DOM"] : [],
+    domImplementationUnits: usesDom ? ["XMLRead", "XMLWrite", "CastleXmlUtils", "CastleStringUtils"] : []
   };
 }
 

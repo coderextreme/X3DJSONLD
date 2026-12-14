@@ -2,17 +2,6 @@
 
 import { convertECMAScriptToPascal } from "./JS2Pas.js";
 
-import { sanitizeId } from "./js2pas3/src/lib/js2pasTypes.js";
-import fieldTypes from './fieldTypes.js';
-import mapToMethod from './mapToMethod.js';
-import mapToMethod2 from './mapToMethod2.js';
-
-if (typeof mapToMethod2 !== 'undefined') {
-	for (var map in mapToMethod2) {
-		Object.assign(mapToMethod[map], mapToMethod2[map]);
-	}
-}
-
 const DOUBLE_SUFFIX = "";
 const FLOAT_SUFFIX = "";
 
@@ -407,17 +396,25 @@ PascalSerializer.prototype = {
 			this.code.push(extrusionHelperVar + ": " + extrusionHelperClass + ";");
 		}
 
+		const usesDomScripts = this.compiledScripts.some((cs) => cs.usesDom);
+		const usesInputScripts = this.compiledScripts.some((cs) => cs.usesInputEvents);
 		let str = "";
 		str += "unit " + unitName + ";\n\n";
 		str += "{$ifdef FPC}{$mode objfpc}{$H+}{$endif}\n\n";
 		str += "interface\n\n";
 		if (hasCompiledScripts) {
-			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported, CastleSceneCore;\n\n";
+			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported, CastleSceneCore" + (usesDomScripts ? ", DOM" : "") + (usesInputScripts ? ", CastleKeysMouse" : "") + ";\n\n";
 			str += "function Create" + unitName + ": " + rootType + ";\n";
 			str += "procedure Register" + unitName + "Scripts(const Scene: TCastleSceneCore);\n";
 			str += "procedure Detach" + unitName + "Scripts;\n";
 			str += "procedure Update" + unitName + "Scripts(const SecondsPassed: Single);\n";
-			str += "function HandleKey" + unitName + "Scripts(const AKey: String; const AShift: Boolean = False; const AAlt: Boolean = False; const ACtrl: Boolean = False): Boolean;\n\n";
+			str += "function HandleKey" + unitName + "Scripts(const AKey: String; const AShift: Boolean = False; const AAlt: Boolean = False; const ACtrl: Boolean = False): Boolean;\n";
+			if (usesInputScripts) {
+				str += "function HandlePress" + unitName + "Scripts(const Event: TInputPressRelease; const ContainerHeight: Single): Boolean;\n";
+				str += "function HandleRelease" + unitName + "Scripts(const Event: TInputPressRelease; const ContainerHeight: Single): Boolean;\n";
+				str += "function HandleMotion" + unitName + "Scripts(const Event: TInputMotion; const ContainerHeight: Single): Boolean;\n";
+			}
+			str += "\n";
 		} else {
 			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported;\n\n";
 			str += "function Create" + unitName + ": " + rootType + ";\n\n";
@@ -436,6 +433,7 @@ PascalSerializer.prototype = {
 			if (!implUses.includes("Classes")) implUses.push("Classes");
 			if (!implUses.includes("SysUtils")) implUses.push("SysUtils");
 			implUses.push("Math", "X3DTime", "CastleSoundEngine{$ifdef FPC}, Process{$endif}");
+			if (usesDomScripts) implUses.push("XMLRead", "XMLWrite", "CastleXmlUtils", "CastleStringUtils");
 		} else if (hasExtrusionHelper) {
 			implUses.push("X3DTime");
 		}
@@ -781,7 +779,7 @@ PascalSerializer.prototype = {
 			for (const cs of this.compiledScripts) {
 				if (cs.hasOnKey) {
 					str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
-					str += "    if " + cs.listVar + "[_i].OnKey(AKey, AShift, AAlt, ACtrl, 0) then\n";
+					str += "    if " + cs.listVar + "[_i].HandleKeyDown(AKey, AShift, AAlt, ACtrl, 0) then\n";
 					str += "    begin\n";
 					str += "      Result := True;\n";
 					str += "      Exit;\n";
@@ -789,6 +787,28 @@ PascalSerializer.prototype = {
 				}
 			}
 			str += "end;\n\n";
+		}
+
+		if (usesInputScripts) {
+			const inputFns = [
+				["HandlePress", "Press", "const Event: TInputPressRelease"],
+				["HandleRelease", "Release", "const Event: TInputPressRelease"],
+				["HandleMotion", "Motion", "const Event: TInputMotion"]
+			];
+			for (const [fname, mname, evParam] of inputFns) {
+				str += "function " + fname + unitName + "Scripts(" + evParam + "; const ContainerHeight: Single): Boolean;\n";
+				str += "var\n";
+				str += "  _i: Integer;\n";
+				str += "begin\n";
+				str += "  Result := False;\n";
+				for (const cs of this.compiledScripts) {
+					if (!cs.usesInputEvents) continue;
+					str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
+					str += "    if " + cs.listVar + "[_i].HandleInput" + mname + "(Event, ContainerHeight) then\n";
+					str += "      Result := True;\n";
+				}
+				str += "end;\n\n";
+			}
 		}
 
 		if (hasCompiledScripts || hasExtrusionHelper) {
@@ -2168,9 +2188,34 @@ PascalSerializer.prototype = {
 					.replace(/&amp;/g, '&')
 					.replace(/&lt;/g, '<')
 					.replace(/&gt;/g, '>');
-				const m = raw.match(/["']((?:ecmascript|javascript|vrmlscript):[\s\S]*?)["']/i);
-				if (m) deferredCdata.push(m[1]);
-				else deferredCdata.push(raw);
+				const trimmedRaw = raw.trim();
+				const firstQ = trimmedRaw[0];
+				if (firstQ === '"' || firstQ === "'") {
+					let extracted = "";
+					let k = 1;
+					let closed = false;
+					while (k < trimmedRaw.length) {
+						const ch = trimmedRaw[k];
+						if (ch === "\\" && k + 1 < trimmedRaw.length) {
+							extracted += trimmedRaw[k + 1] === firstQ ? firstQ : ch + trimmedRaw[k + 1];
+							k += 2;
+							continue;
+						}
+						if (ch === firstQ) {
+							closed = true;
+							break;
+						}
+						extracted += ch;
+						k++;
+					}
+					if (closed && /^(?:ecmascript|javascript|vrmlscript):/i.test(extracted.trimStart())) {
+						deferredCdata.push(extracted);
+					} else {
+						deferredCdata.push(raw);
+					}
+				} else {
+					deferredCdata.push(raw);
+				}
 			}
 		}
 
@@ -2211,6 +2256,8 @@ PascalSerializer.prototype = {
 					usesAudio: converted.usesAudio,
 					usesSpeech: converted.usesSpeech,
 					usesTimers: converted.usesTimers,
+					usesDom: converted.usesDom,
+					usesInputEvents: converted.usesInputEvents,
 					hasOnKey: converted.hasOnKey
 				});
 				const compiledLit = toPascalStringLiteral(converted.compiledUrl);
