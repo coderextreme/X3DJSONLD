@@ -919,25 +919,31 @@ PascalSerializer.prototype = {
 			}
 			str += "end;\n\n";
 
+			const hasAnyKeyScripts = this.compiledScripts.some(cs => cs.hasOnKey);
 			str += "function HandleKey" + unitName + "Scripts(const AKey: String; const AShift: Boolean; const AAlt: Boolean; const ACtrl: Boolean): Boolean;\n";
-			str += "var\n";
-			str += "  _i: Integer;\n";
+			if (hasAnyKeyScripts) {
+				str += "var\n";
+				str += "  _i: Integer;\n";
+			}
 			str += "begin\n";
 			str += "  Result := False;\n";
-			for (const cs of this.compiledScripts) {
-				if (cs.hasOnKey) {
-					str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
-					str += "    if " + cs.listVar + "[_i].HandleKeyDown(AKey, AShift, AAlt, ACtrl, 0) then\n";
-					str += "    begin\n";
-					str += "      Result := True;\n";
-					str += "      Exit;\n";
-					str += "    end;\n";
+			if (hasAnyKeyScripts) {
+				for (const cs of this.compiledScripts) {
+					if (cs.hasOnKey) {
+						str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
+						str += "    if " + cs.listVar + "[_i].HandleKeyDown(AKey, AShift, AAlt, ACtrl, 0) then\n";
+						str += "    begin\n";
+						str += "      Result := True;\n";
+						str += "      Exit;\n";
+						str += "    end;\n";
+					}
 				}
 			}
 			str += "end;\n\n";
 		}
 
 		if (usesInputScripts) {
+			const hasAnyInputScripts = this.compiledScripts.some(cs => cs.usesInputEvents);
 			const inputFns = [
 				["HandlePress", "Press", "const Event: TInputPressRelease"],
 				["HandleRelease", "Release", "const Event: TInputPressRelease"],
@@ -945,15 +951,19 @@ PascalSerializer.prototype = {
 			];
 			for (const [fname, mname, evParam] of inputFns) {
 				str += "function " + fname + unitName + "Scripts(" + evParam + "; const ContainerHeight: Single): Boolean;\n";
-				str += "var\n";
-				str += "  _i: Integer;\n";
+				if (hasAnyInputScripts) {
+					str += "var\n";
+					str += "  _i: Integer;\n";
+				}
 				str += "begin\n";
 				str += "  Result := False;\n";
-				for (const cs of this.compiledScripts) {
-					if (!cs.usesInputEvents) continue;
-					str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
-					str += "    if " + cs.listVar + "[_i].HandleInput" + mname + "(Event, ContainerHeight) then\n";
-					str += "      Result := True;\n";
+				if (hasAnyInputScripts) {
+					for (const cs of this.compiledScripts) {
+						if (!cs.usesInputEvents) continue;
+						str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
+						str += "    if " + cs.listVar + "[_i].HandleInput" + mname + "(Event, ContainerHeight) then\n";
+						str += "      Result := True;\n";
+					}
 				}
 				str += "end;\n\n";
 			}
