@@ -7541,16 +7541,60 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
     return lines;
   };
+  const hasHumanoidReplace = functions.has("applyImport") && fieldMap.has("humanoid");
+  if (hasHumanoidReplace) {
+    usedSendHelpers.add("GetNodeString");
+    usedSendHelpers.add("GetNodeVec4");
+    usedSendHelpers.add("JsArrayIndexOfStr");
+    usedGlobalMapTypes.add("TJsStrNodeMap");
+    usedArrayTypes.add("array of Single");
+    usedArrayTypes.add("array of Int32");
+    usedArrayTypes.add("array of String");
+  }
   const classFields = [
     "FScriptHandlerPrefix: String;",
-    "FScriptInitialized: Boolean;"
+    "FScriptInitialized: Boolean;",
+    "FScriptNode: TScriptNode;"
   ];
   const ctorLines = [
     "FScriptHandlerPrefix := AHandlerPrefix;",
-    "FScriptInitialized := False;"
+    "FScriptInitialized := False;",
+    "FScriptNode := nil;"
   ];
   const dtorLines = [];
-  const detachLines = [];
+  const detachLines = [
+    "FScriptNode := nil;"
+  ];
+  if (functions.has("importNow") || hasHumanoidReplace) {
+    classFields.push("FImportUrl: String;");
+    ctorLines.push("FImportUrl := '';");
+  }
+  if (hasHumanoidReplace) {
+    classFields.push(
+      "FFoundHumanoid: THAnimHumanoidNode;",
+      "FEnumJoints: array of THAnimJointNode;",
+      "FEnumSensors: array of TTouchSensorNode;",
+      `FImportNamedNodes: ${className}_StrNodeMap;`,
+      "FImportTouchSensors: array of TTouchSensorNode;",
+      "FImportTouchJointIdx: array of Integer;"
+    );
+    ctorLines.push(
+      "FFoundHumanoid := nil;",
+      "FEnumJoints := nil;",
+      "FEnumSensors := nil;",
+      "FImportNamedNodes := nil;",
+      "FImportTouchSensors := nil;",
+      "FImportTouchJointIdx := nil;"
+    );
+    detachLines.unshift("JsDetachImportSensorHandlers;");
+    dtorLines.push(
+      "SetLength(FEnumJoints, 0);",
+      "SetLength(FEnumSensors, 0);",
+      "SetLength(FImportNamedNodes, 0);",
+      "SetLength(FImportTouchSensors, 0);",
+      "SetLength(FImportTouchJointIdx, 0);"
+    );
+  }
   const flushLines = [];
   const methodDecls = [];
   const methodImpls = [];
@@ -8092,7 +8136,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
             "  {$if not defined(ANDROID) and not defined(IOS) and not defined(CASTLE_IOS) and not defined(WASM)}",
             "  if (Application <> nil) and (Application.MainWindow <> nil) then",
             "  begin",
-            "    if not Application.MainWindow.FileDialog('Open X3D File', _openUrl, True, '*X3D Files (*.x3d;*.xml)|*.x3d;*.xml|All Files (*)|*') then",
+            "    if not Application.MainWindow.FileDialog('Open X3D File', _openUrl, True, '*X3D Files (*.x3d;*.xml;*.x3dv;*.wrl)|*.x3d;*.xml;*.x3dv;*.wrl|All Files (*)|*') then",
             "      Exit;",
             "  end;",
             "  {$endif}",
@@ -8102,18 +8146,533 @@ function transpileECMAScriptToPascal(source, options = {}) {
             "      FOnApplyImport(Self, '', 'HAnimHumanoid.x3d');",
             "    Exit;",
             "  end;",
-            "  _loadedText := FileToString(_openUrl);",
+            "  _loadedText := '';",
+            "  try",
+            "    _loadedText := FileToString(_openUrl);",
+            "  except",
+            "    _loadedText := '';",
+            "  end;",
             "  _fileName := UriToFilenameSafe(_openUrl);",
             "  if _fileName <> '' then",
             "    _fileName := ExtractFileName(_fileName)",
             "  else",
             "    _fileName := ExtractFileName(_openUrl);",
-            "  if Assigned(FOnApplyImport) then",
-            "    FOnApplyImport(Self, _loadedText, _fileName)" + (hasApplyImport ? "" : ";"),
+            "  FImportUrl := _openUrl;",
+            "  try",
+            "    if Assigned(FOnApplyImport) then",
+            "      FOnApplyImport(Self, _loadedText, _fileName)" + (hasApplyImport ? "" : ";"),
             ...hasApplyImport ? [
-              "  else",
-              "    ApplyImport(_loadedText, _fileName, Time);"
-            ] : []
+              "    else",
+              "      ApplyImport(_loadedText, _fileName, Time);"
+            ] : [],
+            "  finally",
+            "    FImportUrl := '';",
+            "  end;"
+          );
+        } else if (fnName === "applyImport" && hasHumanoidReplace) {
+          const pText = sanitizeId(fn.params[0] || "text");
+          const pFname = sanitizeId(fn.params[1] || "fname");
+          const hasSetIO = functions.has("setIO");
+          const hasClearSel = functions.has("clearSel");
+          const hasClearSayTimer = functions.has("clearSayTimer");
+          const hasEulerOf = functions.has("eulerOf");
+          const hasGetT = functions.has("getT");
+          const hasSyncT = functions.has("syncT");
+          const hasSelect = functions.has("select");
+          const hasShowLabel = functions.has("showLabel");
+          const hasJoints = fieldMap.has("joints");
+          const hasMats = fieldMap.has("mats");
+          const hasLmats = fieldMap.has("lmats");
+          const hasJxf = fieldMap.has("jxf");
+          const hasLcoords = fieldMap.has("lcoords");
+          const hasNames = scriptGlobals.has("names");
+          const hasParentName = scriptGlobals.has("parentName");
+          const hasParentOf = scriptGlobals.has("parentOf");
+          const hasFirstChild = scriptGlobals.has("firstChild");
+          const hasNKids = scriptGlobals.has("nKids");
+          const hasPrevSib = scriptGlobals.has("prevSib");
+          const hasNextSib = scriptGlobals.has("nextSib");
+          const hasSide = scriptGlobals.has("side");
+          const hasDepthOf = scriptGlobals.has("depthOf");
+          const hasAng = scriptGlobals.has("ang");
+          const hasLnames = scriptGlobals.has("lnames");
+          const hasLmatOf = scriptGlobals.has("lmatOf");
+          const hasLcStart = scriptGlobals.has("lcStart");
+          const hasSel = scriptGlobals.has("sel");
+          const hasHoverJ = scriptGlobals.has("hoverJ");
+          const hasActiveIn = scriptGlobals.has("activeIn");
+          const hasTypedBuf = scriptGlobals.has("typedBuf");
+          const hasActiveT = scriptGlobals.has("activeT");
+          const hasTypedBufT = scriptGlobals.has("typedBufT");
+          const hasOrigT = scriptGlobals.has("origT");
+          const namesTarget = hasNames ? "Fnames" : "_jointNames";
+          const emitIO = (msgExpr) => hasSetIO ? [`    SetIO(${msgExpr}, Time);`] : [];
+          bodyLines.length = 0;
+          localVarLines.length = 0;
+          nestedLines.length = 0;
+          localVarLines.push(
+            "  _root: TX3DRootNode;",
+            "  _newHumanoid: THAnimHumanoidNode;",
+            "  _oldHumanoid, _ch, _matNode, _lmatNode, _jxfNode, _lcNode: TX3DNode;",
+            "  _mem: TStringStream;",
+            "  _mime, _ext, _baseUrl, _trimText, _prevSelName, _jName, _tsName: String;",
+            "  _pfList: array of TX3DField;",
+            "  _pf: TX3DField;",
+            "  _mf: TMFNode;",
+            "  _snap: array of TX3DNode;",
+            "  _foe: TX3DFieldOrEvent;",
+            "  _lastChild, _localParentOf, _localNKids: array of Int32;",
+            "  _i, _j, _k, _n, _p, _d, _m, _pIdx, _sIdx, _newSelIdx, _tsIdx, _totalLines, _linePos: Integer;",
+            "  _rot4: TVector4;",
+            `  _rotArr: ${mfDeclTypeMap["array of Single"]};`,
+            "  _newTs: TTouchSensorNode;",
+            "  _hasSegTs: Boolean;"
+          );
+          if (!hasNames) {
+            localVarLines.push(`  _jointNames: ${mfDeclTypeMap["array of String"]};`);
+          }
+          nestedLines.push(
+            "  function FindParentJointIdx(const ANode: TX3DNode; const ADepth: Integer): Integer;",
+            "  var",
+            "    _pi, _ji, _r: Integer;",
+            "    _pn: TX3DNode;",
+            "  begin",
+            "    Result := -1;",
+            "    if (ANode = nil) or (ADepth > 64) then Exit;",
+            "    for _pi := 0 to ANode.ParentFieldsCount - 1 do",
+            "    begin",
+            "      _pn := ANode.ParentFieldsNode[_pi];",
+            "      if (_pn = nil) or (_pn = _newHumanoid) or (_pn is THAnimHumanoidNode) then Continue;",
+            "      if _pn is THAnimJointNode then",
+            "      begin",
+            "        for _ji := 0 to High(FEnumJoints) do",
+            "          if FEnumJoints[_ji] = THAnimJointNode(_pn) then",
+            "          begin",
+            "            Result := _ji;",
+            "            Exit;",
+            "          end;",
+            "      end;",
+            "      _r := FindParentJointIdx(_pn, ADepth + 1);",
+            "      if _r >= 0 then",
+            "      begin",
+            "        Result := _r;",
+            "        Exit;",
+            "      end;",
+            "    end;",
+            "  end;",
+            "",
+            "  procedure SyncScriptMF(const AFieldName: String; const ANodes: array of TX3DNode);",
+            "  var",
+            "    _f: TX3DFieldOrEvent;",
+            "    _mfField: TMFNode;",
+            "    _idx: Integer;",
+            "  begin",
+            "    if FScriptNode = nil then Exit;",
+            "    _f := FScriptNode.FieldOrEvent(AFieldName);",
+            "    if _f is TMFNode then",
+            "    begin",
+            "      _mfField := TMFNode(_f);",
+            "      _mfField.Clear;",
+            "      for _idx := 0 to High(ANodes) do",
+            "        if ANodes[_idx] <> nil then",
+            "          _mfField.Add(ANodes[_idx]);",
+            "    end;",
+            "  end;"
+          );
+          bodyLines.push(
+            `  if (SysUtils.Trim(${pText}) = '') and (FImportUrl = '') then`,
+            "  begin",
+            ...emitIO(`'import failed: empty input for ' + ${pFname}`),
+            "    Exit;",
+            "  end;",
+            "  _root := nil;",
+            "  try",
+            "    if FImportUrl <> '' then",
+            "      _root := LoadNode(FImportUrl)",
+            "    else",
+            "    begin",
+            `      _ext := LowerCase(ExtractFileExt(${pFname}));`,
+            `      _trimText := SysUtils.Trim(${pText});`,
+            "      if (_ext = '.x3dv') or (Pos('#X3D', _trimText) = 1) then",
+            "        _mime := 'model/x3d+vrml'",
+            "      else if (_ext = '.wrl') or (Pos('#VRML', _trimText) = 1) then",
+            "        _mime := 'model/vrml'",
+            "      else if (_ext = '.x3dj') or (_ext = '.json') then",
+            "        _mime := 'model/x3d+json'",
+            "      else",
+            "        _mime := 'model/x3d+xml';",
+            `      _baseUrl := ${pFname};`,
+            `      _mem := TStringStream.Create(${pText});`,
+            "      try",
+            "        _root := LoadNode(_mem, _baseUrl, _mime);",
+            "      finally",
+            "        FreeAndNil(_mem);",
+            "      end;",
+            "    end;",
+            "  except",
+            "    on E: Exception do",
+            "    begin",
+            "      FreeAndNil(_root);",
+            ...emitIO("'import failed: ' + E.Message"),
+            "      Exit;",
+            "    end;",
+            "  end;",
+            "  if _root = nil then",
+            "  begin",
+            ...emitIO(`'import failed: could not load ' + ${pFname}`),
+            "    Exit;",
+            "  end;",
+            "  FFoundHumanoid := nil;",
+            "  _root.EnumerateNodes(THAnimHumanoidNode, {$ifdef FPC}@{$endif}JsEnumHumanoidCb, False);",
+            "  if FFoundHumanoid = nil then",
+            "  begin",
+            "    FreeAndNil(_root);",
+            ...emitIO(`'import: no HAnimHumanoid found in ' + ${pFname}`),
+            "    Exit;",
+            "  end;",
+            "  _newHumanoid := FFoundHumanoid.DeepCopy as THAnimHumanoidNode;",
+            "  FFoundHumanoid := nil;",
+            "  FreeAndNil(_root);",
+            "  _newHumanoid.FixJoints;",
+            "  SetLength(FEnumJoints, 0);",
+            "  for _k := 0 to _newHumanoid.FdSkeleton.Count - 1 do",
+            "    if _newHumanoid.FdSkeleton[_k] <> nil then",
+            "      _newHumanoid.FdSkeleton[_k].EnumerateNodes(THAnimJointNode, {$ifdef FPC}@{$endif}JsEnumJointCb, False);",
+            "  _newHumanoid.EnumerateNodes(THAnimJointNode, {$ifdef FPC}@{$endif}JsEnumJointCb, False);",
+            "  _n := Length(FEnumJoints);",
+            "  if _n = 0 then",
+            "  begin",
+            "    FreeAndNil(_newHumanoid);",
+            ...emitIO(`'import: HAnimHumanoid has no HAnimJoint nodes in ' + ${pFname}`),
+            "    Exit;",
+            "  end;",
+            "  _prevSelName := '';",
+            ...hasSel && hasNames ? [
+              "  if (Fsel >= 0) and (Fsel < Length(Fnames)) then",
+              "    _prevSelName := Fnames[Fsel];"
+            ] : [],
+            ...hasClearSayTimer ? ["  ClearSayTimer(Time);"] : [],
+            ...hasHoverJ ? ["  FhoverJ := -1;"] : [],
+            ...hasActiveIn ? ["  FactiveIn := -1;"] : [],
+            ...hasTypedBuf ? ["  FtypedBuf := '';"] : [],
+            ...hasActiveT ? ["  FactiveT := -1;"] : [],
+            ...hasTypedBufT ? ["  FtypedBufT := '';"] : [],
+            ...hasClearSel && hasSel ? [
+              "  if Fsel >= 0 then",
+              "    ClearSel(Time);"
+            ] : hasClearSel ? [
+              "  ClearSel(Time);"
+            ] : [],
+            "  JsDetachImportSensorHandlers;",
+            "  _oldHumanoid := Fhumanoid;",
+            "  if (_oldHumanoid = nil) and (FScene <> nil) and (FScene.RootNode <> nil) then",
+            "  begin",
+            "    FFoundHumanoid := nil;",
+            "    FScene.RootNode.EnumerateNodes(THAnimHumanoidNode, {$ifdef FPC}@{$endif}JsEnumHumanoidCb, False);",
+            "    _oldHumanoid := FFoundHumanoid;",
+            "    FFoundHumanoid := nil;",
+            "  end;",
+            "  if (FScene = nil) and (_oldHumanoid <> nil) and (_oldHumanoid.Scene is TCastleSceneCore) then",
+            "    FScene := TCastleSceneCore(_oldHumanoid.Scene);",
+            "  if _oldHumanoid <> nil then",
+            "  begin",
+            "    _oldHumanoid.KeepExistingBegin;",
+            "    SetLength(_pfList, _oldHumanoid.ParentFieldsCount);",
+            "    for _pIdx := 0 to _oldHumanoid.ParentFieldsCount - 1 do",
+            "      _pfList[_pIdx] := _oldHumanoid.ParentFields[_pIdx];",
+            "    for _pIdx := 0 to High(_pfList) do",
+            "    begin",
+            "      _pf := _pfList[_pIdx];",
+            "      if _pf = nil then Continue;",
+            "      if _pf is TSFNode then",
+            "        TSFNode(_pf).Value := _newHumanoid",
+            "      else if _pf is TMFNode then",
+            "      begin",
+            "        _mf := TMFNode(_pf);",
+            "        SetLength(_snap, _mf.Count);",
+            "        for _sIdx := 0 to _mf.Count - 1 do",
+            "        begin",
+            "          _snap[_sIdx] := _mf[_sIdx];",
+            "          if _snap[_sIdx] <> nil then",
+            "            _snap[_sIdx].KeepExistingBegin;",
+            "        end;",
+            "        _mf.Clear;",
+            "        for _sIdx := 0 to High(_snap) do",
+            "        begin",
+            "          if _snap[_sIdx] = _oldHumanoid then",
+            "            _mf.Add(_newHumanoid)",
+            "          else",
+            "            _mf.Add(_snap[_sIdx]);",
+            "        end;",
+            "        for _sIdx := 0 to High(_snap) do",
+            "          if _snap[_sIdx] <> nil then",
+            "            _snap[_sIdx].KeepExistingEnd;",
+            "        SetLength(_snap, 0);",
+            "      end;",
+            "    end;",
+            "    SetLength(_pfList, 0);",
+            "  end",
+            "  else if (FScene <> nil) and (FScene.RootNode <> nil) then",
+            "    FScene.RootNode.AddChildren(_newHumanoid);",
+            "  Fhumanoid := _newHumanoid;",
+            "  if FScriptNode <> nil then",
+            "  begin",
+            "    _foe := FScriptNode.FieldOrEvent('humanoid');",
+            "    if _foe is TSFNode then",
+            "      TSFNode(_foe).Value := _newHumanoid;",
+            "  end;",
+            "  SetLength(FImportNamedNodes, 0);",
+            "  _newHumanoid.EnumerateNodes(TX3DNode, {$ifdef FPC}@{$endif}JsEnumNamedNodeCb, False);",
+            ...hasJoints ? [
+              "  SetLength(Fjoints, _n);",
+              "  for _i := 0 to _n - 1 do",
+              "    Fjoints[_i] := FEnumJoints[_i];"
+            ] : [],
+            `  SetLength(${namesTarget}, _n);`,
+            "  for _i := 0 to _n - 1 do",
+            "  begin",
+            "    _jName := SysUtils.Trim(GetNodeString(FEnumJoints[_i], 'name'));",
+            "    if _jName = '' then",
+            "      _jName := FEnumJoints[_i].X3DName;",
+            "    if _jName = '' then",
+            "      _jName := 'joint_' + IntToStr(_i);",
+            `    ${namesTarget}[_i] := _jName;`,
+            "  end;",
+            "  SetLength(_localParentOf, _n);",
+            "  SetLength(_localNKids, _n);",
+            "  SetLength(_lastChild, _n);",
+            ...hasParentOf ? ["  SetLength(FparentOf, _n);"] : [],
+            ...hasParentName ? ["  SetLength(FparentName, _n);"] : [],
+            ...hasSide ? ["  SetLength(Fside, _n);"] : [],
+            ...hasFirstChild ? ["  SetLength(FfirstChild, _n);"] : [],
+            ...hasNKids ? ["  SetLength(FnKids, _n);"] : [],
+            ...hasPrevSib ? ["  SetLength(FprevSib, _n);"] : [],
+            ...hasNextSib ? ["  SetLength(FnextSib, _n);"] : [],
+            "  for _i := 0 to _n - 1 do",
+            "  begin",
+            "    _localNKids[_i] := 0;",
+            "    _lastChild[_i] := -1;",
+            ...hasFirstChild ? ["    FfirstChild[_i] := -1;"] : [],
+            ...hasNKids ? ["    FnKids[_i] := 0;"] : [],
+            ...hasPrevSib ? ["    FprevSib[_i] := -1;"] : [],
+            ...hasNextSib ? ["    FnextSib[_i] := -1;"] : [],
+            "    _p := FindParentJointIdx(FEnumJoints[_i], 0);",
+            "    if _p = _i then _p := -1;",
+            "    _localParentOf[_i] := _p;",
+            ...hasParentOf ? ["    FparentOf[_i] := _p;"] : [],
+            ...hasParentName ? [
+              "    if _p >= 0 then",
+              `      FparentName[_i] := ${namesTarget}[_p]`,
+              "    else",
+              "      FparentName[_i] := '';"
+            ] : [],
+            ...hasSide ? [
+              `    if Pos('l_', ${namesTarget}[_i]) = 1 then`,
+              "      Fside[_i] := 0",
+              `    else if Pos('r_', ${namesTarget}[_i]) = 1 then`,
+              "      Fside[_i] := 1",
+              "    else",
+              "      Fside[_i] := 2;"
+            ] : [],
+            "  end;",
+            "  for _i := 0 to _n - 1 do",
+            "  begin",
+            "    _p := _localParentOf[_i];",
+            "    if _p >= 0 then",
+            "    begin",
+            "      Inc(_localNKids[_p]);",
+            ...hasNKids ? ["      FnKids[_p] := _localNKids[_p];"] : [],
+            "      if _lastChild[_p] < 0 then",
+            "      begin",
+            ...hasFirstChild ? ["        FfirstChild[_p] := _i;"] : [],
+            "      end",
+            "      else",
+            "      begin",
+            ...hasNextSib ? ["        FnextSib[_lastChild[_p]] := _i;"] : [],
+            ...hasPrevSib ? ["        FprevSib[_i] := _lastChild[_p];"] : [],
+            "      end;",
+            "      _lastChild[_p] := _i;",
+            "    end;",
+            "  end;",
+            "  SetLength(_lastChild, 0);",
+            ...hasDepthOf ? [
+              "  SetLength(FdepthOf, _n);",
+              "  for _i := 0 to _n - 1 do",
+              "  begin",
+              "    _d := 0;",
+              "    _p := _localParentOf[_i];",
+              "    while (_p >= 0) and (_d < _n) do",
+              "    begin",
+              "      Inc(_d);",
+              "      _p := _localParentOf[_p];",
+              "    end;",
+              "    FdepthOf[_i] := _d;",
+              "  end;"
+            ] : [],
+            "  SetLength(_localParentOf, 0);",
+            ...hasAng && hasEulerOf ? [
+              "  SetLength(Fang, _n);",
+              "  SetLength(_rotArr, 4);",
+              "  for _i := 0 to _n - 1 do",
+              "  begin",
+              "    _rot4 := GetNodeVec4(FEnumJoints[_i], 'rotation');",
+              "    _rotArr[0] := _rot4.X;",
+              "    _rotArr[1] := _rot4.Y;",
+              "    _rotArr[2] := _rot4.Z;",
+              "    _rotArr[3] := _rot4.W;",
+              "    Fang[_i] := EulerOf(_rotArr, Time);",
+              "  end;"
+            ] : hasAng ? [
+              "  SetLength(Fang, _n);",
+              "  for _i := 0 to _n - 1 do",
+              "  begin",
+              "    SetLength(Fang[_i], 3);",
+              "    Fang[_i][0] := 0; Fang[_i][1] := 0; Fang[_i][2] := 0;",
+              "  end;"
+            ] : [],
+            ...hasMats ? ["  SetLength(Fmats, _n);"] : [],
+            ...hasLmats ? ["  SetLength(Flmats, _n);"] : [],
+            ...hasLnames ? ["  SetLength(Flnames, _n);"] : [],
+            ...hasLmatOf ? ["  SetLength(FlmatOf, 0);"] : [],
+            ...hasJxf ? ["  SetLength(Fjxf, _n);"] : [],
+            ...hasMats || hasLmats || hasLnames || hasLmatOf || hasJxf ? [
+              "  for _i := 0 to _n - 1 do",
+              "  begin",
+              ...hasMats ? [
+                `    _matNode := JsStrNodeMapGet(FImportNamedNodes, 'm_' + ${namesTarget}[_i]);`,
+                "    Fmats[_i] := _matNode;"
+              ] : [],
+              ...hasLmats || hasLmatOf ? [
+                `    _lmatNode := JsStrNodeMapGet(FImportNamedNodes, 'lm_' + ${namesTarget}[_i]);`,
+                ...hasLmats ? ["    Flmats[_i] := _lmatNode;"] : [],
+                ...hasLnames ? [`    Flnames[_i] := ${namesTarget}[_i];`] : [],
+                ...hasLmatOf ? [`    JsStrNodeMapSet(FlmatOf, ${namesTarget}[_i], _lmatNode);`] : []
+              ] : hasLnames ? [
+                `    Flnames[_i] := ${namesTarget}[_i];`
+              ] : [],
+              ...hasJxf ? [
+                `    _jxfNode := JsStrNodeMapGet(FImportNamedNodes, 'jx_' + ${namesTarget}[_i]);`,
+                "    Fjxf[_i] := _jxfNode;"
+              ] : [],
+              "  end;"
+            ] : [],
+            ...hasLcStart ? ["  FlcStart := nil;"] : [],
+            ...hasLcoords ? [
+              "  _totalLines := 0;",
+              "  for _i := 0 to _n - 1 do",
+              "    if _localNKids[_i] > 1 then",
+              "      Inc(_totalLines, _localNKids[_i])",
+              "    else",
+              "      Inc(_totalLines);",
+              "  SetLength(Flcoords, _totalLines);",
+              "  _linePos := 0;",
+              "  for _i := 0 to _n - 1 do",
+              "  begin",
+              "    _k := _localNKids[_i];",
+              "    if _k < 1 then _k := 1;",
+              "    for _m := 0 to _k - 1 do",
+              "    begin",
+              `      _lcNode := JsStrNodeMapGet(FImportNamedNodes, 'lc_' + ${namesTarget}[_i] + '_' + IntToStr(_m));`,
+              "      Flcoords[_linePos] := _lcNode;",
+              "      Inc(_linePos);",
+              "    end;",
+              "  end;"
+            ] : [],
+            "  SetLength(_localNKids, 0);",
+            ...hasJoints ? ["  SyncScriptMF('joints', Fjoints);"] : [],
+            ...hasMats ? ["  SyncScriptMF('mats', Fmats);"] : [],
+            ...hasLmats ? ["  SyncScriptMF('lmats', Flmats);"] : [],
+            ...hasJxf ? ["  SyncScriptMF('jxf', Fjxf);"] : [],
+            ...hasLcoords ? ["  SyncScriptMF('lcoords', Flcoords);"] : [],
+            "  SetLength(FEnumSensors, 0);",
+            "  _newHumanoid.EnumerateNodes(TTouchSensorNode, {$ifdef FPC}@{$endif}JsEnumTouchSensorCb, False);",
+            "  for _sIdx := 0 to High(FEnumSensors) do",
+            "  begin",
+            "    _j := FindParentJointIdx(FEnumSensors[_sIdx], 0);",
+            "    if (_j < 0) and (Pos('ts_', FEnumSensors[_sIdx].X3DName) = 1) then",
+            "    begin",
+            "      _tsName := Copy(FEnumSensors[_sIdx].X3DName, 4, Length(FEnumSensors[_sIdx].X3DName) - 3);",
+            `      _j := JsArrayIndexOf(${namesTarget}, _tsName);`,
+            "    end;",
+            "    if _j >= 0 then",
+            "    begin",
+            "      _tsIdx := Length(FImportTouchSensors);",
+            "      SetLength(FImportTouchSensors, _tsIdx + 1);",
+            "      SetLength(FImportTouchJointIdx, _tsIdx + 1);",
+            "      FImportTouchSensors[_tsIdx] := FEnumSensors[_sIdx];",
+            "      FImportTouchJointIdx[_tsIdx] := _j;",
+            "      if FEnumSensors[_sIdx].EventTouchTime <> nil then",
+            "        FEnumSensors[_sIdx].EventTouchTime.AddNotification({$ifdef FPC}@{$endif}JsOnImportTouchTime);",
+            "      if FEnumSensors[_sIdx].EventIsOver <> nil then",
+            "        FEnumSensors[_sIdx].EventIsOver.AddNotification({$ifdef FPC}@{$endif}JsOnImportTouchIsOver);",
+            "    end;",
+            "  end;",
+            "  if Length(FImportTouchSensors) = 0 then",
+            "  begin",
+            "    for _i := 0 to _n - 1 do",
+            "    begin",
+            "      for _k := 0 to FEnumJoints[_i].FdChildren.Count - 1 do",
+            "      begin",
+            "        _ch := FEnumJoints[_i].FdChildren[_k];",
+            "        if _ch is THAnimSegmentNode then",
+            "        begin",
+            "          _hasSegTs := False;",
+            "          for _m := 0 to THAnimSegmentNode(_ch).FdChildren.Count - 1 do",
+            "            if THAnimSegmentNode(_ch).FdChildren[_m] is TTouchSensorNode then",
+            "            begin",
+            "              _hasSegTs := True;",
+            "              Break;",
+            "            end;",
+            "          if not _hasSegTs then",
+            "          begin",
+            "            _newTs := TTouchSensorNode.Create;",
+            `            _newTs.X3DName := 'ts_' + ${namesTarget}[_i];`,
+            "            THAnimSegmentNode(_ch).FdChildren.Add(_newTs);",
+            "            _tsIdx := Length(FImportTouchSensors);",
+            "            SetLength(FImportTouchSensors, _tsIdx + 1);",
+            "            SetLength(FImportTouchJointIdx, _tsIdx + 1);",
+            "            FImportTouchSensors[_tsIdx] := _newTs;",
+            "            FImportTouchJointIdx[_tsIdx] := _i;",
+            "            if _newTs.EventTouchTime <> nil then",
+            "              _newTs.EventTouchTime.AddNotification({$ifdef FPC}@{$endif}JsOnImportTouchTime);",
+            "            if _newTs.EventIsOver <> nil then",
+            "              _newTs.EventIsOver.AddNotification({$ifdef FPC}@{$endif}JsOnImportTouchIsOver);",
+            "          end;",
+            "        end;",
+            "      end;",
+            "    end;",
+            "  end;",
+            "  SetLength(FEnumSensors, 0);",
+            "  SetLength(FEnumJoints, 0);",
+            "  SetLength(FImportNamedNodes, 0);",
+            "  if FScene <> nil then",
+            "    FScene.ChangedAll;",
+            "  if _oldHumanoid <> nil then",
+            "  begin",
+            "    _oldHumanoid.KeepExistingEnd;",
+            "    FreeIfUnusedAndNil(_oldHumanoid);",
+            "  end;",
+            ...hasOrigT && hasGetT ? ["  ForigT := GetT(Time);"] : [],
+            ...hasSyncT ? ["  SyncT(Time);"] : [],
+            ...hasSelect ? [
+              "  if _prevSelName <> '' then",
+              "  begin",
+              `    _newSelIdx := JsArrayIndexOf(${namesTarget}, _prevSelName);`,
+              "    if _newSelIdx >= 0 then",
+              "      Select(_newSelIdx, Time)",
+              ...hasShowLabel ? [
+                "    else",
+                "      ShowLabel(Time);"
+              ] : [";"],
+              "  end" + (hasShowLabel ? "" : ";"),
+              ...hasShowLabel ? [
+                "  else",
+                "    ShowLabel(Time);"
+              ] : []
+            ] : hasShowLabel ? [
+              "  ShowLabel(Time);"
+            ] : [],
+            ...emitIO(`'replaced humanoid (' + IntToStr(_n) + ' joints) from ' + ${pFname}`)
           );
         } else if (fnName === "a11yInit") {
           bodyLines.length = 0;
@@ -8171,6 +8730,109 @@ function transpileECMAScriptToPascal(source, options = {}) {
   const helperImpls = [];
   helperDecls.push(...audioBundle.methodDecls);
   helperImpls.push(...audioBundle.methodImpls);
+  if (hasHumanoidReplace) {
+    helperDecls.push(
+      "procedure JsEnumHumanoidCb(Node: TX3DNode);",
+      "procedure JsEnumJointCb(Node: TX3DNode);",
+      "procedure JsEnumNamedNodeCb(Node: TX3DNode);",
+      "procedure JsEnumTouchSensorCb(Node: TX3DNode);",
+      "procedure JsDetachImportSensorHandlers;",
+      "procedure JsOnImportTouchTime(const Event: TX3DEvent; const Value: TX3DField; const Time: TX3DTime);",
+      "procedure JsOnImportTouchIsOver(const Event: TX3DEvent; const Value: TX3DField; const Time: TX3DTime);"
+    );
+    helperImpls.push(
+      `procedure ${className}.JsEnumHumanoidCb(Node: TX3DNode);`,
+      "begin",
+      "  if (FFoundHumanoid = nil) and (Node is THAnimHumanoidNode) then",
+      "    FFoundHumanoid := THAnimHumanoidNode(Node);",
+      "end;",
+      "",
+      `procedure ${className}.JsEnumJointCb(Node: TX3DNode);`,
+      "var",
+      "  _i, _n: Integer;",
+      "begin",
+      "  if not (Node is THAnimJointNode) then Exit;",
+      "  for _i := 0 to High(FEnumJoints) do",
+      "    if FEnumJoints[_i] = THAnimJointNode(Node) then Exit;",
+      "  _n := Length(FEnumJoints);",
+      "  SetLength(FEnumJoints, _n + 1);",
+      "  FEnumJoints[_n] := THAnimJointNode(Node);",
+      "end;",
+      "",
+      `procedure ${className}.JsEnumNamedNodeCb(Node: TX3DNode);`,
+      "begin",
+      "  if (Node <> nil) and (Node.X3DName <> '') then",
+      "    JsStrNodeMapSet(FImportNamedNodes, Node.X3DName, Node);",
+      "end;",
+      "",
+      `procedure ${className}.JsEnumTouchSensorCb(Node: TX3DNode);`,
+      "var",
+      "  _i, _n: Integer;",
+      "begin",
+      "  if not (Node is TTouchSensorNode) then Exit;",
+      "  for _i := 0 to High(FEnumSensors) do",
+      "    if FEnumSensors[_i] = TTouchSensorNode(Node) then Exit;",
+      "  _n := Length(FEnumSensors);",
+      "  SetLength(FEnumSensors, _n + 1);",
+      "  FEnumSensors[_n] := TTouchSensorNode(Node);",
+      "end;",
+      "",
+      `procedure ${className}.JsDetachImportSensorHandlers;`,
+      "var",
+      "  _i: Integer;",
+      "begin",
+      "  for _i := 0 to High(FImportTouchSensors) do",
+      "  begin",
+      "    if FImportTouchSensors[_i] <> nil then",
+      "    begin",
+      "      if FImportTouchSensors[_i].EventTouchTime <> nil then",
+      "        FImportTouchSensors[_i].EventTouchTime.RemoveNotification({$ifdef FPC}@{$endif}JsOnImportTouchTime);",
+      "      if FImportTouchSensors[_i].EventIsOver <> nil then",
+      "        FImportTouchSensors[_i].EventIsOver.RemoveNotification({$ifdef FPC}@{$endif}JsOnImportTouchIsOver);",
+      "    end;",
+      "  end;",
+      "  SetLength(FImportTouchSensors, 0);",
+      "  SetLength(FImportTouchJointIdx, 0);",
+      "end;",
+      "",
+      `procedure ${className}.JsOnImportTouchTime(const Event: TX3DEvent; const Value: TX3DField; const Time: TX3DTime);`,
+      "var",
+      "  _i: Integer;",
+      "begin",
+      "  if Event = nil then Exit;",
+      "  for _i := 0 to High(FImportTouchSensors) do",
+      "  begin",
+      "    if FImportTouchSensors[_i] = Event.ParentNode then",
+      "    begin",
+      "      try",
+      ...functions.has("toggle") ? ["        Toggle(FImportTouchJointIdx[_i], Time);"] : [],
+      "      except",
+      "      end;",
+      "      Exit;",
+      "    end;",
+      "  end;",
+      "end;",
+      "",
+      `procedure ${className}.JsOnImportTouchIsOver(const Event: TX3DEvent; const Value: TX3DField; const Time: TX3DTime);`,
+      "var",
+      "  _i: Integer;",
+      "begin",
+      "  if (Event = nil) or not (Value is TSFBool) then Exit;",
+      "  for _i := 0 to High(FImportTouchSensors) do",
+      "  begin",
+      "    if FImportTouchSensors[_i] = Event.ParentNode then",
+      "    begin",
+      "      try",
+      ...functions.has("overJoint") ? ["        OverJoint(FImportTouchJointIdx[_i], TSFBool(Value).Value, Time);"] : [],
+      "      except",
+      "      end;",
+      "      Exit;",
+      "    end;",
+      "  end;",
+      "end;",
+      ""
+    );
+  }
   for (const helperName of usedSendHelpers) {
     const def = sendHelperDefs[helperName];
     if (def) {
@@ -8231,8 +8893,14 @@ function transpileECMAScriptToPascal(source, options = {}) {
       );
     }
   }
+  const needsSceneField = usesSceneNames || hasHumanoidReplace;
+  if (needsSceneField) {
+    classFields.push("FScene: TCastleSceneCore;");
+    ctorLines.push("FScene := nil;");
+    detachLines.push("FScene := nil;");
+  }
   if (usesSceneNames) {
-    classFields.push("FScene: TCastleSceneCore;", "FNamedKeys: array of String;", "FNamedNodes: array of TX3DNode;");
+    classFields.push("FNamedKeys: array of String;", "FNamedNodes: array of TX3DNode;");
   }
   if (Array.from(usedSendHelpers).some((h) => h.startsWith("JsDom"))) usesDom = true;
   let inputDecls = [];
@@ -8506,6 +9174,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
     `class function ${className}.CreateForNode(const AScriptNode: TScriptNode; const AHandlerPrefix: String): ${className};`,
     "begin",
     `  Result := ${className}.Create(${nodeLookupArgs.join(", ")});`,
+    "  Result.FScriptNode := AScriptNode;",
     "end;",
     "",
     `destructor ${className}.Destroy;`,
@@ -8531,13 +9200,13 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "begin",
     "  if Scene <> nil then",
     "    Scene.ListenPressRelease := True;",
-    ...usesSceneNames ? ["  FScene := Scene;"] : [],
+    ...needsSceneField ? ["  FScene := Scene;"] : [],
     ...registerLines,
     "end;",
     "",
     ...methodImpls
   ].join("\n");
-  const usesX3DLoad = usedSendHelpers.has("NodeToXmlString");
+  const usesX3DLoad = usedSendHelpers.has("NodeToXmlString") || hasHumanoidReplace;
   const usesFileDialogs = functions.has("saveText") || functions.has("importNow");
   const implUnitParts = [];
   if (usesX3DLoad) implUnitParts.push("X3DLoad");
