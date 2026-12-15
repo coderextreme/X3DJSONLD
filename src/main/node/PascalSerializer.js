@@ -26,6 +26,8 @@ export default function PascalSerializer() {
 	this.usesPrototypes = false;
 	this.usesExternalPrototypes = false;
 	this.enableCompiledECMAScript = true;
+	this.hanimHumanoids = [];
+	this.usesLinePickGeometry = false;
 	// Names of generated units whose PROTOs may stand in for EXTERNPROTOs (see findExternProtoLink).
 	// Example: ["ArtDecoPrototypes"]. Env X3D_EXTERN_PROTO_UNITS (comma separated) is also honoured.
 	this.externProtoUnits = [];
@@ -335,6 +337,8 @@ PascalSerializer.prototype = {
 		this.usesMatrix4 = false;
 		this.usesMatrix4Double = false;
 		this.usesPrototypes = false;
+		this.hanimHumanoids = [];
+		this.usesLinePickGeometry = false;
 
 		const collectAllProtoFieldTypes = (node, out = {}) => {
 			if (!node || node.nodeType !== 1) return out;
@@ -436,6 +440,9 @@ PascalSerializer.prototype = {
 			if (usesDomScripts) implUses.push("XMLRead", "XMLWrite", "CastleXmlUtils", "CastleStringUtils");
 		} else if (hasExtrusionHelper) {
 			implUses.push("X3DTime");
+		}
+		if (this.usesLinePickGeometry && !implUses.includes("Math")) {
+			implUses.push("Math");
 		}
 		if (this.usesShaderParts) {
 			implUses.push("CastleRenderOptions");
@@ -660,6 +667,140 @@ PascalSerializer.prototype = {
 			str += "end;\n\n";
 		}
 
+		if (this.usesLinePickGeometry) {
+			str += [
+				"procedure AddLinePickGeometry(const AParent: TX3DNode; const AGeometry: TX3DNode);",
+				"var",
+				"  CoordNode: TCoordinateNode;",
+				"  Pts: TMFVec3f;",
+				"  VC, CoordIdx: TMFInt32;",
+				"  PtIdx, Seg, Cnt, S, Idx1, Idx2, I: Integer;",
+				"  ParentGroup: TAbstractGroupingNode;",
+				"",
+				"  procedure AddProxyCylinder(const Pt1, Pt2: TVector3);",
+				"  var",
+				"    D, M, RAxis: TVector3;",
+				"    L, ALen, CA, RAng: Single;",
+				"    R: TVector4;",
+				"    TN: TTransformNode;",
+				"    SN: TShapeNode;",
+				"    CN: TCylinderNode;",
+				"    AN: TAppearanceNode;",
+				"    MN: TMaterialNode;",
+				"  begin",
+				"    D := Pt2 - Pt1;",
+				"    L := Sqrt(Sqr(D.X) + Sqr(D.Y) + Sqr(D.Z));",
+				"    if L < 0.0001 then Exit;",
+				"    D := Vector3(D.X / L, D.Y / L, D.Z / L);",
+				"    M := Vector3((Pt1.X + Pt2.X) * 0.5, (Pt1.Y + Pt2.Y) * 0.5, (Pt1.Z + Pt2.Z) * 0.5);",
+				"",
+				"    if D.Y > 0.9999 then",
+				"      R := Vector4(0, 1, 0, 0)",
+				"    else if D.Y < -0.9999 then",
+				"      R := Vector4(1, 0, 0, Pi)",
+				"    else",
+				"    begin",
+				"      RAxis := Vector3(D.Z, 0, -D.X);",
+				"      ALen := Sqrt(Sqr(RAxis.X) + Sqr(RAxis.Y) + Sqr(RAxis.Z));",
+				"      if ALen > 0.0001 then",
+				"        RAxis := Vector3(RAxis.X / ALen, RAxis.Y / ALen, RAxis.Z / ALen)",
+				"      else",
+				"        RAxis := Vector3(1, 0, 0);",
+				"      CA := D.Y;",
+				"      if CA > 1.0 then CA := 1.0 else if CA < -1.0 then CA := -1.0;",
+				"      RAng := ArcCos(CA);",
+				"      R := Vector4(RAxis.X, RAxis.Y, RAxis.Z, RAng);",
+				"    end;",
+				"",
+				"    TN := TTransformNode.Create;",
+				"    TN.FdTranslation.Value := M;",
+				"    TN.FdRotation.Value := R;",
+				"",
+				"    SN := TShapeNode.Create;",
+				"    CN := TCylinderNode.Create;",
+				"    CN.FdRadius.Value := 0.025;",
+				"    CN.FdHeight.Value := L;",
+				"    SN.FdGeometry.Value := CN;",
+				"",
+				"    AN := TAppearanceNode.Create;",
+				"    MN := TMaterialNode.Create;",
+				"    MN.FdTransparency.Value := 0.99;",
+				"    AN.FdMaterial.Value := MN;",
+				"    SN.FdAppearance.Value := AN;",
+				"",
+				"    TN.FdChildren.Add(SN);",
+				"    ParentGroup.FdChildren.Add(TN);",
+				"  end;",
+				"",
+				"begin",
+				"  if (AParent = nil) or (AGeometry = nil) then Exit;",
+				"  if not (AParent is TAbstractGroupingNode) then Exit;",
+				"  ParentGroup := AParent as TAbstractGroupingNode;",
+				"",
+				"  if AGeometry is TLineSetNode then",
+				"  begin",
+				"    if TLineSetNode(AGeometry).FdCoord.Value = nil then Exit;",
+				"    if not (TLineSetNode(AGeometry).FdCoord.Value is TCoordinateNode) then Exit;",
+				"    CoordNode := TCoordinateNode(TLineSetNode(AGeometry).FdCoord.Value);",
+				"    Pts := CoordNode.FdPoint;",
+				"    if Pts.Count < 2 then Exit;",
+				"",
+				"    VC := TLineSetNode(AGeometry).FdVertexCount;",
+				"    PtIdx := 0;",
+				"    if VC.Count > 0 then",
+				"    begin",
+				"      for Seg := 0 to VC.Count - 1 do",
+				"      begin",
+				"        Cnt := VC.Items[Seg];",
+				"        if Cnt >= 2 then",
+				"        begin",
+				"          for S := 0 to Cnt - 2 do",
+				"            if PtIdx + S + 1 < Pts.Count then",
+				"              AddProxyCylinder(Pts.Items[PtIdx + S], Pts.Items[PtIdx + S + 1]);",
+				"        end;",
+				"        Inc(PtIdx, Cnt);",
+				"      end;",
+				"    end",
+				"    else",
+				"    begin",
+				"      for S := 0 to Pts.Count - 2 do",
+				"        AddProxyCylinder(Pts.Items[S], Pts.Items[S + 1]);",
+				"    end;",
+				"  end",
+				"  else if AGeometry is TIndexedLineSetNode then",
+				"  begin",
+				"    if TIndexedLineSetNode(AGeometry).FdCoord.Value = nil then Exit;",
+				"    if not (TIndexedLineSetNode(AGeometry).FdCoord.Value is TCoordinateNode) then Exit;",
+				"    CoordNode := TCoordinateNode(TIndexedLineSetNode(AGeometry).FdCoord.Value);",
+				"    Pts := CoordNode.FdPoint;",
+				"    if Pts.Count < 2 then Exit;",
+				"",
+				"    CoordIdx := TIndexedLineSetNode(AGeometry).FdCoordIndex;",
+				"    I := 0;",
+				"    while I < CoordIdx.Count - 1 do",
+				"    begin",
+				"      Idx1 := CoordIdx.Items[I];",
+				"      if Idx1 = -1 then",
+				"      begin",
+				"        Inc(I);",
+				"        Continue;",
+				"      end;",
+				"      Idx2 := CoordIdx.Items[I + 1];",
+				"      if Idx2 = -1 then",
+				"      begin",
+				"        Inc(I, 2);",
+				"        Continue;",
+				"      end;",
+				"      if (Idx1 >= 0) and (Idx1 < Pts.Count) and (Idx2 >= 0) and (Idx2 < Pts.Count) then",
+				"        AddProxyCylinder(Pts.Items[Idx1], Pts.Items[Idx2]);",
+				"      Inc(I);",
+				"    end;",
+				"  end;",
+				"end;",
+				""
+			].join("\n") + "\n";
+		}
+
 		for (let k = 0; k < chunks.length; k++) {
 			str += "procedure " + procName(k) + ";\n";
 			str += "begin\n";
@@ -722,6 +863,12 @@ PascalSerializer.prototype = {
 			str += "  " + extrusionHelperVar + " := " + extrusionHelperClass + ".Create;\n";
 			str += "  " + this.rootVarName + ".EnumerateNodes(TExtrusionNode, {$ifdef FPC}@{$endif}" + extrusionHelperVar + ".BindNode, False);\n";
 		}
+		if (this.hanimHumanoids.length > 0) {
+			for (const hVar of this.hanimHumanoids) {
+				str += "  " + hVar + ".FixJoints;\n";
+				str += "  " + hVar + ".ApplyRestPose;\n";
+			}
+		}
 		for (const linkedVar of this.linkedExternUnits.values()) {
 			str += "  FreeAndNil(" + linkedVar + ");\n";
 		}
@@ -734,6 +881,7 @@ PascalSerializer.prototype = {
 			str += "  _i: Integer;\n";
 			str += "begin\n";
 			str += "  Randomize;\n";
+			str += "  if Scene <> nil then Scene.ListenPressRelease := True;\n";
 			for (const cs of this.compiledScripts) {
 				str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
 				str += "  begin\n";
@@ -1733,6 +1881,12 @@ PascalSerializer.prototype = {
 		const elName = this.effectiveNodeName(element);
 		const elVar = this.stackname(element);
 
+		if (elName === "HAnimHumanoid") {
+			if (!this.hanimHumanoids.includes(elVar)) {
+				this.hanimHumanoids.push(elVar);
+			}
+		}
+
 		if (this.getMeta(element).linkedExtern) {
 			// Fields, name and url all come from the copied PROTO.
 			return;
@@ -1832,6 +1986,23 @@ PascalSerializer.prototype = {
 				this.statements.push(elVar + ".X3DName := " + strval + ";\n");
 			} else if (attr === "USE") {
 				// Handled on child traversal; nothing extra needed here.
+			} else if (
+				(elName.startsWith("HAnim") ||
+					[
+						"HAnimHumanoid",
+						"HAnimJoint",
+						"HAnimSegment",
+						"HAnimSite",
+						"HAnimDisplacer",
+						"HAnimMotion",
+						"HAnimPose"
+					].includes(elName)) &&
+				attr === "name"
+			) {
+				this.statements.push(elVar + ".FdName.Value := " + strval + ";\n");
+				if (getAttribute(element, "DEF") === null) {
+					this.statements.push(elVar + ".X3DName := " + strval + ";\n");
+				}
 			} else if (
 				elName === "Script" &&
 				attr === "url" &&
@@ -2286,6 +2457,18 @@ PascalSerializer.prototype = {
 				"else " + elVar + ".BaseUrl := 'castle-data:/';\n"
 			);
 			this.statements.push(elVar + ".LoadReferenced(" + this.rootVarName + ".ForceVersion);\n");
+		}
+
+		if (elName === "LineSet" || elName === "IndexedLineSet") {
+			let gp = element.parentNode;
+			while (gp && gp.nodeName === "Shape") {
+				gp = gp.parentNode;
+			}
+			if (gp && this.nodeMeta.has(gp)) {
+				const gpVar = this.stackname(gp);
+				this.usesLinePickGeometry = true;
+				this.statements.push("AddLinePickGeometry(" + gpVar + ", " + elVar + ");\n");
+			}
 		}
 	},
 
