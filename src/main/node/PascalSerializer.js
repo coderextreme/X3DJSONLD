@@ -401,13 +401,15 @@ PascalSerializer.prototype = {
 		}
 
 		const usesDomScripts = this.compiledScripts.some((cs) => cs.usesDom);
+		const usesX3DLoadScripts = this.compiledScripts.some((cs) => cs.usesX3DLoad);
+		const usesFileDialogScripts = this.compiledScripts.some((cs) => cs.usesFileDialogs);
 		const usesInputScripts = this.compiledScripts.some((cs) => cs.usesInputEvents);
 		let str = "";
 		str += "unit " + unitName + ";\n\n";
 		str += "{$ifdef FPC}{$mode objfpc}{$H+}{$endif}\n\n";
 		str += "interface\n\n";
 		if (hasCompiledScripts) {
-			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported, CastleSceneCore" + (usesDomScripts ? ", DOM" : "") + (usesInputScripts ? ", CastleKeysMouse" : "") + ";\n\n";
+			str += "uses opensslsockets, X3DNodes, X3DFields, CastleColors, CastleInternalNodesUnsupported, CastleSceneCore{$ifdef MSWINDOWS}, Variants{$endif}" + (usesDomScripts ? ", DOM" : "") + (usesInputScripts ? ", CastleKeysMouse" : "") + ";\n\n";
 			str += "function Create" + unitName + ": " + rootType + ";\n";
 			str += "procedure Register" + unitName + "Scripts(const Scene: TCastleSceneCore);\n";
 			str += "procedure Detach" + unitName + "Scripts;\n";
@@ -436,7 +438,13 @@ PascalSerializer.prototype = {
 		if (hasCompiledScripts) {
 			if (!implUses.includes("Classes")) implUses.push("Classes");
 			if (!implUses.includes("SysUtils")) implUses.push("SysUtils");
-			implUses.push("Math", "X3DTime", "CastleSoundEngine{$ifdef FPC}, Process{$endif}");
+			implUses.push("Math", "X3DTime", "CastleSoundEngine{$ifdef FPC}, Process{$endif}{$ifdef MSWINDOWS}, ComObj{$endif}{$if defined(ANDROID) or defined(IOS) or defined(CASTLE_IOS)}, CastleMessaging{$endif}");
+			if (usesX3DLoadScripts && !implUses.includes("X3DLoad")) implUses.push("X3DLoad");
+			if (usesFileDialogScripts) {
+				for (const u of ["CastleWindow", "CastleUriUtils", "CastleFilesUtils"]) {
+					if (!implUses.includes(u)) implUses.push(u);
+				}
+			}
 			if (usesDomScripts) implUses.push("XMLRead", "XMLWrite", "CastleXmlUtils", "CastleStringUtils");
 		} else if (hasExtrusionHelper) {
 			implUses.push("X3DTime");
@@ -2438,6 +2446,8 @@ PascalSerializer.prototype = {
 					usesSpeech: converted.usesSpeech,
 					usesTimers: converted.usesTimers,
 					usesDom: converted.usesDom,
+					usesX3DLoad: converted.usesX3DLoad,
+					usesFileDialogs: converted.usesFileDialogs,
 					usesInputEvents: converted.usesInputEvents,
 					hasOnKey: converted.hasOnKey
 				});
