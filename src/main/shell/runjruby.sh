@@ -55,7 +55,6 @@ if [ $# -gt 0 ]
 then
 	pushd ../jruby
 	echo "Running JRuby..."
-	printf '%s\n' "${JRUBYNAMES[@]}" | sed -e "$EXTOJRUBY" -e "$DATATOJRUBY" -e "$ROOTTOJRUBY" -e "$PERSONALJRUBY" -e "$PHYSICSTOJRUBY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${JRUBY}" -J-Xss1g -J-Xmx4g $i
-	done
-popd
+	printf '%s\n' "${JRUBYNAMES[@]}" | sed -e "$EXTOJRUBY" -e "$DATATOJRUBY" -e "$ROOTTOJRUBY" -e "$PERSONALJRUBY" -e "$PHYSICSTOJRUBY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${JAVA}" -Xss1g -Xmx4g -jar "${JRUBY}"
+	popd
 fi

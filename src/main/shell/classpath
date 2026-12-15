@@ -19,7 +19,7 @@ if uname | grep -q "Linux"; then
   export GRAALRB=../shell/graalall.sh
   export TRUFFLERUBY=../shell/graalall.sh
 
-  export JRUBY=jruby
+  export JRUBY="${DOWNLOADS}/jruby-complete-10.1.3.1.jar"
   export CLOJURE="clojure"
   source ${X3DJSONLD}/src/main/python/venv/bin/activate
 else
