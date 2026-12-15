@@ -70,7 +70,7 @@
           },
           {
             "@name":"translated",
-            "@content":"09 December 2026"
+            "@content":"13 December 2026"
           },
           {
             "@name":"generator",
@@ -1000,7 +1000,7 @@
                                       "-texture":
                                         { "ImageTexture":
                                           {
-                                            "@url":["TUFANI SKIN 2.png"]
+                                            "@url":["Tufani_skin_2_flat.png"]
                                           }
                                         },
                                       "-material":

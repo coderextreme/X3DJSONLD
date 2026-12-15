@@ -64,7 +64,7 @@
           },
           {
             "@name":"translated",
-            "@content":"11 December 2026"
+            "@content":"13 December 2026"
           },
           {
             "@name":"generator",
@@ -1886,14 +1886,14 @@
                       "@accessType":"initializeOnly",
                       "@appinfo":"Format of rendered output movie (mpeg mp4 etc.), use first supported format",
                       "@type":"MFString",
-                      "@value":["mpeg"]
+                      "@value":["mpeg","png"]
                     },
                     {
                       "@name":"imageFormat",
                       "@accessType":"initializeOnly",
                       "@appinfo":"Format of rendered output images (png jpeg gif tiff etc.) use first supported format",
                       "@type":"MFString",
-                      "@value":["png"]
+                      "@value":["png","mpeg"]
                     },
                     {
                       "@name":"traceEnabled",

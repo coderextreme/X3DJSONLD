@@ -12,7 +12,7 @@
 <meta name="creator" content="John Carlson" />
 </head>
 <Scene>
-    <Viewpoint position="0 20 110" />
+    <Viewpoint position="0 0 10" />
     <ScalarInterpolator DEF="AnimationAdapter_JinJawDrop" key="0 0.25 0.5 0.75 1" keyValue="0 0.5 1 0.5 0" />
     <TimeSensor DEF="JinJawDrop_Clock" cycleInterval="0.99" enabled="false" loop="true" />
     <ProtoDeclare name="MenuItem">
@@ -61,7 +61,7 @@
             </Text>
           </Shape>
         </Transform>
-        <Transform translation="0 0 -0.01">
+        <Transform translation="0 0 -0.02">
           <Switch DEF="itemMaterial" whichChoice="0">
           <Shape>
             <Appearance>
@@ -123,7 +123,7 @@
       </ProtoBody>
       </ProtoDeclare>
 <ProtoInstance DEF="AUJinJawDrop" name="MenuItem">
-<fieldValue name="translation" value="65 39.39999999999999 0" />
+<fieldValue name="translation" value="0 0 0" />
 <fieldValue name="textTranslation" value="0 0 0" />
 <fieldValue name="description" value="Jin Jaw Drop" />
 <fieldValue name="menuItemString" value="&quot;JinJawDrop&quot;" />
