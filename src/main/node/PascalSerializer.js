@@ -1254,6 +1254,9 @@ PascalSerializer.prototype = {
 			method = "Children";
 			addpre = "Add";
 		}
+		// HAnimJoint is a native hierarchical transform. Keep its center,
+		// translation and rotation on the joint itself; do not bake them into
+		// child translations or synthesize world-space rotations.
 		if (
 			parentName === "HAnimJoint" &&
 			(childName === "HAnimSegment" || childName === "HAnimJoint" || childName === "HAnimSite" || childName === "Transform" || childName === "Shape" || childName === "Group")
@@ -2195,6 +2198,25 @@ PascalSerializer.prototype = {
 					this.getMeta(node).stacknumber = this.preno++;
 					this.emitExport(node);
 					continue;
+				}
+
+				const parentEffName = this.effectiveNodeName(element);
+				const childEffName = this.effectiveNodeName(node);
+				const containerField = getAttribute(node, "containerField");
+				const containerFieldLower = containerField ? containerField.toLowerCase() : "";
+				const isHumanoidJointsField =
+					parentEffName === "HAnimHumanoid" &&
+					(containerFieldLower === "joints" ||
+						(childEffName === "HAnimJoint" &&
+							containerFieldLower !== "skeleton" &&
+							containerFieldLower !== "children" &&
+							containerField !== null));
+				if (isHumanoidJointsField) {
+					const defAttr = getAttribute(node, "DEF");
+					if (!defAttr || defAttr.trim() === "") {
+						// Ignore Humanoid.joints field unless there's a DEF in the HAnimJoint
+						continue;
+					}
 				}
 
 				const childId = this.preno++;
