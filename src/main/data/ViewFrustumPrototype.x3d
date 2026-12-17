@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
-<X3D profile='Immersive' version='4.0' xmlns:xsd='https://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.0.xsd'>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 3.3//EN" "https://www.web3d.org/specifications/x3d-3.3.dtd">
+<X3D profile='Immersive' version='3.3' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-3.3.xsd'>
   <head>
     <meta content='ViewFrustumPrototype.x3d' name='title'/>
     <meta content='Define a view frustum associated with a given pair of Viewpoint and NavigationInfo nodes, provided as a reusable prototype.' name='description'/>
     <meta content='Don Brutzman' name='creator'/>
     <meta content='16 August 2008' name='translated'/>
-    <meta content='20 October 2019' name='modified'/>
+    <meta content='27 November 2024' name='modified'/>
     <meta content='ViewFrustumExample.x3d' name='reference'/>
     <meta content='ViewFrustumComputation.png' name='drawing'/>
     <meta content='ViewFrustumOverheadView.png' name='Image'/>
     <meta content='ViewFrustumObliqueView.png' name='Image'/>
     <meta content='view culling frustum' name='subject'/>
-    <meta content='https://X3dGraphics.com/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumPrototype.x3d' name='identifier'/>
-    <meta content='X3D-Edit 3.3, https://savage.nps.edu/X3D-Edit' name='generator'/>
+    <meta content='https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumPrototype.x3d' name='identifier'/>
+    <meta content='X3D-Edit 3.3, https://www.web3d.org/x3d/tools/X3D-Edit' name='generator'/>
     <meta content='../license.html' name='license'/>
   </head>
   <Scene>
@@ -67,15 +67,11 @@
             </Transform>
           </Transform>
         </Switch>
-        <Script DEF='GeometryComputationScript' directOutput='true' url='"ViewFrustumPrototypeScript.js"'>
+        <Script DEF='GeometryComputationScript' directOutput='true' url='"ViewFrustumPrototypeScript.js" "https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumPrototypeScript.js"'>
           <field accessType='inputOutput' appinfo='Whether or not frustum geometry is rendered' name='visible' type='SFBool'/>
           <field accessType='outputOnly' appinfo='Adjust Switch selection to make geometry visible or not' name='visibilitySwitchSelection' type='SFInt32'/>
-          <field accessType='initializeOnly' name='ViewpointNode' type='SFNode'>
-            <!-- initialization node (if any) goes here -->
-          </field>
-          <field accessType='initializeOnly' name='NavigationInfoNode' type='SFNode'>
-            <!-- initialization node (if any) goes here -->
-          </field>
+          <field accessType='initializeOnly' name='ViewpointNode' type='SFNode'/>
+          <field accessType='initializeOnly' name='NavigationInfoNode' type='SFNode'/>
           <field accessType='initializeOnly' name='FrustumCoordinate' type='SFNode'>
             <Coordinate USE='FrustumCoordinate'/>
           </field>
@@ -107,7 +103,7 @@
       </ProtoBody>
     </ProtoDeclare>
     <!-- Example use is in separate scene -->
-    <Anchor description='ViewFrustum Example' url='"ViewFrustumExample.x3d"'>
+    <Anchor description='ViewFrustum Example' url='"ViewFrustumExample.x3d" "https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumExample.x3d" "ViewFrustumExample.wrl" "https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter14Prototypes/ViewFrustumExample.wrl"'>
       <Shape>
         <Appearance>
           <Material diffuseColor='0.8 0.4 0'/>

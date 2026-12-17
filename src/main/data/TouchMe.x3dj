@@ -1,1 +1,527 @@
-{"X3D":{"encoding":"UTF-8","@profile":"Immersive","@version":"4.1","@xsd:noNamespaceSchemaLocation":"https://www.web3d.org/specifications/x3d-4.1.xsd","JSON schema":"https://www.web3d.org/specifications/x3d-4.1-JSONSchema.json","head":{"meta":[{"@name":"title","@content":"TouchMe.x3d"},{"@name":"identifier","@content":"https://coderextreme.net/X3DJSONLD/src/main/data/ManyTouchMe.x3d"},{"@name":"description","@content":"A single pressable button"},{"@name":"created","@content":"12 December 2026"},{"@name":"creator","@content":"John Carlson"},{"@name":"generator","@content":"x3d-tidy V3.2.7, https://www.npmjs.com/package/x3d-tidy"},{"@name":"modified","@content":"Tue, 15 Dec 2026 11:04:01 GMT"}],"component":[{"@name":"Core","@level":1},{"@name":"Grouping","@level":1},{"@name":"Text","@level":1}]},"Scene":{"-children":[{"ProtoDeclare":{"@name":"MenuItem","ProtoInterface":{"field":[{"@accessType":"inputOutput","@type":"SFVec3f","@name":"translation"},{"@accessType":"inputOutput","@type":"SFVec3f","@name":"textTranslation"},{"@accessType":"inputOutput","@type":"SFString","@name":"description"},{"@accessType":"inputOutput","@type":"MFString","@name":"menuItemString"},{"@accessType":"outputOnly","@type":"SFTime","@name":"startTime"},{"@accessType":"outputOnly","@type":"SFTime","@name":"stopTime"},{"@accessType":"outputOnly","@type":"SFBool","@name":"enabled"},{"@accessType":"inputOnly","@type":"SFBool","@name":"untoggle"},{"@accessType":"initializeOnly","@type":"SFVec2f","@name":"size","@value":[40,3]},{"@accessType":"inputOutput","@type":"SFFloat","@name":"fontSize","@value":2.4},{"@accessType":"initializeOnly","@type":"SFFloat","@name":"spacing","@value":1.2}]},"ProtoBody":{"-children":[{"Group":{"-children":[{"Transform":{"-children":[{"TouchSensor":{"@DEF":"StartStopAnimationUnit_Sensor","IS":{"connect":[{"@nodeField":"description","@protoField":"description"}]}}},{"Transform":{"-children":[{"Shape":{"-appearance":{"Appearance":{"-material":{"Material":{"@diffuseColor":[1,1,1]}}}},"-geometry":{"Text":{"-fontStyle":{"FontStyle":{"@justify":["MIDDLE","MIDDLE"],"IS":{"connect":[{"@nodeField":"size","@protoField":"fontSize"},{"@nodeField":"spacing","@protoField":"spacing"}]}}},"IS":{"connect":[{"@nodeField":"string","@protoField":"menuItemString"}]}}}}}],"IS":{"connect":[{"@nodeField":"translation","@protoField":"textTranslation"}]}}},{"Transform":{"@translation":[0,0,-0.02],"-children":[{"Switch":{"@DEF":"itemMaterial","@whichChoice":0,"-children":[{"Shape":{"-appearance":{"Appearance":{"-material":{"Material":{"@diffuseColor":[0,0,1]}}}},"-geometry":{"Rectangle2D":{"IS":{"connect":[{"@nodeField":"size","@protoField":"size"}]}}}}},{"Shape":{"-appearance":{"Appearance":{"-material":{"Material":{"@diffuseColor":[0,1,0]}}}},"-geometry":{"Rectangle2D":{"IS":{"connect":[{"@nodeField":"size","@protoField":"size"}]}}}}}]}}]}}],"IS":{"connect":[{"@nodeField":"translation","@protoField":"translation"}]}}},{"TimeTrigger":{"@DEF":"startTime","IS":{"connect":[{"@nodeField":"triggerTime","@protoField":"startTime"}]}}},{"TimeTrigger":{"@DEF":"stopTime","IS":{"connect":[{"@nodeField":"triggerTime","@protoField":"stopTime"}]}}},{"BooleanFilter":{"@DEF":"veryTrue","IS":{"connect":[{"@nodeField":"inputTrue","@protoField":"enabled"}]}}},{"BooleanFilter":{"@DEF":"veryFalse"}},{"BooleanSequencer":{"@DEF":"clickBetweenStates","@key":[0,1],"@keyValue":[true,false]}},{"IntegerSequencer":{"@DEF":"toggler","@key":[0,1],"@keyValue":[1,0]}},{"IntegerSequencer":{"@DEF":"untoggler","@key":[0,1],"@keyValue":[0,0],"IS":{"connect":[{"@nodeField":"next","@protoField":"untoggle"}]}}}]}},{"ROUTE":{"@fromNode":"clickBetweenStates","@fromField":"value_changed","@toNode":"veryTrue","@toField":"set_boolean"}},{"ROUTE":{"@fromNode":"veryTrue","@fromField":"inputTrue","@toNode":"startTime","@toField":"set_boolean"}},{"ROUTE":{"@fromNode":"clickBetweenStates","@fromField":"value_changed","@toNode":"veryFalse","@toField":"set_boolean"}},{"ROUTE":{"@fromNode":"veryFalse","@fromField":"inputFalse","@toNode":"stopTime","@toField":"set_boolean"}},{"ROUTE":{"@fromNode":"StartStopAnimationUnit_Sensor","@fromField":"isActive","@toNode":"toggler","@toField":"next"}},{"ROUTE":{"@fromNode":"toggler","@fromField":"value_changed","@toNode":"itemMaterial","@toField":"set_whichChoice"}},{"ROUTE":{"@fromNode":"untoggler","@fromField":"value_changed","@toNode":"itemMaterial","@toField":"set_whichChoice"}},{"ROUTE":{"@fromNode":"StartStopAnimationUnit_Sensor","@fromField":"isActive","@toNode":"clickBetweenStates","@toField":"next"}}]}}},{"Viewpoint":{}},{"ScalarInterpolator":{"@DEF":"AnimationAdapter_JinJawDrop","@key":[0,0.25,0.5,0.75,1],"@keyValue":[0,0.5,1,0.5,0]}},{"TimeSensor":{"@DEF":"JinJawDrop_Clock","@enabled":false,"@cycleInterval":0.99,"@loop":true}},{"ProtoInstance":{"@DEF":"AUJinJawDrop","@name":"MenuItem","fieldValue":[{"@name":"description","@value":"Jin Jaw Drop"},{"@name":"menuItemString","@value":["JinJawDrop"]}]}},{"ROUTE":{"@fromNode":"JinJawDrop_Clock","@fromField":"fraction_changed","@toNode":"AnimationAdapter_JinJawDrop","@toField":"set_fraction"}},{"ROUTE":{"@fromNode":"AUJinJawDrop","@fromField":"startTime","@toNode":"JinJawDrop_Clock","@toField":"set_startTime"}},{"ROUTE":{"@fromNode":"AUJinJawDrop","@fromField":"stopTime","@toNode":"JinJawDrop_Clock","@toField":"set_stopTime"}},{"ROUTE":{"@fromNode":"AUJinJawDrop","@fromField":"enabled","@toNode":"JinJawDrop_Clock","@toField":"set_enabled"}}]}}}
+{ "X3D": {
+    "encoding":"UTF-8",
+    "@profile":"Immersive",
+    "@version":"4.0",
+    "@xsd:noNamespaceSchemaLocation":"https://www.web3d.org/specifications/x3d-4.0.xsd",
+    "JSON schema":"https://www.web3d.org/specifications/x3d-4.0-JSONSchema.autogenerated.json",
+    "head": {
+        "component": [
+          {
+            "@name":"Core",
+            "@level":1
+          },
+          {
+            "@name":"Grouping",
+            "@level":1
+          },
+          {
+            "@name":"Text",
+            "@level":1
+          }
+        ],
+        "meta": [
+          {
+            "@name":"title",
+            "@content":"TouchMe.x3d"
+          },
+          {
+            "@name":"identifier",
+            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/ManyTouchMe.x3d"
+          },
+          {
+            "@name":"description",
+            "@content":"A single pressable button"
+          },
+          {
+            "@name":"created",
+            "@content":"12 December 2026"
+          },
+          {
+            "@name":"creator",
+            "@content":"John Carlson"
+          },
+          {
+            "@name":"translated",
+            "@content":"16 December 2026"
+          },
+          {
+            "@name":"generator",
+            "@content":"X3dToJson.xslt, https://www.web3d.org/x3d/stylesheets/X3dToJson.html"
+          },
+          {
+            "@name":"reference",
+            "@content":"X3D JSON encoding: https://www.web3d.org/wiki/index.php/X3D_JSON_Encoding"
+          }
+        ]
+    },
+    "Scene": {
+        "-children":[
+          { "Viewpoint":
+            {
+            }
+          },
+          { "ScalarInterpolator":
+            {
+              "@DEF":"AnimationAdapter_JinJawDrop",
+              "@key":[0,0.25,0.5,0.75,1],
+              "@keyValue":[0,0.5,1,0.5,0]
+            }
+          },
+          { "TimeSensor":
+            {
+              "@DEF":"JinJawDrop_Clock",
+              "@cycleInterval":0.99,
+              "@enabled":false,
+              "@loop":true
+            }
+          },
+          { "ProtoDeclare":
+            {
+              "@name":"MenuItem",
+              "ProtoInterface": {
+                  "field": [
+                    {
+                      "@name":"translation",
+                      "@accessType":"inputOutput",
+                      "@type":"SFVec3f"
+                    },
+                    {
+                      "@name":"textTranslation",
+                      "@accessType":"inputOutput",
+                      "@type":"SFVec3f"
+                    },
+                    {
+                      "@name":"description",
+                      "@accessType":"inputOutput",
+                      "@type":"SFString"
+                    },
+                    {
+                      "@name":"menuItemString",
+                      "@accessType":"inputOutput",
+                      "@type":"MFString"
+                    },
+                    {
+                      "@name":"startTime",
+                      "@accessType":"outputOnly",
+                      "@type":"SFTime",
+                      "@value":-1
+                    },
+                    {
+                      "@name":"stopTime",
+                      "@accessType":"outputOnly",
+                      "@type":"SFTime",
+                      "@value":-1
+                    },
+                    {
+                      "@name":"enabled",
+                      "@accessType":"outputOnly",
+                      "@type":"SFBool",
+                      "@value":false
+                    },
+                    {
+                      "@name":"untoggle",
+                      "@accessType":"inputOnly",
+                      "@type":"SFBool",
+                      "@value":false
+                    },
+                    {
+                      "@name":"size",
+                      "@accessType":"initializeOnly",
+                      "@type":"SFVec2f",
+                      "@value":[40.0,3.0]
+                    },
+                    {
+                      "@name":"fontSize",
+                      "@accessType":"inputOutput",
+                      "@type":"SFFloat",
+                      "@value":2.4
+                    },
+                    {
+                      "@name":"spacing",
+                      "@accessType":"initializeOnly",
+                      "@type":"SFFloat",
+                      "@value":1.2
+                    }
+                  ]
+              },
+              "ProtoBody": {
+                  "-children":[
+                    { "Group":
+                      {
+                        "-children":[
+                          { "Transform":
+                            {
+                              "IS": {
+                                  "connect": [
+                                    {
+                                      "@nodeField":"translation",
+                                      "@protoField":"translation"
+                                    }
+                                  ]
+                              },
+                              "-children":[
+                                { "TouchSensor":
+                                  {
+                                    "@DEF":"StartStopAnimationUnit_Sensor",
+                                    "IS": {
+                                        "connect": [
+                                          {
+                                            "@nodeField":"description",
+                                            "@protoField":"description"
+                                          }
+                                        ]
+                                    }
+                                  }
+                                },
+                                { "Transform":
+                                  {
+                                    "IS": {
+                                        "connect": [
+                                          {
+                                            "@nodeField":"translation",
+                                            "@protoField":"textTranslation"
+                                          }
+                                        ]
+                                    },
+                                    "-children":[
+                                      { "Shape":
+                                        {
+                                          "-appearance":
+                                            { "Appearance":
+                                              {
+                                                "-material":
+                                                  { "Material":
+                                                    {
+                                                      "@diffuseColor":[1,1,1]
+                                                    }
+                                                  }
+                                              }
+                                            },
+                                          "-geometry":
+                                            { "Text":
+                                              {
+                                                "IS": {
+                                                    "connect": [
+                                                      {
+                                                        "@nodeField":"string",
+                                                        "@protoField":"menuItemString"
+                                                      }
+                                                    ]
+                                                },
+                                                "-fontStyle":
+                                                  { "FontStyle":
+                                                    {
+                                                      "@justify":["MIDDLE","MIDDLE"],
+                                                      "IS": {
+                                                          "connect": [
+                                                            {
+                                                              "@nodeField":"size",
+                                                              "@protoField":"fontSize"
+                                                            },
+                                                            {
+                                                              "@nodeField":"spacing",
+                                                              "@protoField":"spacing"
+                                                            }
+                                                          ]
+                                                      }
+                                                    }
+                                                  }
+                                              }
+                                            }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                { "Transform":
+                                  {
+                                    "@translation":[0,0,-0.02],
+                                    "-children":[
+                                      { "Switch":
+                                        {
+                                          "@DEF":"itemMaterial",
+                                          "@whichChoice":0,
+                                          "-children":[
+                                            { "Shape":
+                                              {
+                                                "-appearance":
+                                                  { "Appearance":
+                                                    {
+                                                      "-material":
+                                                        { "Material":
+                                                          {
+                                                            "@diffuseColor":[0,0,1]
+                                                          }
+                                                        }
+                                                    }
+                                                  },
+                                                "-geometry":
+                                                  { "Rectangle2D":
+                                                    {
+                                                      "@size":[40.0,3.0],
+                                                      "IS": {
+                                                          "connect": [
+                                                            {
+                                                              "@nodeField":"size",
+                                                              "@protoField":"size"
+                                                            }
+                                                          ]
+                                                      }
+                                                    }
+                                                  }
+                                              }
+                                            },
+                                            { "Shape":
+                                              {
+                                                "-appearance":
+                                                  { "Appearance":
+                                                    {
+                                                      "-material":
+                                                        { "Material":
+                                                          {
+                                                            "@diffuseColor":[0,1,0]
+                                                          }
+                                                        }
+                                                    }
+                                                  },
+                                                "-geometry":
+                                                  { "Rectangle2D":
+                                                    {
+                                                      "@size":[40.0,3.0],
+                                                      "IS": {
+                                                          "connect": [
+                                                            {
+                                                              "@nodeField":"size",
+                                                              "@protoField":"size"
+                                                            }
+                                                          ]
+                                                      }
+                                                    }
+                                                  }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          { "TimeTrigger":
+                            {
+                              "@DEF":"startTime",
+                              "IS": {
+                                  "connect": [
+                                    {
+                                      "@nodeField":"triggerTime",
+                                      "@protoField":"startTime"
+                                    }
+                                  ]
+                              }
+                            }
+                          },
+                          { "TimeTrigger":
+                            {
+                              "@DEF":"stopTime",
+                              "IS": {
+                                  "connect": [
+                                    {
+                                      "@nodeField":"triggerTime",
+                                      "@protoField":"stopTime"
+                                    }
+                                  ]
+                              }
+                            }
+                          },
+                          { "BooleanFilter":
+                            {
+                              "@DEF":"veryTrue",
+                              "IS": {
+                                  "connect": [
+                                    {
+                                      "@nodeField":"inputTrue",
+                                      "@protoField":"enabled"
+                                    }
+                                  ]
+                              }
+                            }
+                          },
+                          { "BooleanFilter":
+                            {
+                              "@DEF":"veryFalse"
+                            }
+                          },
+                          { "BooleanSequencer":
+                            {
+                              "@DEF":"clickBetweenStates",
+                              "@key":[0,1],
+                              "@keyValue":[true,false]
+                            }
+                          },
+                          { "IntegerSequencer":
+                            {
+                              "@DEF":"toggler",
+                              "@key":[0,1],
+                              "@keyValue":[1,0]
+                            }
+                          },
+                          { "IntegerSequencer":
+                            {
+                              "@DEF":"untoggler",
+                              "@key":[0,1],
+                              "@keyValue":[0,0],
+                              "IS": {
+                                  "connect": [
+                                    {
+                                      "@nodeField":"next",
+                                      "@protoField":"untoggle"
+                                    }
+                                  ]
+                              }
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"clickBetweenStates",
+                              "@fromField":"value_changed",
+                              "@toNode":"veryTrue",
+                              "@toField":"set_boolean"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"veryTrue",
+                              "@fromField":"inputTrue",
+                              "@toNode":"startTime",
+                              "@toField":"set_boolean"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"clickBetweenStates",
+                              "@fromField":"value_changed",
+                              "@toNode":"veryFalse",
+                              "@toField":"set_boolean"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"veryFalse",
+                              "@fromField":"inputFalse",
+                              "@toNode":"stopTime",
+                              "@toField":"set_boolean"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"StartStopAnimationUnit_Sensor",
+                              "@fromField":"isActive",
+                              "@toNode":"toggler",
+                              "@toField":"next"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"toggler",
+                              "@fromField":"value_changed",
+                              "@toNode":"itemMaterial",
+                              "@toField":"whichChoice"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"untoggler",
+                              "@fromField":"value_changed",
+                              "@toNode":"itemMaterial",
+                              "@toField":"whichChoice"
+                            }
+                          },
+                          { "ROUTE":
+                            {
+                              "@fromNode":"StartStopAnimationUnit_Sensor",
+                              "@fromField":"isActive",
+                              "@toNode":"clickBetweenStates",
+                              "@toField":"next"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+              }
+            }
+          },
+          { "ProtoInstance":
+            {
+              "@name":"MenuItem",
+              "@DEF":"AUJinJawDrop",
+              "fieldValue": [
+                {
+                  "@name":"translation",
+                  "@value":[0,0,0]
+                },
+                {
+                  "@name":"textTranslation",
+                  "@value":[0,0,0]
+                },
+                {
+                  "@name":"description",
+                  "@value":"Jin Jaw Drop"
+                },
+                {
+                  "@name":"menuItemString",
+                  "@value":["JinJawDrop"]
+                },
+                {
+                  "@name":"size",
+                  "@value":[40.0,3.0]
+                },
+                {
+                  "@name":"fontSize",
+                  "@value":2.4
+                },
+                {
+                  "@name":"spacing",
+                  "@value":1.2
+                }
+              ]
+            }
+          },
+          { "ROUTE":
+            {
+              "@fromNode":"JinJawDrop_Clock",
+              "@fromField":"fraction_changed",
+              "@toNode":"AnimationAdapter_JinJawDrop",
+              "@toField":"set_fraction"
+            }
+          },
+          { "ROUTE":
+            {
+              "@fromNode":"AUJinJawDrop",
+              "@fromField":"startTime",
+              "@toNode":"JinJawDrop_Clock",
+              "@toField":"startTime"
+            }
+          },
+          { "ROUTE":
+            {
+              "@fromNode":"AUJinJawDrop",
+              "@fromField":"stopTime",
+              "@toNode":"JinJawDrop_Clock",
+              "@toField":"stopTime"
+            }
+          },
+          { "ROUTE":
+            {
+              "@fromNode":"AUJinJawDrop",
+              "@fromField":"enabled",
+              "@toNode":"JinJawDrop_Clock",
+              "@toField":"enabled"
+            }
+          }
+        ]
+    }
+  }
+}
