@@ -1,3 +1,5 @@
+First, make sure all your files are backed up extremely well.
+
 export GRAALVM_HOME=/home/yottzumm/Downloads/graalvm-community-25.6.5.1+2.1/
 sh make.sh native
 ./antform build.xml 
