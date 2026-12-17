@@ -82,3 +82,45 @@ I use them as my Java Virtual Machine!
 I am generally pleased on how the rearchitecting made things simpler.  But I haven't migrated Clojure yet.  Maybe that's another script.
 
 Go, go, X3DJSAIL!
+
+
+==============================================================================
+Using Ant GUI:
+
+I wrote AntForm.java and make.sh with Claude.ai. Details below.
+
+The form starts with your defaults already checked: -Ddir=../data -Dincludes=*.x3d -Dexcludes=*new*,*intermediate*.
+
+What the program does
+
+It reads build.xml plus any <import>ed files and lists the targets with their descriptions.
+You click targets to add or remove them from an ordered list, or type them in.
+The defines are a table of checkbox, name and value rows. Properties found in the build file show up unchecked, so you can tick one to override it.
+It runs Ant in the build file's directory and streams the output into the window.
+Extra -Dname=value arguments on its own command line change the form's defaults.
+
+Two front ends. On a normal JVM it opens a Swing form. In the GraalVM native binary it serves the same form as a local web page, because native-image doesn't support Swing. You can force either one with --swing or --web. If there is no display, it falls back to the web form on its own. The web form only listens on 127.0.0.1 and checks a token on every action.
+
+Running and building
+
+java AntForm.java [build.xml]        # run straight from source
+sh make.sh download                  # Ant + GraalVM into ./tools
+sh make.sh jar                       # builds antform.jar
+java -jar antform.jar [build.xml]
+sh make.sh native                    # builds ./antform with GraalVM
+make.sh also has all, run and clean.
+
+The downloads can also run without make.sh (--download-ant, --download-graalvm, --download-all). They are also buttons in both forms (Tools menu in Swing).
+The Ant version defaults to 1.10.15 (--ant-version) and GraalVM to JDK 25 (--graalvm-version).
+Downloads check the published SHA checksum when one is available.
+
+On Windows, native-image needs the MSVC build tools, so run make.sh from MSYS2 started inside an x64 Native Tools prompt. The native build took about 4 minutes in the sandbox and produced a 37 MB binary.
+
+Things to know:
+
+The program may delete your build/ folder.
+
+The tools folder is relative to the directory you launch from, or set ANTFORM_TOOLS to put it elsewhere.
+Detected properties are noisy for properties set by <condition> or <property file=...>, since those look undefined. They stay unchecked, so they have no effect unless you tick them.
+make.sh needs a JDK with javac. If you've already run download, it uses the GraalVM in tools instead.
+Run chmod +x make.sh on your machine; I could only run it via sh make.sh here.
