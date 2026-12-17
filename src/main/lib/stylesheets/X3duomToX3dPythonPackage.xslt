@@ -808,7 +808,7 @@ def isX3DNode(value):
 # TODO how to introspect the version number at run time from the object. Specifically,
 # get the magic dictionary __dict__ and then perform standard dictionary lookups on that version key.
 
-print("x3d.py package 4.0.65.8 loaded, have fun with X3D Graphics!", flush=True)
+print("x3d.py package 4.0.65.8.1 loaded, have fun with X3D Graphics!", flush=True)
 
 ###############################################
 </xsl:text>
@@ -3623,10 +3623,11 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             <xsl:text>', FieldType.SFString, AccessType.inputOutput, 'X3DNode') # current name of SFNode/MFNode parentNode field
         </xsl:text>
         </xsl:if>
-        <xsl:if test="($elementName = 'field')">
+        <xsl:if test="($elementName = 'fieldValue')">
             <xsl:text>,</xsl:text>
             <xsl:text>
-        ('type_', '', FieldType.SFString, AccessType.inputOutput, 'X3DStatement'),</xsl:text>
+        ('type_', '', FieldType.SFString, AccessType.inputOutput, 'X3DStatement') # 'type_' is distinct from built-in 'type'
+        </xsl:text>
         </xsl:if>
         <xsl:text>]
     # </xsl:text><xsl:value-of select="$elementName"/><xsl:text> initialization constructor - - - - - - - - - -
@@ -3736,12 +3737,13 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:value-of select="InterfaceDefinition/containerField/@default"/>
                 <xsl:text>'</xsl:text>
             </xsl:if>
-            <xsl:if test="($elementName = 'field') or ($elementName = 'fieldValue')">
+            <xsl:if test="($elementName = 'fieldValue')">
                 <xsl:text>,
         type_=''</xsl:text>
             </xsl:if>
+            <!-- https://sourceforge.net/p/x3d/tickets/148 -->
             <xsl:text>):
-        """This initialization function is 'Keyword only' for the args included in __init__ due to the '*,' parameter."""</xsl:text>
+        """The asterisk in the function signature determines that parameters have to be passed as keywords, not positional parameters, in this function."""</xsl:text>
         </xsl:if>
 
         <xsl:choose>
@@ -3827,9 +3829,9 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         self._parentNode     = _parentNode     # pylint: disable=protected-access
         self._containerField = _containerField # pylint: disable=protected-access</xsl:text>
         </xsl:if>
-        <xsl:if test="($elementName = 'field')">
+        <xsl:if test="($elementName = 'fieldValue')">
             <xsl:text>
-        self.type_=type_</xsl:text>
+        self.type_=type</xsl:text>
         </xsl:if>
         <xsl:choose>
             <xsl:when test="($elementName = 'HAnimHumanoid')">
@@ -4284,18 +4286,22 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                     <xsl:when test="(($elementName = 'fieldValue') and ($fieldName = 'value'))">
                         <xsl:text>
         assertValidFieldInitializationValue(self.name, type(value), value, parent='fieldValue')
-        if isinstance(value,list) and isinstance(value[0],str):
-            # print('*** found MFString when setting fieldValue name=' + self.name) # hack, better would be matching proto declaration
+        if isinstance(value,list) and isinstance(value[0],str): # ensure MFString type is set correctly for fieldValue
+            # print('*** fieldValue name=' + self.name + ' found MFString ' + str(MFString(value)) + ' when setting fieldValue') # hack, better would be matching proto declaration
             self.type_ = 'MFString'</xsl:text>
                     </xsl:when>
                     <xsl:when test="(($elementName = 'field')      and ($fieldName = 'value') and ($parentElementName = 'ExternProtoDeclare'))">
                         <xsl:text>
         assertValidFieldInitializationValue(self.name, type(value), value, parent='ExternProtoDeclare/field')</xsl:text>
+                        <!-- ExternProtoDeclare field definitions do not reset values -->
                     </xsl:when>
                     <!-- next is value attribute within 'field' -->
                     <xsl:when test="($elementName = 'field') and ($fieldName = 'value')">
                         <xsl:text>
-        assertValidFieldInitializationValue(self.name, self.type, value, parent='field/@value')</xsl:text>
+        assertValidFieldInitializationValue(self.name, self.type, value, parent='field/@value')
+        if isinstance(value,list) and isinstance(value[0],str): # ensure MFString type is set correctly for field
+            # print('*** field name=' + self.name + ' found MFString ' + str(MFString(value)) + ' when setting field') # hack, better would be matching proto declaration
+            self.type = 'MFString' # (not self.type_)</xsl:text>
                     </xsl:when>
                     <xsl:otherwise>
                 <xsl:text>
@@ -4818,76 +4824,77 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                                 <xsl:text>
             # print('</xsl:text>
                                 <xsl:value-of select="$elementName"/>
-                                <xsl:text> name=' + self.name + ' type=' + str(self.type) + ' type(value)=' + str(type(self.value)) + ' value=' + str(self.value))</xsl:text>
+                                <xsl:text> name=' + self.name + ' self.type=' + str(self.type) + ' type(value)=' + str(type(self.value)) + ' value=' + str(self.value))</xsl:text>
                                 <xsl:text>
-            if (self.type   == 'SFBool'):
+            if   (self.type  == 'SFBool'):
                 _newValue =  SFBool(self.value).XML()
-            elif (self.type_ == 'MFBool'):
+            elif (self.type == 'MFBool'):
                 _newValue =  MFBool(self.value).XML()
-            elif (self.type_ == 'SFInt32'):
+            elif (self.type == 'SFInt32'):
                 _newValue =  SFInt32(self.value).XML()
-            elif (self.type_ == 'MFInt32'):
+            elif (self.type == 'MFInt32'):
                 _newValue =  MFInt32(self.value).XML()
-            elif (self.type_ == 'SFFloat'):
+            elif (self.type == 'SFFloat'):
                 _newValue =  SFFloat(self.value).XML()
-            elif (self.type_ == 'MFFloat'):
+            elif (self.type == 'MFFloat'):
                 _newValue =  MFFloat(self.value).XML()
-            elif (self.type_ == 'SFDouble'):
+            elif (self.type == 'SFDouble'):
                 _newValue =  SFDouble(self.value).XML()
-            elif (self.type_ == 'MFDouble'):
+            elif (self.type == 'MFDouble'):
                 _newValue =  MFDouble(self.value).XML()
 
-            elif (self.type_ == 'SFString'):
+            elif (self.type == 'SFString'):
                 _newValue =  SFString(self.value).XML()
-            elif (self.type_ == 'MFString'):
+            elif (self.type == 'MFString'):
                 _newValue =  MFString(self.value).XML()
 
-            elif (self.type_ == 'SFRotation'):
+            elif (self.type == 'SFRotation'):
                 _newValue =  SFRotation(self.value).XML()
-            elif (self.type_ == 'MFRotation'):
+            elif (self.type == 'MFRotation'):
                 _newValue =  MFRotation(self.value).XML()
-            elif (self.type_ == 'SFColor'):
+            elif (self.type == 'SFColor'):
                 _newValue =  SFColor(self.value).XML()
-            elif (self.type_ == 'MFColor'):
+            elif (self.type == 'MFColor'):
                 _newValue =  MFColor(self.value).XML()
-            elif (self.type_ == 'SFColorRGBA'):
+            elif (self.type == 'SFColorRGBA'):
                 _newValue =  SFColorRGBA(self.value).XML()
-            elif (self.type_ == 'MFColorRGBA'):
+            elif (self.type == 'MFColorRGBA'):
                 _newValue =  MFColorRGBA(self.value).XML()
 
-            elif (self.type_ == 'SFVec2f'):
+            elif (self.type == 'SFVec2f'):
                 _newValue =  SFVec2f(self.value).XML()
-            elif (self.type_ == 'MFVec2f'):
+            elif (self.type == 'MFVec2f'):
                 _newValue =  MFVec2f(self.value).XML()
-            elif (self.type_ == 'SFVec2d'):
+            elif (self.type == 'SFVec2d'):
                 _newValue =  SFVec2d(self.value).XML()
-            elif (self.type_ == 'MFVec2d'):
+            elif (self.type == 'MFVec2d'):
                 _newValue =  MFVec2d(self.value).XML()
 
-            elif (self.type_ == 'SFVec3f'):
+            elif (self.type == 'SFVec3f'):
                 _newValue =  SFVec3f(self.value).XML()
-            elif (self.type_ == 'MFVec3f'):
+            elif (self.type == 'MFVec3f'):
                 _newValue =  MFVec3f(self.value).XML()
-            elif (self.type_ == 'SFVec3d'):
+            elif (self.type == 'SFVec3d'):
                 _newValue =  SFVec3d(self.value).XML()
-            elif (self.type_ == 'MFVec3d'):
+            elif (self.type == 'MFVec3d'):
                 _newValue =  MFVec3d(self.value).XML()
 
-            elif (self.type_ == 'SFVec4f'):
+            elif (self.type == 'SFVec4f'):
                 _newValue =  SFVec4f(self.value).XML()
-            elif (self.type_ == 'MFVec4f'):
+            elif (self.type == 'MFVec4f'):
                 _newValue =  MFVec4f(self.value).XML()
-            elif (self.type_ == 'SFVec4d'):
+            elif (self.type == 'SFVec4d'):
                 _newValue =  SFVec4d(self.value).XML()
-            elif (self.type_ == 'MFVec4d'):
+            elif (self.type == 'MFVec4d'):
                 _newValue =  MFVec4d(self.value).XML()
             # TODO matrices
             else:
-                _newValue = SFString(self.value).XML()
+                _newValue = str(self.value)
+                print("*** warning, field .XML() self.type=" + str(self.type) + " not found for _newValue=" + str(self.value))
             result += " value=" + "'" + _newValue.rstrip() + "'"</xsl:text>
                             </xsl:when>
                             <xsl:when test="($elementName = 'fieldValue') and ($fieldName = 'value')">
-                                <!-- special handling needed for SFString/MFString -->
+                                <!-- special handling needed for SFString/MFString using special property self.type_ -->
                                 <xsl:text>
             # heuristic (i.e. hack) to infer MFString type from Python object, if not deduced from (Extern)ProtoDeclare
             if not (self.type_ == 'MFString') and isinstance(self.value,list) and isinstance(self.value[0],str):
@@ -5533,8 +5540,24 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                     
                     <!-- avoid duplicate fields problem in X3DUOM, e.g. ParticleSet geometry (TODO fix X3DUOM) -->
                     <xsl:if test="not(preceding-sibling::*[@name = $fieldName])">
-                        <xsl:text>
+                        <xsl:choose>
+                            <xsl:when test="($elementName = 'field') and ($fieldName = 'value')">
+                                <xsl:text>
+        if self.value and (self.type == 'SFString'):
+            result += '\n' + indent + '  ' + "value " + '"' + str(self.value) + '"' + ""
+        elif </xsl:text>
+                            </xsl:when>
+                            <xsl:when test="($elementName = 'fieldValue') and ($fieldName = 'value')">
+                                <xsl:text>
+        if self.value and (self.type_ == 'SFString'):
+            result += '\n' + indent + '  '+ "value " + '"'  + str(self.value) + '"' + ""
+        elif </xsl:text>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:text>
         if </xsl:text>
+                            </xsl:otherwise>
+                        </xsl:choose>
                         <xsl:if test="not($fieldName = 'DEF') and not($fieldName = 'USE') and not($fieldName = 'containerField') and
                                       not(($elementName = 'ProtoInstance') and ($fieldName = 'name')) and
                               not($elementName = 'ROUTE')  and not(contains($elementName, 'Proto')) and not(starts-with($elementName, 'field')) and
@@ -5606,10 +5629,12 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                         <xsl:choose>
                             <!-- always stringify value output in field/fieldValue since it can be any arbitrary type -->
                             <xsl:when test="(starts-with($elementName,'field') and ($fieldName = 'value'))">
+                                <xsl:text> '"' + </xsl:text>
                                 <xsl:text>str(</xsl:text>
                                 <xsl:text>self.</xsl:text>
                                 <xsl:value-of select="$fieldName"/>
                                 <xsl:text>)</xsl:text>
+                                <xsl:text> + '"'</xsl:text>
                             </xsl:when>
                             <xsl:when test="(@type='NMTOKEN')">
                                 <xsl:text>str(</xsl:text>

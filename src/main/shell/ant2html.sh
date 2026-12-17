@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shell script for ant2html
+# Shell script for ant2html (convert build.xml to build.html)
 . ../shell/classpath
 
 export OVERWRITE=---overwrite

@@ -1,4 +1,5 @@
 #!/bin/bash
+# run the Castle validator against .x3d files
 # set -euo pipefail
 IFS=$'\n\t'
 

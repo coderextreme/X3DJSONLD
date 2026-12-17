@@ -4,7 +4,7 @@
 IFS=$'\n\t'
 # set -euo pipefail
 
-# accepts files with .x3d extension
+# accepts files with .x3d or .x3dj extension
 
 . ../shell/classpath
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+# Run a GraalJS, GraalPy, TruffleRuby (and perhaps WASM) apps with GraalVM
 # requires: cat, java, net.claude.RunScript, ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -
 # requires: cat, java, net.claude.RunScript, ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, -Dorg.xml, ../../../cp.txt
 . ../shell/classpath

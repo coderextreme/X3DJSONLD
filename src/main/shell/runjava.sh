@@ -1,4 +1,5 @@
 #!/bin/bash
+# translate .x3d files to Java files, and run the Java files to produce output
 # requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail

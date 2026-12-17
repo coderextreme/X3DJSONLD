@@ -1,4 +1,5 @@
 #!/bin/bash
+# Run graalall.sh against a GraalJS file to produce XML and JSON outputs
 # requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ../node/json2several.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail

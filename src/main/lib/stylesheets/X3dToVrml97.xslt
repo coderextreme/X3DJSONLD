@@ -10274,6 +10274,10 @@ EXTERNPROTO TransmitterPdu [
         	($shortFieldName='weight')">
           <xsl:text>SFFloat</xsl:text>
         </xsl:when>
+        <xsl:when test="($nodeName='HAnimPose') and
+        	(($shortFieldName='commencePose') or ($shortFieldName='resetAllJoints'))">
+          <xsl:text>SFBool</xsl:text>
+        </xsl:when>
         <xsl:when test="($nodeName='HAnimJoint') and
         	($shortFieldName='name')">
           <xsl:text>SFString</xsl:text>

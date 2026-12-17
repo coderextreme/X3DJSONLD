@@ -1,4 +1,5 @@
 #!/bin/bash
+# Run create3000's x3d-tidy program to produce JSON output (as .x3dj)
 # requires: npx, sed
 set -euo pipefail
 IFS=$'\n\t'

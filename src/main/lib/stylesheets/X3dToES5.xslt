@@ -3168,6 +3168,7 @@ POSSIBILITY OF SUCH DAMAGE.
                     ($parentElementName='TimeSensor' and $attributeName='loop') or
                     ($parentElementName='TwoSidedMaterial' and $attributeName='separateBackColor') or
                     (contains($parentElementName,'Viewpoint') and ($attributeName='jump' or $attributeName='retainUserOffsets' or $attributeName='displayed')) or
+                    (($parentElementName = 'HAnimPose') and ($attributeName='commencePose' or $attributeName='resetAllJoints' or $attributeName='displayed')) or
                     ($parentElementName='VolumeEmitter' and $attributeName='internal')">
 			  <xsl:text>SFBool</xsl:text>
 		  </xsl:when>

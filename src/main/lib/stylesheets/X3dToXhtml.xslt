@@ -1405,13 +1405,13 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                     </td>                   
                     <xsl:variable name="meshDEF">
                         <xsl:choose>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment') and (count(preceding-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite')) and (count(preceding-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
                                 <xsl:value-of select="preceding-sibling::*[starts-with(local-name(),'Coordinate')]/@DEF"/>
                             </xsl:when>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment') and (count(following-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite')) and (count(following-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
                                 <xsl:value-of select="following-sibling::*[starts-with(local-name(),'Coordinate')]/@DEF"/>
                             </xsl:when>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment')">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite'))">
                                 <xsl:value-of select="../@DEF"/>
                             </xsl:when>
                             <!-- note that HAnimHumanoid might be direct parent -->
@@ -1428,13 +1428,13 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                     </xsl:variable>
                     <xsl:variable name="meshNodeName">
                         <xsl:choose>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment') and (count(preceding-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite')) and (count(preceding-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
                                 <xsl:value-of select="local-name(preceding-sibling::*[starts-with(local-name(),'Coordinate')])"/>
                             </xsl:when>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment') and (count(following-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite')) and (count(following-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
                                 <xsl:value-of select="local-name(following-sibling::*[starts-with(local-name(),'Coordinate')])"/>
                             </xsl:when>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment')">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite'))">
                                 <xsl:text>HAnimSegment</xsl:text>
                             </xsl:when>
                             <!-- note that HAnimHumanoid might be direct parent -->
@@ -1451,21 +1451,21 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                     </xsl:variable>
                     <xsl:variable name="meshNodeDescription">
                         <xsl:choose>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment') and (count(preceding-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite')) and (count(preceding-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
                                 <xsl:text>sibling </xsl:text>
                                 <xsl:value-of select="$meshNodeName"/>
                                 <xsl:text> node</xsl:text>
                             </xsl:when>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment') and (count(following-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite')) and (count(following-sibling::*[starts-with(local-name(),'Coordinate')]) gt 0)">
                                 <xsl:text>sibling </xsl:text>
                                 <xsl:value-of select="$meshNodeName"/>
                                 <xsl:text> node</xsl:text>
                             </xsl:when>
-                            <xsl:when test="(local-name(..) = 'HAnimSegment')">
+                            <xsl:when test="((local-name(..) = 'HAnimSegment') or (local-name(..) = 'HAnimSite'))">
                                 <xsl:text>sibling Coordinate node (not found) TODO ancestor HanimHumanoid?</xsl:text>
                             </xsl:when>
                             <xsl:when test="(local-name(..) = 'HAnimHumanoid')">
-                                <xsl:text>HAnimHumanoid is immediate parent node</xsl:text>
+                                <xsl:text>HAnimHumanoid is immediate parent</xsl:text>
                             </xsl:when>
                             <xsl:when test="   (count(ancestor::*[local-name() = 'HAnimHumanoid']/*[@containerField='skin']) ge 1)">
                                 <xsl:text>ancestor HAnimHumanoid skin,</xsl:text>
@@ -2938,13 +2938,14 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                                                          ((local-name() = 'ProtoInstance') and (count(//ProtoDeclare[@name = $nameAttribute]/field[@accessType = 'inputOnly']) > 0))"/>
         <xsl:variable name="usualEventProducer" select="(local-name() = 'BooleanSequencer') or (local-name() = 'IntegerSequencer') or 
                                                         (local-name() = 'BooleanFilter') or (local-name() = 'EaseInEaseOut') or
-                                                        (local-name() = 'HAnimMotion')   or (local-name() = 'HAnimPose')     or (local-name() = 'HAnimDisplacer') or
+                                                        (local-name() = 'HAnimMotion')   or (local-name() = 'HAnimPose')     or
                                                           contains(local-name(), 'Interpolator') or ends-with(local-name(), 'Sequencer') or
                                                           contains(local-name(), 'Damper') or ends-with(local-name(), 'Follower') or
                                                           ends-with(local-name(), 'Trigger') or 
                                                         ends-with(local-name(), 'Sensor') or $usualEventReceiver or 
                                                         ((local-name() = 'ProtoInstance') and (count(//ProtoDeclare[@name = $nameAttribute]/field[@accessType = 'outputOnly']) > 0))"/>
         
+        <!-- HAnimDisplacer does not produce events, rather it modifies a mesh directly -->
         <!-- debug  true() false() ($USEcount > 0) or (string-length(@USE) > 0) -->
         <xsl:if test="false()">
         <xsl:message>
@@ -3383,6 +3384,9 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                             <xsl:when test="(local-name() = 'HAnimDisplacer')">
                                 <xsl:text>[HAnimDisplacer modifies mesh vertices matching peer/parent HAnimJoint skin indices]</xsl:text>
                             </xsl:when>
+                            <xsl:when test="(local-name() = 'HAnimPose')">
+                                <xsl:text>[HAnimPose modifies HAnimJoint rotations in parent HAnimHumanoid]</xsl:text>
+                            </xsl:when>
                             <xsl:otherwise>
                                 <xsl:text>no output ROUTE found</xsl:text>
                             </xsl:otherwise>
@@ -3390,7 +3394,7 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                     </xsl:variable>
                     <xsl:text> </xsl:text>
                     <xsl:choose>
-                        <xsl:when test="(local-name() = 'HAnimDisplacer')">
+                        <xsl:when test="(local-name() = 'HAnimDisplacer') or (local-name() = 'HAnimPose')">
                             <xsl:value-of select="$missingRouteWarning"/>
                         </xsl:when>
                         <xsl:otherwise>
@@ -3408,7 +3412,16 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                         <xsl:value-of select="@DEF"/>
                         <xsl:text>' </xsl:text>
                         <xsl:value-of select="local-name()"/>
-                        <xsl:text>, such a node typically produces events</xsl:text>
+                        <xsl:choose>
+                            <xsl:when test="(local-name() = 'HAnimDisplacer') or (local-name() = 'HAnimPose')">
+                                <xsl:text>, </xsl:text>
+                                <xsl:value-of select="$missingRouteWarning"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:text>, such a node typically produces events</xsl:text>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                        
                     </xsl:message>
                 </xsl:if>
                 <xsl:if test="$usualEventProducer and (count($OutgoingRoutes) = 0) and (count(IS/connect) = 0) and
@@ -4491,8 +4504,9 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                 <xsl:apply-templates select="@content" />
                 <xsl:apply-templates select="@*[local-name()!='name' and local-name()!='content']"/><!-- safety net -->
                 <!-- ignore movie formats as questionable since mouseover might provoke an inadvertent large download -->
-                <xsl:variable name="isDisplayableImage" select="not(starts-with(lower-case(@content), 'urn:')) and
-                                                                not(  ends-with(lower-case(@content), '.vsdx'))   and
+                <xsl:variable name="isDisplayableImage" select="not(starts-with(lower-case(@content), 'urn:'))  and
+                                                                not(  ends-with(lower-case(@content), '.svg'))  and
+                                                                not(  ends-with(lower-case(@content), '.vsdx')) and
                                                                    (ends-with(lower-case(@content), '.png')  or
                                                                     ends-with(lower-case(@content), '.apng') or
                                                                     ends-with(lower-case(@content), '.gif')  or
@@ -4528,14 +4542,14 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                            (starts-with(lower-case(@content),'https://www.web3d.org/x3d/content/examples/') or
                             starts-with(lower-case(@content),'https://savage.nps.edu/savage/') or
                             starts-with(lower-case(@content),'https://savagedefense.nps.edu/savagedefense/')))">
-                    <!-- debug -->
+                    <!-- debug
                         <xsl:message>
                             <xsl:text>*** found &lt;meta name='</xsl:text>
                             <xsl:value-of select="(@name)"/>
                             <xsl:text>' @content='</xsl:text>
                             <xsl:value-of select="(@content)"/>
                             <xsl:text>'/&gt;</xsl:text>
-                        </xsl:message>
+                        </xsl:message> -->
                     <xsl:variable name="inlineModelName">
                         <xsl:value-of select="normalize-space(translate(concat(substring-before(@content,'.x3d'),'.x3d'),'&quot;',''))"/>
                     </xsl:variable>
@@ -7360,7 +7374,8 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                                                                 ends-with(lower-case($nextURLunquoted), '.oggv') or  
                                                                 ends-with(lower-case($nextURLunquoted), '.qt')   or  
                                                                 ends-with(lower-case($nextURLunquoted), '.webm'))"/>
-            <xsl:variable name="isDisplayableImage" select="not(starts-with($nextURLunquoted, 'urn:'))    and
+            <xsl:variable name="isDisplayableImage" select="not(starts-with($nextURLunquoted, 'urn:'))            and
+                                                            not(ends-with(lower-case($nextURLunquoted), '.svg'))  and
                                                             not(ends-with(lower-case($nextURLunquoted), '.vsdx')) and
                                                                (ends-with(lower-case($nextURLunquoted), '.png')  or
                                                                 ends-with(lower-case($nextURLunquoted), '.apng') or
@@ -8251,6 +8266,18 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
         <xsl:param name="depth"        ><xsl:text></xsl:text></xsl:param>
     
         <xsl:variable name="nameAttribute" select="(//*[local-name() = $nodeName])[1]/@name"/>
+        <xsl:variable name="toNode"        select="(//*[local-name() = $nodeName][@DEF = $DEFname][1])"/>
+        <!-- https://stackoverflow.com/questions/28237694/xpath-get-parent-node-from-child-node -->
+        <xsl:variable name="parentName"    select="local-name(//*[local-name() = $toNodeName][@DEF = $toNodeDEF][1]/parent::*)"/>
+        <xsl:variable name="parentDEF"     select="           //*[local-name() = $toNodeName][@DEF = $toNodeDEF][1]/parent::*/@DEF"/>
+        <!-- debug
+        <xsl:message>
+            <xsl:text>[debug]</xsl:text>
+            <xsl:text> $parentName=</xsl:text>
+            <xsl:value-of select="$parentName"/>
+            <xsl:text> $parentDEF=</xsl:text>
+            <xsl:value-of select="$parentDEF"/>
+        </xsl:message> -->
         <!-- debug
         <xsl:message>
             <xsl:text>[debug] [eventGraphTableElementEntries] inner-loop recursion trace: depth=</xsl:text>
@@ -8746,76 +8773,20 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                         <xsl:text>$toNodeName=</xsl:text>
                         <xsl:value-of select="$toNodeName"/>
                     </xsl:message> -->
-                    <td style="vertical-align:middle; text-align:right; background-color:{$cellBackgroundColorToNode};">
-                        <!-- destination node DEF -->
-                        <xsl:element name="a">
-                            <xsl:attribute name="href">
-                                <xsl:text>#</xsl:text>
-                                <xsl:value-of select="$toNodeDEF"/>
-                            </xsl:attribute>
-                            <xsl:attribute name="title">
-                                <xsl:text>DEF name</xsl:text>
-                            </xsl:attribute>
-                            <xsl:value-of select="$toNodeDEF"/>
-                        </xsl:element>
-                        <br />
-                        <b><xsl:value-of select="$toNodeName"/></b>
-                        <br />
-                                                    <xsl:element name="a">
-                                                        <xsl:attribute name="title">
-                                                        <xsl:text>X3D Tooltips: field HAnimDisplacer.coordIndex</xsl:text>
-                                                        </xsl:attribute>
-                                                        <xsl:attribute name="target">
-                                                            <xsl:text>_tooltip_type</xsl:text>
-                                                        </xsl:attribute>
-                                                        <xsl:attribute name="href">
-                                                            <xsl:text>https://www.web3d.org/x3d/content/X3dTooltips.html#HAnimDisplacer.coordIndex</xsl:text>
-                                                        </xsl:attribute>
-                                                        <xsl:text>coordIndex</xsl:text>
-                                                    </xsl:element>
-                        <br />
-                                                    <xsl:element name="a">
-                                                        <xsl:attribute name="title">
-                                                        <xsl:text>X3D Tooltips: field HAnimDisplacer.displacements</xsl:text>
-                                                        </xsl:attribute>
-                                                        <xsl:attribute name="target">
-                                                            <xsl:text>_tooltip_type</xsl:text>
-                                                        </xsl:attribute>
-                                                        <xsl:attribute name="href">
-                                                            <xsl:text>https://www.web3d.org/x3d/content/X3dTooltips.html#HAnimDisplacer.displacements</xsl:text>
-                                                        </xsl:attribute>
-                                                        <xsl:text>displacements</xsl:text>
-                                                    </xsl:element>
-                    </td>                   
-                    <td style="vertical-align:right; text-align:center; background-color:{$cellBackgroundColorFromNode};">
-                        <span title="(no ROUTE)">
-                            <xsl:text>directly modifies</xsl:text>
-                        </span>
-                        <br />
-                        <xsl:variable name="humanoidDEF" select="//HAnimHumanoid[//*[@DEF = $toNodeDEF]]/@DEF"/>
-                        <xsl:element name="a">
-                            <xsl:attribute name="href">
-                                <xsl:text>#</xsl:text>
-                                <xsl:value-of select="$humanoidDEF"/>
-                            </xsl:attribute>
-                            <xsl:attribute name="title">
-                                <xsl:text>DEF name</xsl:text>
-                            </xsl:attribute>
-                            <xsl:value-of select="$humanoidDEF"/>
-                        </xsl:element>
-                        <br />
-                        <b><xsl:text>HAnimHumanoid</xsl:text></b>
-                        <br />
-                        <i><xsl:text>skinCoord</xsl:text></i><xsl:text disable-output-escaping="yes">&amp;#160;vertices</xsl:text> <!-- &nbsp; -->
-                        <br />
-                    </td>
+                    
                     <xsl:variable name="hanimDisplacerNode"    select="//*[local-name()='HAnimDisplacer'][@DEF=$toNodeDEF][1]"/>
-                    <xsl:variable name="hanimDisplacerParent"  select="//*[local-name()='HAnimDisplacer'][@DEF=$toNodeDEF][1]/.."/>
+                    <xsl:variable name="hanimDisplacerDEF"     select="//*[local-name()='HAnimDisplacer'][@DEF=$toNodeDEF][1]/@DEF"/>
+                    <xsl:variable name="hanimDisplacerParent"  select="//*[local-name()='HAnimDisplacer'][@DEF=$toNodeDEF][1]/parent::*"/>
+                    <xsl:variable name="hanimDisplacerParent"  select="//*[local-name()='HAnimDisplacer'][@DEF=$toNodeDEF][1]/parent::*"/>
                     <xsl:variable name="hanimHumanoidAncestor" select="//*[local-name()='HAnimHumanoid'][count(descendant::*[@DEF = $hanimDisplacerNode/@DEF]) ge 1]"/>
                     <!-- debug
                     <xsl:message>
-                        <xsl:text>$hanimDisplacerNode DEF=</xsl:text>
-                        <xsl:value-of select="$hanimDisplacerNode/@DEF"/>
+                        <xsl:text>*** toNode=</xsl:text>
+                        <xsl:value-of select="$toNodeDEF"/>
+                        <xsl:text>, matching toNode$hanimDisplacerNode DEF=</xsl:text>
+                        <xsl:value-of select="$hanimDisplacerDEF"/>
+                        <xsl:text>, $hanimDisplacerParent=</xsl:text>
+                        <xsl:value-of select="local-name($hanimDisplacerParent)"/>
                         <xsl:text>, $hanimDisplacerParent DEF=</xsl:text>
                         <xsl:value-of select="$hanimDisplacerParent/@DEF"/>
                         <xsl:text>, $hanimHumanoidAncestor DEF=</xsl:text>
@@ -8823,14 +8794,13 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                     </xsl:message> -->
                     <xsl:variable name="meshDEF">
                         <xsl:choose>
-                            <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimSegment') and (count($hanimDisplacerParent/*[starts-with(local-name(),'Coordinate')]) gt 0)">
-                                <xsl:value-of select="$hanimDisplacerParent/*[starts-with(local-name(),'Coordinate')]/@DEF"/>
+                            <!-- note that HAnimHumanoid is likely ancestor but might be direct parent -->
+                            <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimSegment') and (count($hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                                <xsl:value-of select="$hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')][1]/@DEF"/>
                             </xsl:when>
-                            <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimSegment')">
-                                <xsl:value-of select="$hanimDisplacerParent/@DEF"/>
+                            <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimSite')">
+                                <xsl:value-of select="$hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')][1]/@DEF"/>
                             </xsl:when>
-                            <!-- note that HAnimHumanoid is likely ancestor but might be direct parent
-                        <xsl:text>here... </xsl:text> -->
                             <xsl:when test="   (count($hanimHumanoidAncestor/*[@containerField='skinCoord'][string-length(@DEF) gt 0]) ge 1)">
                                 <xsl:value-of select="$hanimHumanoidAncestor/*[@containerField='skinCoord']/@DEF"/>
                             </xsl:when>
@@ -8841,6 +8811,27 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                             </xsl:when>
                             <xsl:otherwise>
                                 <xsl:text>no Coordinate mesh found</xsl:text>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:variable>
+                    <xsl:variable name="meshContainerField">
+                        <xsl:choose>
+                            <!-- note that HAnimHumanoid is likely ancestor but might be direct parent -->
+                            <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimSegment') and (count($hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                                <xsl:value-of select="$hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')][1]/@containerField"/>
+                            </xsl:when>
+                            <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimSite') and (count($hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')]) gt 0)">
+                                <xsl:value-of select="$hanimDisplacerParent//*[starts-with(local-name(),'Coordinate')][1]/@containerField"/>
+                            </xsl:when>
+                            <xsl:when test="   (count($hanimHumanoidAncestor/*[@containerField='skinCoord'][string-length(@DEF) gt 0]) ge 1)">
+                                <xsl:value-of select="$hanimHumanoidAncestor/*[@containerField='skinCoord']/@containerField"/>
+                            </xsl:when>
+                            <!-- or -->
+                            <xsl:when test="   (count($hanimHumanoidAncestor/*[@containerField='skinCoord'][string-length(@USE) gt 0]) ge 1)">
+                                <xsl:value-of select="$hanimHumanoidAncestor/*[@containerField='skinCoord']/@containerField"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <!-- empty -->
                             </xsl:otherwise>
                         </xsl:choose>
                     </xsl:variable>
@@ -8872,7 +8863,7 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                                 <xsl:text>sibling Coordinate node (not found) TODO ancestor HanimHumanoid?</xsl:text>
                             </xsl:when>
                             <xsl:when test="(local-name($hanimDisplacerParent) = 'HAnimHumanoid')">
-                                <xsl:text>HAnimHumanoid is immediate parent node</xsl:text>
+                                <xsl:text>HAnimHumanoid is immediate parent</xsl:text>
                             </xsl:when>
                             <xsl:otherwise>
                                 <xsl:text disable-output-escaping="yes">(ancestor HAnimHumanoid</xsl:text>
@@ -8880,33 +8871,144 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                             </xsl:otherwise>
                         </xsl:choose>
                     </xsl:variable>
-                    <td style="vertical-align:middle; text-align:left; background-color:LightYellow;">
+                    <!-- debug
+                    <xsl:message>
+                        <xsl:text>    meshDEF=</xsl:text>
+                        <xsl:value-of select="$meshDEF"/>
+                        <xsl:text>, $meshNodeName=</xsl:text>
+                        <xsl:value-of select="$meshNodeName"/>
+                        <xsl:text>, $meshContainerField=</xsl:text>
+                        <xsl:value-of select="$meshContainerField"/>
+                        <xsl:text>, $meshNodeDescription=</xsl:text>
+                        <xsl:value-of select="$meshNodeDescription"/>
+                    </xsl:message>
+                     -->
+                    <td style="vertical-align:middle; text-align:right; background-color:{$cellBackgroundColorToNode};">
+                        <xsl:text>(parent</xsl:text>
+                        <xsl:text disable-output-escaping="yes">&amp;#160;</xsl:text> <!-- &nbsp; -->
+                        <xsl:value-of select="$parentName"/>
+                        <xsl:text>)</xsl:text>
+                        <br />
+                        <!-- destination node DEF -->
+                        <xsl:element name="a">
+                            <xsl:attribute name="href">
+                                <xsl:text>#</xsl:text>
+                                <xsl:value-of select="$toNodeDEF"/>
+                            </xsl:attribute>
+                            <xsl:attribute name="title">
+                                <xsl:text>DEF name</xsl:text>
+                            </xsl:attribute>
+                            <xsl:value-of select="$toNodeDEF"/>
+                        </xsl:element>
+                        <br />
+                        <b><xsl:value-of select="$toNodeName"/></b>
+                        <br />
+                                                    <xsl:element name="a">
+                                                        <xsl:attribute name="title">
+                                                        <xsl:text>X3D Tooltips: field HAnimDisplacer.coordIndex</xsl:text>
+                                                        </xsl:attribute>
+                                                        <xsl:attribute name="target">
+                                                            <xsl:text>_tooltip_type</xsl:text>
+                                                        </xsl:attribute>
+                                                        <xsl:attribute name="href">
+                                                            <xsl:text>https://www.web3d.org/x3d/content/X3dTooltips.html#HAnimDisplacer.coordIndex</xsl:text>
+                                                        </xsl:attribute>
+                                                        <xsl:text>coordIndex</xsl:text>
+                                                    </xsl:element>
+                                                        <xsl:text> and </xsl:text>
+                                                    <xsl:element name="a">
+                                                        <xsl:attribute name="title">
+                                                        <xsl:text>X3D Tooltips: field HAnimDisplacer.displacements</xsl:text>
+                                                        </xsl:attribute>
+                                                        <xsl:attribute name="target">
+                                                            <xsl:text>_tooltip_type</xsl:text>
+                                                        </xsl:attribute>
+                                                        <xsl:attribute name="href">
+                                                            <xsl:text>https://www.web3d.org/x3d/content/X3dTooltips.html#HAnimDisplacer.displacements</xsl:text>
+                                                        </xsl:attribute>
+                                                        <xsl:text>displacements</xsl:text>
+                                                    </xsl:element>
+                    </td>                   
+                    <td style="vertical-align:right; text-align:center; background-color:{$cellBackgroundColorFromNode};">
+                        <xsl:variable name="humanoidDEF">
+                            <xsl:choose>
+                                <xsl:when test="(string-length(//HAnimHumanoid[//*[@DEF = $toNodeDEF]]/@DEF) gt 0)">
+                                    <xsl:value-of      select="//HAnimHumanoid[//*[@DEF = $toNodeDEF]]/@DEF"/>
+                                </xsl:when>
+                                <xsl:when test="(local-name(..) = 'HAnimHumanoid')">
+                                    <xsl:value-of select="../@DEF"/>
+                                </xsl:when>
+                            </xsl:choose>
+                        </xsl:variable>
+                        
+                        <span title="(no ROUTE)">
+                            <xsl:text>directly modifies</xsl:text>
+                        </span>
+                        <br />
                         <xsl:choose>
-                            <xsl:when test="($meshDEF = 'no Coordinate mesh found')">
-                                <xsl:text>no Coordinate mesh found!</xsl:text>
-                            </xsl:when>
-                            <xsl:otherwise>
+                            <xsl:when test="($parentName='HAnimHumanoid') or ($parentName='HAnimJoint')">
                                 <xsl:element name="a">
                                     <xsl:attribute name="href">
                                         <xsl:text>#</xsl:text>
-                                        <xsl:value-of select="$meshDEF"/>
+                                        <xsl:value-of select="$humanoidDEF"/>
                                     </xsl:attribute>
                                     <xsl:attribute name="title">
                                         <xsl:text>DEF name</xsl:text>
                                     </xsl:attribute>
-                                    <xsl:value-of select="$meshDEF"/>
+                                    <xsl:value-of select="$humanoidDEF"/>
                                 </xsl:element>
+                                <br />
+                                <b><xsl:text>HAnimHumanoid</xsl:text></b>
+                                <i><xsl:text>skinCoord</xsl:text></i><xsl:text disable-output-escaping="yes">&amp;#160;vertices</xsl:text> <!-- &nbsp; -->
+                            </xsl:when>
+                            <xsl:when test="($parentName='HAnimSegment') or ($parentName='HAnimSite')">
+                                <xsl:text disable-output-escaping="yes">peer&amp;#160;mesh</xsl:text> <!-- &nbsp; -->
+                            </xsl:when>
+                        </xsl:choose>
+                    </td>
+                    <td style="vertical-align:middle; text-align:left; background-color:LightYellow;">
+                        <xsl:choose>
+                            <xsl:when test="($meshDEF = 'no Coordinate mesh found') or (string-length($meshDEF) eq 0)">
+                                <xsl:text>no Coordinate mesh found!</xsl:text>
+                                <br />
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:if test="(string-length($meshContainerField) gt 0)">
+                                    <i>
+                                        <xsl:element name="span">
+                                            <xsl:attribute name="title">
+                                                <xsl:text>containerField</xsl:text>
+                                            </xsl:attribute>
+                                            <!-- hack to trim duplicate value -->
+                                            <xsl:value-of select="substring-before(concat($meshContainerField,' '),' ')"/>
+                                        </xsl:element>
+                                    </i>
+                                    <br />
+                                </xsl:if>
+                                <xsl:if test="(string-length($meshDEF) gt 0)">
+                                    <xsl:element name="a">
+                                        <xsl:attribute name="href">
+                                            <xsl:text>#</xsl:text>
+                                            <xsl:value-of select="$meshDEF"/>
+                                        </xsl:attribute>
+                                        <xsl:attribute name="title">
+                                            <xsl:text>DEF name</xsl:text>
+                                        </xsl:attribute>
+                                        <xsl:value-of select="$meshDEF"/>
+                                    </xsl:element>
+                                </xsl:if>
+                                <br />
+                                <b><xsl:value-of select="$meshNodeName"/></b>
                             </xsl:otherwise>
                         </xsl:choose>
-                        <br />
-                        <b><xsl:value-of select="$meshNodeName"/></b>
+                        <!-- superfluous
                         <br />
                         <xsl:value-of select="$meshNodeDescription"/>
                         <xsl:if test="($meshNodeDescription = '(ancestor HAnimHumanoid')">
                             <br />
                             <xsl:text disable-output-escaping="yes">&#160;</xsl:text>
                             <i><xsl:text>skinCoord</xsl:text></i><xsl:text disable-output-escaping="yes">&#160;vertices)</xsl:text>
-                        </xsl:if>
+                        </xsl:if> -->
                     </td>
                 </xsl:if>
         <!-- debug
@@ -9831,6 +9933,7 @@ span.unit      {title: 'unit defines scene scaling factors for length, angle, ma
                     ($parentElementName='TimeSensor' and $attributeName='loop') or
                     ($parentElementName='TwoSidedMaterial' and $attributeName='separateBackColor') or
                     (contains($parentElementName,'Viewpoint') and ($attributeName='jump' or $attributeName='retainUserOffsets' or $attributeName='displayed')) or
+                    (($parentElementName = 'HAnimPose') and ($attributeName='commencePose' or $attributeName='resetAllJoints' or $attributeName='displayed')) or
                     ($parentElementName='VolumeEmitter' and $attributeName='internal')">
 			  <xsl:text>SFBool</xsl:text>
 		  </xsl:when>

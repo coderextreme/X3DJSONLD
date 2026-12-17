@@ -983,8 +983,8 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
     
         <xsl:variable name="elementReference">
             <xsl:choose>
-                <xsl:when test="(local-name() = 'ROUTE')">
-                    <xsl:value-of select="local-name()"/>
+                <xsl:when test="(local-name() = 'LOD') or (local-name() = 'ROUTE')">
+                    <xsl:value-of select="lower-case(local-name())"/>
                 </xsl:when>
                 <xsl:otherwise>
                     <xsl:value-of select="lower-case(substring(local-name(),1,1))"/>
@@ -3323,6 +3323,7 @@ print ('str(newModel.Scene)   =', str(newModel.Scene))
                     ($parentElementName='TwoSidedMaterial' and $attributeName='separateBackColor') or
                     (contains($parentElementName,'Viewpoint') and ($attributeName='jump' or $attributeName='retainUserOffsets' or $attributeName='displayed')) or
                     ($parentElementName='GaussianSplats' and ($attributeName='pointerEvents')) or
+                    (contains($parentElementName,'HAnimPose') and ($attributeName='commencePose' or $attributeName='resetAllJoints' or $attributeName='displayed')) or
                     ($parentElementName='VolumeEmitter' and $attributeName='internal')">
 			  <xsl:text>SFBool</xsl:text>
 		  </xsl:when>
@@ -4377,7 +4378,7 @@ void runModel(const std::string& outputDir)
 
     std::cout << "\nBaseline test complete.\n";
     std::cout << "Open ]]></xsl:text><xsl:value-of select="$modelName"/><xsl:text disable-output-escaping="yes"><![CDATA[.x3d in Sunrize / X_ITE and verify:\n";
-    std::cout << "  - profile=']]></xsl:text><xsl:value-of select="$profileConstant"/><xsl:text disable-output-escaping="yes"><![CDATA[' version=']]></xsl:text><xsl:value-of select="$versionConstant"/><xsl:text disable-output-escaping="yes"><![CDATA['\n";
+    std::cout << "  - profile='" << ]]></xsl:text><xsl:value-of select="$profileConstant"/><xsl:text disable-output-escaping="yes"><![CDATA[ << "' version='" << ]]></xsl:text><xsl:value-of select="$versionConstant"/><xsl:text disable-output-escaping="yes"><![CDATA[ << "'\n";
     std::cout << "  - <head> block with ]]></xsl:text><xsl:value-of select="count(//meta)"/><xsl:text disable-output-escaping="yes"><![CDATA[ meta elements before <Scene>\n";
 }
 

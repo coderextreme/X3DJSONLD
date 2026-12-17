@@ -1,4 +1,5 @@
 #!/bin/bash
+# Convert .x3d to .json using X3DJSAIL's CommandLine
 # requires: 1, basename, cat, cp, dirname, find, grep, java, javac, ls, mkdir, mv, sed, ${BASE}.java, ${BASE}.py, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java, node.js, org.web3d.x3d
 IFS=$'\n\t'
 # set -euo pipefail
