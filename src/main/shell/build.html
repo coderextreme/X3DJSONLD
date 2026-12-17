@@ -37,12 +37,12 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
         </style>
    </head>
    <body>
-      <nav><a href="#top"><b>shell</b></a><h2>Properties</h2><a href="#properties">All properties</a><h2>Macros</h2><a href="#def-run-script">run-script</a><h2>Targets</h2><a href="#t-all">all</a><a href="#t-ant2html">ant2html</a><a href="#t-ask-target">ask-target</a><a href="#t-clojure">clojure</a><a href="#t-createjson">createjson</a><a href="#t-graalall">graalall</a><a href="#t-init-selection">init-selection</a><a href="#t-list-input">list-input</a><a href="#t-parse-input">parse-input</a><a href="#t-parse-input2">parse-input2</a><a href="#t-parse-input3">parse-input3</a><a href="#t-run-target">run-target</a><a href="#t-runcastle">runcastle</a><a href="#t-runjava">runjava</a><a href="#t-runjruby">runjruby</a><a href="#t-runruby">runruby</a><a href="#t-runtidy">runtidy</a><a href="#t-translate">translate</a><a href="#t-x3djsail">x3djsail</a><a href="#t-x3djsonld">x3djsonld</a></nav>
+      <nav><a href="#top"><b>shell</b></a><h2>Properties</h2><a href="#properties">All properties</a><h2>Macros</h2><a href="#def-run-script">run-script</a><h2>Targets</h2><a href="#t-all">all</a><a href="#t-ant2html">ant2html</a><a href="#t-ask-target">ask-target</a><a href="#t-clojure">clojure</a><a href="#t-createjson">createjson</a><a href="#t-graalall">graalall</a><a href="#t-init-selection">init-selection</a><a href="#t-list-input">list-input</a><a href="#t-make">make</a><a href="#t-parse-input">parse-input</a><a href="#t-parse-input2">parse-input2</a><a href="#t-parse-input3">parse-input3</a><a href="#t-run-target">run-target</a><a href="#t-runcastle">runcastle</a><a href="#t-rungraaljs">rungraaljs</a><a href="#t-rungraalpy">rungraalpy</a><a href="#t-runjava">runjava</a><a href="#t-runjruby">runjruby</a><a href="#t-runpython">runpython</a><a href="#t-runruby">runruby</a><a href="#t-runtidy">runtidy</a><a href="#t-translate">translate</a><a href="#t-x3djsail">x3djsail</a><a href="#t-x3djsonld">x3djsonld</a></nav>
       <main id="top">
          <h1>shell</h1>
          <p class="mut">Default target:
             <a href="#t-all"><code>all</code></a>
-            · basedir <code>.</code> · 20 targets
+            · basedir <code>.</code> · 24 targets
             </p>
          <div class="doc">Every target hands ALL selected files to its script in ONE call (&lt;apply parallel="true"&gt;).
             Select files with any mix of: input, input2, input3... one pattern each, e.g. -Dinput="../data/*.x3d"
@@ -299,7 +299,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
             <h3>init-selection</h3>
             <div class="meta"><span class="tag">internal</span></div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-parse-input">parse-input</a><a class="tag" href="#t-parse-input2">parse-input2</a><a class="tag" href="#t-parse-input3">parse-input3</a></div>
-            <div class="meta"><b>Required by</b><a class="tag" href="#t-list-input">list-input</a><a class="tag" href="#t-ant2html">ant2html</a><a class="tag" href="#t-clojure">clojure</a><a class="tag" href="#t-createjson">createjson</a><a class="tag" href="#t-graalall">graalall</a><a class="tag" href="#t-runcastle">runcastle</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-runjruby">runjruby</a><a class="tag" href="#t-runruby">runruby</a><a class="tag" href="#t-runtidy">runtidy</a><a class="tag" href="#t-translate">translate</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-x3djsonld">x3djsonld</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-list-input">list-input</a><a class="tag" href="#t-ant2html">ant2html</a><a class="tag" href="#t-clojure">clojure</a><a class="tag" href="#t-createjson">createjson</a><a class="tag" href="#t-graalall">graalall</a><a class="tag" href="#t-make">make</a><a class="tag" href="#t-runcastle">runcastle</a><a class="tag" href="#t-rungraaljs">rungraaljs</a><a class="tag" href="#t-rungraalpy">rungraalpy</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-runjruby">runjruby</a><a class="tag" href="#t-runpython">runpython</a><a class="tag" href="#t-runruby">runruby</a><a class="tag" href="#t-runtidy">runtidy</a><a class="tag" href="#t-translate">translate</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-x3djsonld">x3djsonld</a></div>
          </div>
          <div class="card" id="t-list-input">
             <h3>list-input</h3>
@@ -398,7 +398,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
             <h3>ask-target</h3>
             <div class="meta"><span class="tag">internal</span><span class="tag">unless target</span></div>
             <div class="meta"><b>Required by</b><a class="tag" href="#t-run-target">run-target</a></div>
-            <pre>&lt;input message="Target to run:" addproperty="target" validargs="ant2html,clojure,createjson,graalall,runcastle,runjava,runjruby,runruby,runtidy,translate,x3djsail,x3djsonld"/&gt;
+            <pre>&lt;input message="Target to run:" addproperty="target" validargs="ant2html,clojure,createjson,graalall,make,runcastle,rungraaljs,rungraalpy,runjava,runjruby,runpython,runruby,runtidy,translate,x3djsail,x3djsonld"/&gt;
 </pre>
          </div>
          <div class="card" id="t-run-target">
@@ -412,11 +412,11 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-ant2html">
             <h3>ant2html</h3>
             <div class="meta"></div>
-            <div class="doc">Shell script for ant2html  [-Dinput=PATTERN ...]</div>
+            <div class="doc">Shell script for ant2html (convert build.xml to build.html)  [-Dinput=PATTERN ...]</div>
             <div class="doc"> ant2html.sh
                depends=   : none
                calls      : none
-               tools      : java
+               tools      : none
                files      : ../java/net/coderextreme/RunSaxon.java, build.xml </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
             <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
@@ -426,7 +426,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-clojure">
             <h3>clojure</h3>
             <div class="meta"></div>
-            <div class="doc">Runs clojure.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">convert .x3d to .clj  [-Dinput=PATTERN ...]</div>
             <div class="doc"> clojure.sh
                depends=   : none
                calls      : none
@@ -440,11 +440,11 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-createjson">
             <h3>createjson</h3>
             <div class="meta"></div>
-            <div class="doc">Runs createjson.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">3 Convert .x3d to .json using X3DJSAIL's CommandLine  [-Dinput=PATTERN ...]</div>
             <div class="doc"> createjson.sh
                depends=   : none
                calls      : none
-               tools      : basename, dirname, grep, java, javac, ls, sed
+               tools      : basename, dirname, grep, ls, sed
                files      : net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java,
                org.web3d.x3d </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
@@ -455,11 +455,12 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-graalall">
             <h3>graalall</h3>
             <div class="meta"></div>
-            <div class="doc">Runs graalall.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">Run a GraalJS, GraalPy, TruffleRuby (and perhaps WASM) apps with GraalVM  [-Dinput=PATTERN
+               ...]</div>
             <div class="doc"> graalall.sh
                depends=   : none
                calls      : none
-               tools      : cat, grep, java, net.claude.RunScript
+               tools      : cat, grep, net.claude.RunScript
                files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, -Djavax.xml, -Djdk.xml, ../../../cp.txt,
                RunScript.java </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
@@ -467,10 +468,31 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
             <pre>&lt;run-script script="graalall.sh"/&gt;
 </pre>
          </div>
+         <div class="card" id="t-make">
+            <h3>make</h3>
+            <div class="meta"></div>
+            <div class="doc">Build helper for AntForm (Linux, macOS, MSYS2/Git-Bash on Windows). ./make.sh download
+               download Apache Ant + Oracle GraalVM into ./tools ./make.sh jar        compile AntForm.java
+               -&gt; antform.jar ./make.sh native     compile antform.jar -&gt; native binary ./antform
+               (needs GraalVM) ./make.sh run [...]  run antform.jar ./make.sh all        download
+               (if GraalVM is missing) + jar + native ./make.sh clean Native image on Windows also
+               needs the MSVC build tools: start your shell from an "x64 Native Tools Command Prompt"
+               (e.g.  msys2_shell.cmd -use-full-path).  [-Dinput=PATTERN ...]</div>
+            <div class="doc"> make.sh
+               depends=   : none
+               calls      : none
+               tools      : dirname, do_download, do_jar, do_native, find_graal, java, mkdir, or,
+               rm
+               files      : $APP.jar, AntForm.java, build.xml, build/manifest.txt </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="make.sh"/&gt;
+</pre>
+         </div>
          <div class="card" id="t-runcastle">
             <h3>runcastle</h3>
             <div class="meta"></div>
-            <div class="doc">set -euo pipefail  [-Dinput=PATTERN ...]</div>
+            <div class="doc">run the Castle validator against .x3d files set -euo pipefail  [-Dinput=PATTERN ...]</div>
             <div class="doc"> runcastle.sh
                depends=   : none
                calls      : none
@@ -482,16 +504,52 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
             <pre>&lt;run-script script="runcastle.sh"/&gt;
 </pre>
          </div>
+         <div class="card" id="t-rungraaljs">
+            <h3>rungraaljs</h3>
+            <div class="meta"></div>
+            <div class="doc">Run graalall.sh against a GraalJS file to produce XML and JSON outputs  [-Dinput=PATTERN
+               ...]</div>
+            <div class="doc"> rungraaljs.sh
+               depends=   : none
+               calls      : none
+               tools      : basename, dirname, grep, ls, sed, tr
+               files      : $/.js, ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js,
+               net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="rungraaljs.sh"/&gt;
+</pre>
+         </div>
+         <div class="card" id="t-rungraalpy">
+            <h3>rungraalpy</h3>
+            <div class="meta"></div>
+            <div class="doc">Run graalall.sh against a GraalPy file to produce XML and JSON outputs  [-Dinput=PATTERN
+               ...]</div>
+            <div class="doc"> rungraalpy.sh
+               depends=   : none
+               calls      : none
+               tools      : basename, dirname, grep, ls, sed, tr
+               files      : $/.py, ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js,
+               net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="rungraalpy.sh"/&gt;
+</pre>
+         </div>
          <div class="card" id="t-runjava">
             <h3>runjava</h3>
             <div class="meta"></div>
-            <div class="doc">Runs runjava.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">translate .x3d files to Java files, and run the Java files to produce output  [-Dinput=PATTERN
+               ...]</div>
             <div class="doc"> runjava.sh
                depends=   : none
                calls      : none
-               tools      : basename, dirname, grep, java, javac, ls, sed
-               files      : ${BASE}.java, ${PACKAGE}/${BASE}.java, ../data/${BASE}.x3d, net/claude/RunScript.java,
-               net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java </div>
+               tools      : basename, dirname, grep, java, ls, sed, tr
+               files      : ${BASE}.java, ${PACKAGE}/${BASE}.java, ../data/${BASE}.x3d, ../node/json2several.js,
+               net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
             <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
             <pre>&lt;run-script script="runjava.sh"/&gt;
@@ -500,26 +558,45 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-runjruby">
             <h3>runjruby</h3>
             <div class="meta"></div>
-            <div class="doc">Runs runjruby.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">translate .x3d files to JRuby files, and run the JRuby files to produce output  [-Dinput=PATTERN
+               ...]</div>
             <div class="doc"> runjruby.sh
                depends=   : none
-               calls      : runtidy
-               tools      : basename, dirname, grep, javac, ls, sed, tr
-               files      : ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js, net/claude/RunScript.java,
-               net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java </div>
+               calls      : none
+               tools      : basename, dirname, grep, ls, sed, tr
+               files      : ${X3DJSONLD}/X3DJSAIL.4.0.full.jar, ../data/${BASE}.x3d, ../node/json2several.js,
+               ../node/xmldiff.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+               </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
             <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
             <pre>&lt;run-script script="runjruby.sh"/&gt;
 </pre>
          </div>
+         <div class="card" id="t-runpython">
+            <h3>runpython</h3>
+            <div class="meta"></div>
+            <div class="doc">translate .x3d files to Python files, and run the Python files to produce output 
+               [-Dinput=PATTERN ...]</div>
+            <div class="doc"> runpython.sh
+               depends=   : none
+               calls      : none
+               tools      : basename, dirname, find, grep, ls, mkdir, sed, tr
+               files      : ${BASE}.py, ../data/${BASE}.x3d, ../node/json2several.js, net/claude/RunScript.java,
+               net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java </div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
+            <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
+            <pre>&lt;run-script script="runpython.sh"/&gt;
+</pre>
+         </div>
          <div class="card" id="t-runruby">
             <h3>runruby</h3>
             <div class="meta"></div>
-            <div class="doc">Runs runruby.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">translate .x3d files to Truffle Ruby files, and run the Truffle Ruby files to produce
+               output  [-Dinput=PATTERN ...]</div>
             <div class="doc"> runruby.sh
                depends=   : none
-               calls      : runtidy
-               tools      : basename, dirname, grep, javac, ls, sed, tr
+               calls      : none
+               tools      : basename, dirname, grep, ls, sed, tr
                files      : ../data/${BASE}.x3d, ../node/json2several.js, ../node/xmldiff.js, net/claude/RunScript.java,
                net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
@@ -530,7 +607,8 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-runtidy">
             <h3>runtidy</h3>
             <div class="meta"></div>
-            <div class="doc">Runs runtidy.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">Run create3000's x3d-tidy program to produce JSON output (as .x3dj)  [-Dinput=PATTERN
+               ...]</div>
             <div class="doc"> runtidy.sh
                depends=   : none
                calls      : none
@@ -549,7 +627,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
             <div class="doc"> translate.sh
                depends=   : none
                calls      : none
-               tools      : grep, ls
+               tools      : grep, ls, sed
                files      : ../node/json2several.js </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
             <div class="meta"><b>Required by</b><a class="tag" href="#t-all">all</a></div>
@@ -559,11 +637,12 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-x3djsail">
             <h3>x3djsail</h3>
             <div class="meta"></div>
-            <div class="doc">Runs x3djsail.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">Run a X3DJSAIL CommandLine test suite.  Tests JSON, Java and Python output  [-Dinput=PATTERN
+               ...]</div>
             <div class="doc"> x3djsail.sh
                depends=   : none
                calls      : translate
-               tools      : 1, basename, cat, dirname, find, grep, java, javac, ls, mkdir, mv, sed
+               tools      : 1, basename, cat, dirname, find, grep, ls, mkdir, mv, sed
                files      : ${BASE}.java, ${BASE}.py, net/claude/RunScript.java, net/coderextreme/RunSaxon.java,
                net/coderextreme/X3DRoots.java, node.js, org.web3d.x3d </div>
             <div class="meta"><b>Depends on</b><a class="tag" href="#t-init-selection">init-selection</a></div>
@@ -574,11 +653,12 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
          <div class="card" id="t-x3djsonld">
             <h3>x3djsonld</h3>
             <div class="meta"></div>
-            <div class="doc">Runs x3djsonld.sh  [-Dinput=PATTERN ...]</div>
+            <div class="doc">Run a X3DJSONLD Serializer test suite.  Compares input XML to X3DJSONLD .x3d.new files,
+               Generates many outputs, runs them  [-Dinput=PATTERN ...]</div>
             <div class="doc"> x3djsonld.sh
                depends=   : none
-               calls      : clojure, runtidy
-               tools      : basename, dirname, find, grep, java, javac, ls, mkdir, sed, tr
+               calls      : clojure
+               tools      : basename, dirname, find, grep, ls, mkdir, sed, tr
                files      : $/.js, $/.py, ${BASE}.java, ${BASE}.py, ${PACKAGE}/${BASE}.java, ../data/${BASE}.x3d,
                ../node/json2several.js, ../node/xmldiff.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java,
                net/coderextreme/X3DRoots.java </div>
@@ -591,7 +671,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;ma
             <h3>all</h3>
             <div class="meta"><span class="tag def">default</span></div>
             <div class="doc">Run every script in dependency order</div>
-            <div class="meta"><b>Depends on</b><a class="tag" href="#t-ant2html">ant2html</a><a class="tag" href="#t-clojure">clojure</a><a class="tag" href="#t-createjson">createjson</a><a class="tag" href="#t-graalall">graalall</a><a class="tag" href="#t-runcastle">runcastle</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-runjruby">runjruby</a><a class="tag" href="#t-runruby">runruby</a><a class="tag" href="#t-runtidy">runtidy</a><a class="tag" href="#t-translate">translate</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-x3djsonld">x3djsonld</a></div>
+            <div class="meta"><b>Depends on</b><a class="tag" href="#t-ant2html">ant2html</a><a class="tag" href="#t-clojure">clojure</a><a class="tag" href="#t-createjson">createjson</a><a class="tag" href="#t-graalall">graalall</a><a class="tag" href="#t-make">make</a><a class="tag" href="#t-runcastle">runcastle</a><a class="tag" href="#t-rungraaljs">rungraaljs</a><a class="tag" href="#t-rungraalpy">rungraalpy</a><a class="tag" href="#t-runjava">runjava</a><a class="tag" href="#t-runjruby">runjruby</a><a class="tag" href="#t-runpython">runpython</a><a class="tag" href="#t-runruby">runruby</a><a class="tag" href="#t-runtidy">runtidy</a><a class="tag" href="#t-translate">translate</a><a class="tag" href="#t-x3djsail">x3djsail</a><a class="tag" href="#t-x3djsonld">x3djsonld</a></div>
          </div>
       </main>
    </body>
