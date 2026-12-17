@@ -21,8 +21,8 @@ export BATCH_SIZE=1
 
 X3DJFILES=($(ls -1d "$@" | grep -v intermediate | grep -v "\.new"))
 # Now replace X3DJFILES
-# X3DJFILES=($(printf '%s\n' ${X3DJFILES[@]} | tr '\n' '\0'| xargs -0 -P "$PROCESSORS" "${JAVA}" net.coderextreme.RunSaxon --- "${OVERWRITE}" --"${STYLESHEETDIR}/X3dToJson.xslt" "-${JSONEXT}" | sed 's/^\(.*\)$/"\1"/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js" | sed -n 's/Success validating //p'))
-X3DJFILES=($(printf '%s\n' ${X3DJFILES[@]} | tr '\n' '\0'| xargs -0 ../shell/runtidy.sh | sed 's/^\(.*\)$/"\1"/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js" | sed -n 's/Success validating //p'))
+X3DJFILES=($(printf '%s\n' ${X3DJFILES[@]} | tr '\n' '\0'| xargs -0 -P "$PROCESSORS" "${JAVA}" net.coderextreme.RunSaxon --- "${OVERWRITE}" --"${STYLESHEETDIR}/X3dToJson.xslt" "-${JSONEXT}" | sed 's/^\(.*\)$/"\1"/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js" | sed -n 's/Success validating //p'))
+# X3DJFILES=($(printf '%s\n' ${X3DJFILES[@]} | tr '\n' '\0'| xargs -0 ../shell/runtidy.sh | sed 's/^\(.*\)$/"\1"/' | xargs -P "$PROCESSORS" "${NODE}" "../node/json2several.js" | sed -n 's/Success validating //p'))
 JRUBYNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.rb/'))
 
 #if false
@@ -55,6 +55,7 @@ if [ $# -gt 0 ]
 then
 	pushd ../jruby
 	echo "Running JRuby..."
-	printf '%s\n' "${JRUBYNAMES[@]}" | sed -e "$EXTOJRUBY" -e "$DATATOJRUBY" -e "$ROOTTOJRUBY" -e "$PERSONALJRUBY" -e "$PHYSICSTOJRUBY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${JAVA}" -Xss1g -Xmx4g -jar "${JRUBY}"
+	echo "printf '%s\n' ${JRUBYNAMES[@]} | sed -e $EXTOJRUBY -e $DATATOJRUBY -e $ROOTTOJRUBY -e $PERSONALJRUBY -e $PHYSICSTOJRUBY | xargs -L ${BATCH_SIZE} -P $PROCESSORS ${JAVA} -cp "${X3DJSONLD}/X3DJSAIL.4.0.full.jar" -Xss1g -Xmx4g -jar ${JRUBY}"
+	printf '%s\n' "${JRUBYNAMES[@]}" | sed -e "$EXTOJRUBY" -e "$DATATOJRUBY" -e "$ROOTTOJRUBY" -e "$PERSONALJRUBY" -e "$PHYSICSTOJRUBY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${JAVA}" -cp "${X3DJSONLD}/X3DJSAIL.4.0.full.jar" -Xss1g -Xmx4g -jar "${JRUBY}"
 	popd
 fi
