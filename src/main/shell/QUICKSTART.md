@@ -31,8 +31,10 @@ Or, create a whole Java distribution, after creating a jar:
 ```
 jpackage --input . --name AntForm --main-jar ./antform.jar   --main-class AntForm   --type app-image
 ```
-Then link whereever you like (Linux, MacOS, Windows has equivalent):
+Then link where you like (Linux, MacOS, Windows has equivalent):
 ```
 ln -s AntForm/bin/AntForm AntFormLauncher  # launcher is the link to be created
 ```
-Then use from your file manager
+Then use from your file manager.
+
+Note that jpackage creates a whole set of licenses in AntForm/lib that you have to review.  I'm not distributing that software.
