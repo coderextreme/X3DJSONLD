@@ -462,7 +462,7 @@ TruffleRubySerializer.prototype = {
 				var y = node.nodeValue.
 					replace(/\\/g, '\\\\').
 					replace(/"/g, '\\"');
-				str += ("    ".repeat(n))+".addComments(CommentsBlock.new(\""+y.split("\n").join('\\n\"+\n\"')+"\"))\n";
+				str += ("    ".repeat(n))+".addComments(\""+y.split("\n").join('\\n\"+\n\"')+"\")\n";
 				if (y !== node.nodeValue) {
 					// console.error("Java Comment Replacing "+node.nodeValue+" with "+y);
 				}

@@ -559,7 +559,7 @@ JavaSerializer.prototype = {
 				}
 
 				var DEFpar = "";
-				if (node.nodeName.startsWith("HAnim")) {
+				if (node.nodeName.startsWith("HAnim") || node.nodeName === "ProtoDeclare") {
 					DEFpar = '"'+getAttribute(node, "DEF")+'"';
 				}
 				let construct = "new "+node.nodeName+"("+DEFpar+")";
@@ -586,7 +586,7 @@ JavaSerializer.prototype = {
 				str += "\n"+("  ".repeat(n))+'.setSourceCode("""\n'+node.nodeValue.split("[\r\n]?[\r\n]").map(function(x) {
 					return x.
 						replace(/\\/g, '\\\\').
-						replace(/"/g, '\\"');
+						replace(/"/g, '&quot;');
 					}).join('\\n\"+\n\"')+'""")';
 			}
 		}

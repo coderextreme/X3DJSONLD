@@ -244,6 +244,10 @@ PythonSerializer.prototype = {
 			method = "addChildren"
 			addpre = "";
 		}
+		if (node.nodeName === 'LayerSet' && addpre+method === "addLayerSet") {
+			method = "Children";
+			addpre = "add";
+		}
 		if (method === "setShaders") {
 			method = "shaders"
 			addpre = "";
