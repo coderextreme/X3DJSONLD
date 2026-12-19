@@ -7,5 +7,8 @@ source venv/bin/activate || source venv/Scripts/activate
 pip install numpy pygltflib
 # feel free to comment out this line:
 pip install defusedxml
-python WinterAndSpringConverter.py JoeKickAnimation.x3d
+# good ones
+# USEAwareConverter3.py
+# USEAwareConverter2.py
+python x3d_to_glb_merged10.py JoeKickAnimation.x3d
 npx sunrize@latest JoeKickAnimation.glb
