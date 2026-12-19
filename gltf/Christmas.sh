@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 IFS=$'\n\t'
+# In a new folder, run this script
 python -m venv venv
 source venv/bin/activate || source venv/Scripts/activate
 pip install numpy pygltflib
