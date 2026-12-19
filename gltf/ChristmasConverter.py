@@ -3108,7 +3108,7 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             minFilter=smp.get('minFilter'),
             wrapS=smp.get('wrapS', 10497),
             wrapT=smp.get('wrapT', 10497),
-            name=smp.get('name'),
+            # name=smp.get('name'),
             extensions=copy.deepcopy(smp.get('extensions')),
             extras=copy.deepcopy(smp.get('extras'))
         ))
@@ -3247,7 +3247,7 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             skin=(skin_base + n['skin']) if n.get('skin') is not None else None,
             camera=(cam_base + n['camera']) if n.get('camera') is not None else None,
             children=[node_base + c for c in (n.get('children') or [])],
-            weights=list(n['weights']) if n.get('weights') is not None else None,
+            # weights=list(n['weights']) if n.get('weights') is not None else None,
             extensions=exts,
             extras=copy.deepcopy(n.get('extras'))
         )
