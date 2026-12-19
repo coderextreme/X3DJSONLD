@@ -1,24 +1,31 @@
-rm ./src/main/c/net/coderextreme/data/*
-rm -r ./src/main/clojure/net/coderextreme/data/*
-rm ./src/main/cplusplus/net/coderextreme/data/*
-rm ./src/main/dart/net/coderextreme/data/*
-rm ./src/main/go/net/coderextreme/data/*
-rm ./src/main/graaljs/net/coderextreme/data/*
-rm ./src/main/graaljs/net/remove/data/*
-rm ./src/main/graalpy/net/coderextreme/data/*
-rm ./src/main/gura/net/coderextreme/data/*
-rm ./src/main/java/net/coderextreme/data/*
-rm ./src/main/java/net/x3djsail/data/*
-rm ./src/main/jruby/net/coderextreme/data/*
-rm ./src/main/node/net/coderextreme/data/*
-rm ./src/main/node/net/ecma/data/*
-rm ./src/main/node/net/x3djsail/data/*
-rm ./src/main/pascal/net/coderextreme/data/*
-rm ./src/main/python/net/coderextreme/data/*
-rm ./src/main/python/net/x3djsail/data/*
-rm ./src/main/quarter/net/coderextreme/data/*
-rm ./src/main/truffleruby/net/coderextreme/data/*
-rm ./src/main/vrml/net/coderextreme/data/*
+for folder in data physics personal
+do
+rm ./src/main/c/net/coderextreme/${folder}/*
+rm -r ./src/main/clojure/net/coderextreme/${folder}/*
+rm ./src/main/cplusplus/net/coderextreme/${folder}/*
+rm ./src/main/dart/net/coderextreme/${folder}/*
+rm ./src/main/go/net/coderextreme/${folder}/*
+rm ./src/main/graaljs/net/coderextreme/${folder}/*
+rm ./src/main/graaljs/net/remove/${folder}/*
+rm ./src/main/graalpy/net/coderextreme/${folder}/*
+rm ./src/main/gura/net/coderextreme/${folder}/*
+rm ./src/main/java/net/coderextreme/${folder}/*
+rm ./src/main/java/net/x3djsail/${folder}/*
+rm ./src/main/jruby/net/coderextreme/${folder}/*
+rm ./src/main/node/net/coderextreme/${folder}/*
+rm ./src/main/node/net/ecma/${folder}/*
+rm ./src/main/node/net/x3djsail/${folder}/*
+rm ./src/main/pascal/net/coderextreme/${folder}/*
+rm ./src/main/python/net/coderextreme/${folder}/*
+rm ./src/main/python/net/x3djsail/${folder}/*
+rm ./src/main/quarter/net/coderextreme/${folder}/*
+rm ./src/main/truffleruby/net/coderextreme/${folder}/*
+rm ./src/main/vrml/net/coderextreme/${folder}/*
+
+done
+
+rm src/main/java/*JavaExport.x3d*
+
 pushd src/specifications
 bash genX3DUOM.sh
 popd
