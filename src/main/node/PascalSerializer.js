@@ -5,6 +5,179 @@ import { convertECMAScriptToPascal } from "./JS2Pas.js";
 const DOUBLE_SUFFIX = "";
 const FLOAT_SUFFIX = "";
 
+const BUILTIN_X3D_FIELD_TYPES = {
+	X3D: { profile: "SFString", version: "SFString" },
+	meta: { name: "SFString", content: "SFString" },
+	component: { name: "SFString", level: "SFInt32" },
+	WorldInfo: { title: "SFString", info: "MFString" },
+	Group: { bboxCenter: "SFVec3f", bboxSize: "SFVec3f" },
+	Transform: {
+		translation: "SFVec3f",
+		rotation: "SFRotation",
+		scale: "SFVec3f",
+		scaleOrientation: "SFRotation",
+		center: "SFVec3f",
+		bboxCenter: "SFVec3f",
+		bboxSize: "SFVec3f"
+	},
+	Switch: { whichChoice: "SFInt32", bboxCenter: "SFVec3f", bboxSize: "SFVec3f" },
+	Viewpoint: {
+		description: "SFString",
+		position: "SFVec3f",
+		orientation: "SFRotation",
+		centerOfRotation: "SFVec3f",
+		fieldOfView: "SFFloat",
+		jump: "SFBool"
+	},
+	NavigationInfo: {
+		avatarSize: "MFFloat",
+		headlight: "SFBool",
+		speed: "SFFloat",
+		type: "MFString",
+		visibilityLimit: "SFFloat"
+	},
+	Background: {
+		skyColor: "MFColor",
+		skyAngle: "MFFloat",
+		groundColor: "MFColor",
+		groundAngle: "MFFloat",
+		frontUrl: "MFString",
+		backUrl: "MFString",
+		leftUrl: "MFString",
+		rightUrl: "MFString",
+		topUrl: "MFString",
+		bottomUrl: "MFString"
+	},
+	Material: {
+		ambientIntensity: "SFFloat",
+		diffuseColor: "SFColor",
+		emissiveColor: "SFColor",
+		specularColor: "SFColor",
+		shininess: "SFFloat",
+		transparency: "SFFloat"
+	},
+	PhysicalMaterial: {
+		baseColor: "SFColor",
+		baseColorFactor: "SFColor",
+		baseTextureCoordinatesId: "SFInt32",
+		emissiveColor: "SFColor",
+		emissiveFactor: "SFColor",
+		emissiveTextureCoordinatesId: "SFInt32",
+		metallic: "SFFloat",
+		metallicRoughnessTextureCoordinatesId: "SFInt32",
+		roughness: "SFFloat",
+		normalScale: "SFFloat",
+		normalTextureCoordinatesId: "SFInt32",
+		occlusionStrength: "SFFloat",
+		occlusionTextureCoordinatesId: "SFInt32",
+		transparency: "SFFloat",
+		alphaCutoff: "SFFloat",
+		alphaMode: "SFString",
+		transmissionFactor: "SFFloat",
+		indexOfRefraction: "SFFloat"
+	},
+	UnlitMaterial: {
+		emissiveColor: "SFColor",
+		emissiveTextureCoordinatesId: "SFInt32",
+		normalScale: "SFFloat",
+		normalTextureCoordinatesId: "SFInt32",
+		transparency: "SFFloat",
+		alphaCutoff: "SFFloat",
+		alphaMode: "SFString"
+	},
+	TwoSidedMaterial: {
+		ambientIntensity: "SFFloat",
+		backAmbientIntensity: "SFFloat",
+		backDiffuseColor: "SFColor",
+		backEmissiveColor: "SFColor",
+		backShininess: "SFFloat",
+		backSpecularColor: "SFColor",
+		backTransparency: "SFFloat",
+		diffuseColor: "SFColor",
+		emissiveColor: "SFColor",
+		separateBackColor: "SFBool",
+		shininess: "SFFloat",
+		specularColor: "SFColor",
+		transparency: "SFFloat"
+	},
+	IORMaterialExtension: {
+		indexOfRefraction: "SFFloat"
+	},
+	IridescenceMaterialExtension: {
+		iridescence: "SFFloat",
+		iridescenceIndexOfRefraction: "SFFloat",
+		iridescenceThicknessMinimum: "SFFloat",
+		iridescenceThicknessMaximum: "SFFloat"
+	},
+	ClearcoatMaterialExtension: {
+		clearcoat: "SFFloat",
+		clearcoatRoughness: "SFFloat",
+		clearcoatTextureCoordinatesId: "SFInt32",
+		clearcoatRoughnessTextureCoordinatesId: "SFInt32",
+		clearcoatNormalTextureCoordinatesId: "SFInt32"
+	},
+	SheenMaterialExtension: {
+		sheenColor: "SFColor",
+		sheenRoughness: "SFFloat",
+		sheenColorTextureCoordinatesId: "SFInt32",
+		sheenRoughnessTextureCoordinatesId: "SFInt32"
+	},
+	SpecularMaterialExtension: {
+		specularFactor: "SFFloat",
+		specularColorFactor: "SFColor",
+		specularTextureCoordinatesId: "SFInt32",
+		specularColorTextureCoordinatesId: "SFInt32"
+	},
+	TransmissionMaterialExtension: {
+		transmissionFactor: "SFFloat",
+		transmissionTextureCoordinatesId: "SFInt32"
+	},
+	VolumeMaterialExtension: {
+		thicknessFactor: "SFFloat",
+		attenuationDistance: "SFFloat",
+		attenuationColor: "SFColor",
+		thicknessTextureCoordinatesId: "SFInt32"
+	},
+	AnisotropyMaterialExtension: {
+		anisotropyStrength: "SFFloat",
+		anisotropyRotation: "SFFloat",
+		anisotropyTextureCoordinatesId: "SFInt32"
+	},
+	EmissiveStrengthMaterialExtension: {
+		emissiveStrength: "SFFloat"
+	},
+	DispersionMaterialExtension: {
+		dispersion: "SFFloat"
+	},
+	DiffuseTransmissionMaterialExtension: {
+		diffuseTransmissionFactor: "SFFloat",
+		diffuseTransmissionColorFactor: "SFColor"
+	},
+	Box: { size: "SFVec3f", solid: "SFBool" },
+	Sphere: { radius: "SFFloat", solid: "SFBool" },
+	Cone: { bottomRadius: "SFFloat", height: "SFFloat", side: "SFBool", bottom: "SFBool", solid: "SFBool" },
+	Cylinder: { radius: "SFFloat", height: "SFFloat", side: "SFBool", top: "SFBool", bottom: "SFBool", solid: "SFBool" },
+	TimeSensor: {
+		cycleInterval: "SFTime",
+		enabled: "SFBool",
+		loop: "SFBool",
+		startTime: "SFTime",
+		stopTime: "SFTime",
+		pauseTime: "SFTime",
+		resumeTime: "SFTime"
+	},
+	PositionInterpolator: { key: "MFFloat", keyValue: "MFVec3f" },
+	OrientationInterpolator: { key: "MFFloat", keyValue: "MFRotation" },
+	ScalarInterpolator: { key: "MFFloat", keyValue: "MFFloat" },
+	ColorInterpolator: { key: "MFFloat", keyValue: "MFColor" },
+	DirectionalLight: { ambientIntensity: "SFFloat", color: "SFColor", direction: "SFVec3f", intensity: "SFFloat", on: "SFBool", global: "SFBool" },
+	PointLight: { ambientIntensity: "SFFloat", attenuation: "SFVec3f", color: "SFColor", intensity: "SFFloat", location: "SFVec3f", on: "SFBool", radius: "SFFloat", global: "SFBool" },
+	SpotLight: { ambientIntensity: "SFFloat", attenuation: "SFVec3f", beamWidth: "SFFloat", color: "SFColor", cutOffAngle: "SFFloat", direction: "SFVec3f", intensity: "SFFloat", location: "SFVec3f", on: "SFBool", radius: "SFFloat", global: "SFBool" },
+	Script: { url: "MFString", directOutput: "SFBool", mustEvaluate: "SFBool" },
+	ComposedShader: { url: "MFString", language: "SFString", mustEvaluate: "SFBool" },
+	ShaderPart: { url: "MFString", type: "SFString" }
+};
+
 export default function PascalSerializer() {
 	this.usesShaderParts = false;
 	this.code = [];
@@ -1141,14 +1314,17 @@ PascalSerializer.prototype = {
 		let addpre = childName !== "IS" ? "Add" : "Set";
 
 		let method = childName || oldNodeName;
+		let matchedFromMap = false;
 		if (mapToMethod && typeof mapToMethod[parentName] === "object") {
 			if (typeof mapToMethod[parentName][childName] === "string") {
 				method = mapToMethod[parentName][childName].slice(3);
 				addpre = "";
+				matchedFromMap = true;
 			}
 		} else if (mapToMethod && typeof mapToMethod[parentName] === "string") {
 			method = mapToMethod[parentName].slice(3);
 			addpre = "";
+			matchedFromMap = true;
 		}
 
 		const containerField = getAttribute(node, "containerField");
@@ -1254,9 +1430,6 @@ PascalSerializer.prototype = {
 			method = "Children";
 			addpre = "Add";
 		}
-		// HAnimJoint is a native hierarchical transform. Keep its center,
-		// translation and rotation on the joint itself; do not bake them into
-		// child translations or synthesize world-space rotations.
 		if (
 			parentName === "HAnimJoint" &&
 			(childName === "HAnimSegment" || childName === "HAnimJoint" || childName === "HAnimSite" || childName === "Transform" || childName === "Shape" || childName === "Group")
@@ -1371,6 +1544,126 @@ PascalSerializer.prototype = {
 		}
 		if (parentName === "ComposedCubeMapTexture" && method.endsWith("Texture")) {
 			method = method.slice(0, -"Texture".length);
+		}
+		if (
+			(parentName === "PhysicalMaterial" ||
+				parentName === "Material" ||
+				parentName === "UnlitMaterial" ||
+				parentName === "TwoSidedMaterial") &&
+			(method === "Extensions" || childName.endsWith("MaterialExtension"))
+		) {
+			method = "Extensions.Add";
+			addpre = "Fd";
+		}
+
+		if (!matchedFromMap && containerField === null) {
+			if (parentName === "Appearance") {
+				if (
+					childName === "Material" ||
+					childName === "PhysicalMaterial" ||
+					childName === "UnlitMaterial" ||
+					childName === "TwoSidedMaterial"
+				) {
+					method = "Material";
+					addpre = "Set";
+				} else if (
+					childName === "ImageTexture" ||
+					childName === "PixelTexture" ||
+					childName === "MovieTexture" ||
+					childName === "MultiTexture" ||
+					childName === "ComposedCubeMapTexture" ||
+					childName === "GeneratedCubeMapTexture" ||
+					childName === "ImageCubeMapTexture"
+				) {
+					method = "Texture";
+					addpre = "Set";
+				} else if (
+					childName === "TextureTransform" ||
+					childName === "MultiTextureTransform" ||
+					childName === "TextureTransform3D" ||
+					childName === "TextureTransformMatrix3D"
+				) {
+					method = "TextureTransform";
+					addpre = "Set";
+				} else if (
+					childName === "ComposedShader" ||
+					childName === "PackagedShader" ||
+					childName === "ProgramShader"
+				) {
+					method = "Shaders.Add";
+					addpre = "Fd";
+				} else if (childName === "FillProperties") {
+					method = "FillProperties.Value";
+					addpre = "Fd";
+				} else if (childName === "PointProperties") {
+					method = "PointProperties.Value";
+					addpre = "Fd";
+				}
+			} else if (parentName === "Shape") {
+				if (childName === "Appearance") {
+					method = "Appearance";
+					addpre = "Set";
+				} else if (
+					[
+						"Box", "Cone", "Cylinder", "Sphere", "Text",
+						"IndexedFaceSet", "IndexedLineSet", "LineSet", "PointSet",
+						"ElevationGrid", "Extrusion",
+						"IndexedTriangleSet", "IndexedTriangleStripSet", "IndexedTriangleFanSet",
+						"TriangleSet", "TriangleStripSet", "TriangleFanSet",
+						"IndexedQuadSet", "QuadSet",
+						"Arc2D", "ArcClose2D", "Circle2D", "Disk2D",
+						"Polyline2D", "Polypoint2D", "Rectangle2D", "TriangleSet2D",
+						"GeoElevationGrid", "NurbsPatchSurface", "NurbsCurve", "Teapot"
+					].includes(childName)
+				) {
+					method = "Geometry";
+					addpre = "Set";
+				}
+			} else if (parentName === "Text" && (childName === "FontStyle" || childName === "ScreenFontStyle")) {
+				method = "FontStyle";
+				addpre = "Set";
+			} else if (
+				[
+					"IndexedFaceSet", "IndexedLineSet", "LineSet", "PointSet",
+					"IndexedTriangleSet", "IndexedTriangleStripSet", "IndexedTriangleFanSet",
+					"TriangleSet", "TriangleStripSet", "TriangleFanSet",
+					"IndexedQuadSet", "QuadSet", "ElevationGrid", "GeoElevationGrid"
+				].includes(parentName)
+			) {
+				if (childName === "Coordinate" || childName === "CoordinateDouble") {
+					method = "Coord";
+					addpre = "Set";
+				} else if (childName === "Color" || childName === "ColorRGBA") {
+					method = "Color";
+					addpre = "Set";
+				} else if (childName === "Normal") {
+					method = "Normal";
+					addpre = "Set";
+				} else if (
+					childName === "TextureCoordinate" ||
+					childName === "MultiTextureCoordinate" ||
+					childName === "TextureCoordinateGenerator"
+				) {
+					method = "TexCoord";
+					addpre = "Set";
+				}
+			} else if (
+				[
+					"Group", "Transform", "Anchor", "Billboard", "Collision", "LOD", "Switch",
+					"Viewport", "Layer", "LayoutLayer", "StaticGroup", "ScreenGroup",
+					"GeoLOD", "GeoLocation", "HAnimSegment", "HAnimSite",
+					"CADAssembly", "CADLayer", "CADPart"
+				].includes(parentName) &&
+				!childName.startsWith("Metadata") &&
+				childName !== "IS" &&
+				method !== "Children.Add" &&
+				method !== "RootNode.Add" &&
+				method !== "Displacers.Add" &&
+				method !== "Viewport.Value"
+			) {
+				method = "Children.Add";
+				addpre = "Fd";
+			}
 		}
 
 		addpre = upperCaseFirst(addpre);
@@ -1952,10 +2245,14 @@ PascalSerializer.prototype = {
 			}
 
 			let attrType = "SFString";
-			if (fieldTypes[elName] && fieldTypes[elName][attr]) {
+			if (fieldTypes && fieldTypes[elName] && fieldTypes[elName][attr]) {
 				attrType = fieldTypes[elName][attr];
-			} else if (fieldTypes[element.nodeName] && fieldTypes[element.nodeName][attr]) {
+			} else if (fieldTypes && fieldTypes[element.nodeName] && fieldTypes[element.nodeName][attr]) {
 				attrType = fieldTypes[element.nodeName][attr];
+			} else if (BUILTIN_X3D_FIELD_TYPES[elName] && BUILTIN_X3D_FIELD_TYPES[elName][attr]) {
+				attrType = BUILTIN_X3D_FIELD_TYPES[elName][attr];
+			} else if (BUILTIN_X3D_FIELD_TYPES[element.nodeName] && BUILTIN_X3D_FIELD_TYPES[element.nodeName][attr]) {
+				attrType = BUILTIN_X3D_FIELD_TYPES[element.nodeName][attr];
 			}
 			if (elName === "GeoViewpoint" && (attr === "position" || attr === "centerOfRotation")) {
 				attrType = "SFVec3f";
@@ -2146,6 +2443,14 @@ PascalSerializer.prototype = {
 				}
 			} else if (method === "AccessType" || method === "Type") {
 				// Handled in field declaration
+			} else if (elName === "PhysicalMaterial" && attr === "transmissionFactor") {
+				if (getAttribute(element, "transparency") === null) {
+					this.statements.push(elVar + ".Transparency := " + strval + "; { mapped from transmissionFactor }\n");
+				} else {
+					this.statements.push("{ PhysicalMaterial.transmissionFactor skipped (unsupported in CGE): " + rawVal + " }\n");
+				}
+			} else if (elName === "PhysicalMaterial" && attr === "indexOfRefraction") {
+				this.statements.push("{ PhysicalMaterial.indexOfRefraction = " + rawVal + " skipped (use IORMaterialExtension in CGE) }\n");
 			} else {
 				this.statements.push(elVar + "." + method + " := " + strval + ";\n");
 			}

@@ -521,7 +521,7 @@ function buildPortableHelpers(ctx) {
         "      Exit;",
         "    end;",
         "  if (FScene <> nil) and (FScene.RootNode <> nil) then",
-        "    Result := FScene.RootNode.FindNode(AName);",
+        "    Result := FScene.RootNode.FindNode(TX3DNode, AName);",
         "  if Result = nil then",
         "    raise Exception.Create('getNamedNode: no node named ' + AName);",
         "end;",
@@ -617,6 +617,83 @@ function buildPortableHelpers(ctx) {
     SetNodeMFVec2Item: makeMFItemSetter("SetNodeMFVec2Item", "TVector2", "TMFVec2f", "Vector2(0, 0)"),
     SetNodeMFVec3Item: makeMFItemSetter("SetNodeMFVec3Item", "TVector3", "TMFVec3f", "Vector3(0, 0, 0)"),
     SetNodeMFVec4Item: makeMFItemSetter("SetNodeMFVec4Item", "TVector4", "TMFVec4f", "Vector4(0, 0, 1, 0)"),
+    SetNodeMFNodeItem: {
+      decl: "procedure SetNodeMFNodeItem(const Node: TX3DNode; const FieldName: String; const Idx: Integer; const Val: TX3DNode; const Time: TX3DTime);",
+      impl: [
+        `procedure ${className}.SetNodeMFNodeItem(const Node: TX3DNode; const FieldName: String; const Idx: Integer; const Val: TX3DNode; const Time: TX3DTime);`,
+        "var",
+        "  FOE: TX3DFieldOrEvent;",
+        "  F, Tmp: TMFNode;",
+        "  OldSnap, Snap: array of TX3DNode;",
+        "  _i, OldLen, NewLen: Integer;",
+        "begin",
+        "  if (Node = nil) or (Idx < 0) then Exit;",
+        "  FOE := Node.FieldOrEvent(FieldName);",
+        "  if not (FOE is TMFNode) then Exit;",
+        "  F := TMFNode(FOE);",
+        "  if (Idx = F.Count) and (Val <> nil) then",
+        "  begin",
+        "    if F.Exposed and (Node.Scene <> nil) then",
+        "    begin",
+        "      Tmp := TMFNode.CreateUndefined(nil, False, FieldName);",
+        "      try",
+        "        for _i := 0 to F.Count - 1 do",
+        "          if F[_i] <> nil then Tmp.Add(F[_i]);",
+        "        Tmp.Add(Val);",
+        "        F.EventIn.Send(Tmp, Time);",
+        "      finally",
+        "        FreeAndNil(Tmp);",
+        "      end;",
+        "    end",
+        "    else",
+        "    begin",
+        "      F.Add(Val);",
+        "      F.Changed;",
+        "    end;",
+        "    Exit;",
+        "  end;",
+        "  OldLen := F.Count;",
+        "  SetLength(OldSnap, OldLen);",
+        "  for _i := 0 to OldLen - 1 do",
+        "  begin",
+        "    OldSnap[_i] := F[_i];",
+        "    if OldSnap[_i] <> nil then OldSnap[_i].KeepExistingBegin;",
+        "  end;",
+        "  if Val <> nil then Val.KeepExistingBegin;",
+        "  try",
+        "    NewLen := OldLen;",
+        "    if Idx >= NewLen then NewLen := Idx + 1;",
+        "    SetLength(Snap, NewLen);",
+        "    for _i := 0 to OldLen - 1 do Snap[_i] := OldSnap[_i];",
+        "    for _i := OldLen to NewLen - 1 do Snap[_i] := nil;",
+        "    Snap[Idx] := Val;",
+        "    if F.Exposed and (Node.Scene <> nil) then",
+        "    begin",
+        "      Tmp := TMFNode.CreateUndefined(nil, False, FieldName);",
+        "      try",
+        "        for _i := 0 to High(Snap) do",
+        "          if Snap[_i] <> nil then Tmp.Add(Snap[_i]);",
+        "        F.EventIn.Send(Tmp, Time);",
+        "      finally",
+        "        FreeAndNil(Tmp);",
+        "      end;",
+        "    end",
+        "    else",
+        "    begin",
+        "      F.Clear;",
+        "      for _i := 0 to High(Snap) do",
+        "        if Snap[_i] <> nil then F.Add(Snap[_i]);",
+        "      F.Changed;",
+        "    end;",
+        "  finally",
+        "    for _i := 0 to High(OldSnap) do",
+        "      if OldSnap[_i] <> nil then OldSnap[_i].KeepExistingEnd;",
+        "    if Val <> nil then Val.KeepExistingEnd;",
+        "  end;",
+        "end;",
+        ""
+      ]
+    },
     GetNodeFieldCount: {
       decl: "function GetNodeFieldCount(const Node: TX3DNode; const FieldName: String): Integer;",
       impl: [
@@ -3469,6 +3546,180 @@ function desugarVariadics(ast, scriptLabel) {
   stray(ast);
   return ast;
 }
+function desugarForEach(ast) {
+  let counter = 0;
+  const clone = (n) => JSON.parse(JSON.stringify(n));
+  const rewriteCallbackReturns = (node, isOutermostBlock) => {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "FunctionExpr" || node.type === "FunctionDecl" || node.type === "For" || node.type === "ForInOf" || node.type === "While" || node.type === "DoWhile") {
+      return;
+    }
+    if (node.type === "Block" && Array.isArray(node.body)) {
+      const stmts = node.body;
+      const out = [];
+      for (let i = 0; i < stmts.length; i++) {
+        const st = stmts[i];
+        if (!st || typeof st !== "object") continue;
+        if (st.type === "Return") {
+          const isLast = isOutermostBlock && i === stmts.length - 1;
+          if (st.arg) {
+            out.push({ type: "ExprStmt", expr: st.arg });
+          }
+          if (!isLast) {
+            out.push({ type: "Continue" });
+          }
+        } else {
+          rewriteCallbackReturns(st, false);
+          out.push(st);
+        }
+      }
+      node.body = out;
+      return;
+    }
+    if (node.type === "If") {
+      const mapSingle = (slot) => {
+        if (!slot) return null;
+        if (slot.type === "Return") {
+          if (slot.arg) {
+            return { type: "Block", body: [{ type: "ExprStmt", expr: slot.arg }, { type: "Continue" }] };
+          }
+          return { type: "Continue" };
+        }
+        rewriteCallbackReturns(slot, false);
+        return slot;
+      };
+      node.consequent = mapSingle(node.consequent);
+      node.alternate = mapSingle(node.alternate);
+      return;
+    }
+    if (node.type === "Try") {
+      if (node.block) rewriteCallbackReturns(node.block, false);
+      if (node.handler && node.handler.body) rewriteCallbackReturns(node.handler.body, false);
+      if (node.finalizer) rewriteCallbackReturns(node.finalizer, false);
+    }
+  };
+  const desugarStmtList = (stmts) => {
+    const out = [];
+    for (const st of stmts) {
+      out.push(...desugarStmt(st));
+    }
+    return out;
+  };
+  const desugarSingleSlot = (st) => {
+    if (!st) return null;
+    const res = desugarStmt(st);
+    if (res.length === 1) return res[0];
+    return { type: "Block", body: res };
+  };
+  const desugarStmt = (stmt) => {
+    if (!stmt || typeof stmt !== "object") return [stmt];
+    switch (stmt.type) {
+      case "Block":
+        stmt.body = desugarStmtList(stmt.body);
+        return [stmt];
+      case "If":
+        stmt.consequent = desugarSingleSlot(stmt.consequent);
+        stmt.alternate = desugarSingleSlot(stmt.alternate);
+        return [stmt];
+      case "While":
+      case "DoWhile":
+      case "For":
+      case "ForInOf":
+        stmt.body = desugarSingleSlot(stmt.body);
+        return [stmt];
+      case "Switch":
+        for (const c of stmt.cases) {
+          c.consequent = desugarStmtList(c.consequent);
+        }
+        return [stmt];
+      case "Try":
+        if (stmt.block) stmt.block.body = desugarStmtList(stmt.block.body);
+        if (stmt.handler && stmt.handler.body) stmt.handler.body.body = desugarStmtList(stmt.handler.body.body);
+        if (stmt.finalizer) stmt.finalizer.body = desugarStmtList(stmt.finalizer.body);
+        return [stmt];
+      case "FunctionDecl":
+        if (stmt.body && stmt.body.body) stmt.body.body = desugarStmtList(stmt.body.body);
+        return [stmt];
+      case "ExprStmt": {
+        const expr = stmt.expr;
+        if (expr && expr.type === "Call" && expr.callee && expr.callee.type === "Member" && expr.callee.property === "forEach" && Array.isArray(expr.args) && expr.args.length >= 1 && expr.args[0] && expr.args[0].type === "FunctionExpr") {
+          const cb = expr.args[0];
+          const arrExpr = expr.callee.object;
+          const idxNum = counter++;
+          const idxVar = `_fe_i_${idxNum}`;
+          const preDecls = [];
+          let arrTarget = arrExpr;
+          if (arrExpr.type !== "Identifier") {
+            const arrVar = `_fe_arr_${idxNum}`;
+            preDecls.push({
+              type: "VarDecl",
+              kind: "var",
+              decls: [{ name: arrVar, init: arrExpr }]
+            });
+            arrTarget = { type: "Identifier", name: arrVar };
+          }
+          if (cb.body && Array.isArray(cb.body.body)) {
+            cb.body.body = desugarStmtList(cb.body.body);
+          }
+          rewriteCallbackReturns(cb.body, true);
+          const bindings = [];
+          const cbParams = cb.params || [];
+          if (cbParams[0]) {
+            bindings.push({
+              type: "VarDecl",
+              kind: "var",
+              decls: [
+                {
+                  name: cbParams[0],
+                  init: { type: "Index", object: clone(arrTarget), index: { type: "Identifier", name: idxVar } }
+                }
+              ]
+            });
+          }
+          if (cbParams[1]) {
+            bindings.push({
+              type: "VarDecl",
+              kind: "var",
+              decls: [{ name: cbParams[1], init: { type: "Identifier", name: idxVar } }]
+            });
+          }
+          if (cbParams[2]) {
+            bindings.push({
+              type: "VarDecl",
+              kind: "var",
+              decls: [{ name: cbParams[2], init: clone(arrTarget) }]
+            });
+          }
+          const loopBodyStmts = [...bindings, ...cb.body && cb.body.body || []];
+          const forNode = {
+            type: "For",
+            init: {
+              type: "VarDecl",
+              kind: "var",
+              decls: [{ name: idxVar, init: { type: "Literal", kind: "number", value: "0" } }]
+            },
+            test: {
+              type: "Binary",
+              op: "<",
+              left: { type: "Identifier", name: idxVar },
+              right: { type: "Member", object: clone(arrTarget), property: "length" }
+            },
+            update: { type: "Update", op: "++", prefix: false, arg: { type: "Identifier", name: idxVar } },
+            body: { type: "Block", body: loopBodyStmts }
+          };
+          return [...preDecls, forNode];
+        }
+        return [stmt];
+      }
+      default:
+        return [stmt];
+    }
+  };
+  if (ast && Array.isArray(ast.body)) {
+    ast.body = desugarStmtList(ast.body);
+  }
+  return ast;
+}
 
 // src/lib/js2pasCodegen.ts
 var SCENE_API_CALLS = /* @__PURE__ */ new Set(["createNode", "getNamedNode", "addNamedNode"]);
@@ -3796,6 +4047,20 @@ var FALLBACK_NODE_FIELD_TYPES = {
   diffuseColor: "SFVec3f",
   emissiveColor: "SFVec3f",
   specularColor: "SFVec3f",
+  baseColor: "SFColor",
+  emissiveFactor: "SFColor",
+  roughness: "SFFloat",
+  metallic: "SFFloat",
+  normalScale: "SFFloat",
+  occlusionStrength: "SFFloat",
+  transmissionFactor: "SFFloat",
+  indexOfRefraction: "SFFloat",
+  iridescence: "SFFloat",
+  iridescenceIndexOfRefraction: "SFFloat",
+  iridescenceThicknessMinimum: "SFFloat",
+  iridescenceThicknessMaximum: "SFFloat",
+  alphaMode: "SFString",
+  alphaCutoff: "SFFloat",
   skyColor: "MFColor",
   groundColor: "MFColor",
   skyAngle: "MFFloat",
@@ -3831,6 +4096,16 @@ var FALLBACK_NODE_FIELD_TYPES = {
   description: "SFString",
   whichChoice: "SFInt32",
   children: "MFNode",
+  skeleton: "MFNode",
+  segments: "MFNode",
+  joints: "MFNode",
+  sites: "MFNode",
+  viewpoints: "MFNode",
+  skin: "MFNode",
+  skinCoord: "SFNode",
+  skinNormal: "SFNode",
+  motions: "MFNode",
+  parts: "MFNode",
   coord: "SFNode",
   geometry: "SFNode",
   appearance: "SFNode",
@@ -3845,6 +4120,10 @@ var FALLBACK_NODE_FIELD_TYPES = {
   spine: "MFVec3f",
   crossSection: "MFVec2f",
   coordIndex: "MFInt32",
+  vertexCount: "MFInt32",
+  name: "SFString",
+  version: "SFString",
+  loa: "SFInt32",
   string: "MFString",
   url: "MFString",
   type: "MFString"
@@ -3987,7 +4266,11 @@ function transpileECMAScriptToPascal(source, options = {}) {
   };
   const pascalDefaultForType = (t) => {
     if (recordDefsByName.has(t)) {
-      return "MakeDefault_" + t;
+      const def = recordDefsByName.get(t);
+      usedRecordTypes.add(t);
+      usedRecordCtors.add(t);
+      const args = def.fields.map((rf) => pascalDefaultForType(rf.rawType));
+      return `${def.ctorName}(${args.join(", ")})`;
     }
     switch (t) {
       case "Boolean":
@@ -4020,9 +4303,11 @@ function transpileECMAScriptToPascal(source, options = {}) {
   const rawLines = String(source || "").split(/\r?\n/);
   const { code: cleanSource, lineOffset } = stripScriptProtocol(source);
   const tokens = tokenize(cleanSource, lineOffset);
-  const ast = desugarVariadics(
-    hoistListenerFunctions(hoistFunctionExpressions(new Parser(tokens, rawLines, scriptLabel).parseProgram())),
-    scriptLabel
+  const ast = desugarForEach(
+    desugarVariadics(
+      hoistListenerFunctions(hoistFunctionExpressions(new Parser(tokens, rawLines, scriptLabel).parseProgram())),
+      scriptLabel
+    )
   );
   const fieldMap = /* @__PURE__ */ new Map();
   for (const f of explicitFields) {
@@ -4496,7 +4781,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
     const scanDom = (n) => {
       if (!n || typeof n !== "object") return false;
       const nd = n;
-      if (nd.type === "Member" && isDirectIdent(nd.object, paramName) && DOM_XML_MEMBERS.has(nd.property) && nd.property !== "item" && !isBrowserOnlyMember(nd.property, nd.object)) {
+      if (nd.type === "Member" && isDirectIdent(nd.object, paramName) && DOM_XML_MEMBERS.has(nd.property) && nd.property !== "item" && nd.property !== "children" && !isBrowserOnlyMember(nd.property, nd.object)) {
         return true;
       }
       for (const k of Object.keys(nd)) {
@@ -4551,6 +4836,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
       "trim",
       "push",
       "join",
+      "forEach",
+      "map",
+      "filter",
+      "find",
+      "some",
+      "every",
       ...DOM_ONLY_MEMBERS
     ]);
     const scan = (n) => {
@@ -4575,7 +4866,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
     if (!node || typeof node !== "object") return false;
     const n = node;
     if (n.type === "Index" && isDirectIdent(n.object, paramName)) return true;
-    if (n.type === "Call" && n.callee && n.callee.type === "Member" && isDirectIdent(n.callee.object, paramName) && (n.callee.property === "push" || n.callee.property === "join")) {
+    if (n.type === "Call" && n.callee && n.callee.type === "Member" && isDirectIdent(n.callee.object, paramName) && (n.callee.property === "push" || n.callee.property === "join" || n.callee.property === "forEach")) {
       return true;
     }
     for (const k of Object.keys(n)) {
@@ -4617,6 +4908,10 @@ function transpileECMAScriptToPascal(source, options = {}) {
         "CylinderSensor",
         "PlaneSensor",
         "Switch",
+        "PhysicalMaterial",
+        "IORMaterialExtension",
+        "IridescenceMaterialExtension",
+        "UnlitMaterial",
         "Material",
         "Group",
         "Text"
@@ -4636,6 +4931,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
     if (!found && propName.startsWith("set_")) found = lookupProp(propName.slice(4));
     if (!found && propName.endsWith("_changed")) found = lookupProp(propName.slice(0, -"_changed".length));
     return found;
+  };
+  const isUnwrappedSFNodeValueExpr = (objExpr, propName) => {
+    if (propName !== "value" || !objExpr || objExpr.type !== "Identifier") return false;
+    const fm = fieldMap.get(objExpr.name);
+    if (!fm || fm.type !== "SFNode") return false;
+    return !/meta/i.test(objExpr.name);
   };
   const scriptGlobals = /* @__PURE__ */ new Map();
   const emptyGlobalArrays = /* @__PURE__ */ new Set();
@@ -4706,17 +5007,40 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
     return "unknown";
   };
-  const disambiguateFunctionVarDecls = (fnBody, paramList) => {
+  const disambiguateFunctionVarDecls = (fnBody, paramList, isHandler) => {
     const firstDecls = /* @__PURE__ */ new Map();
     for (const p of paramList) firstDecls.set(p, "param");
     const renameMap = /* @__PURE__ */ new Map();
     const allUsedNames = /* @__PURE__ */ new Set([...paramList, ...fieldMap.keys()]);
+    const allUsedLowerNames = /* @__PURE__ */ new Set(["time"]);
+    if (isHandler) allUsedLowerNames.add("value");
+    for (const p of paramList) allUsedLowerNames.add(sanitizeId(p).toLowerCase());
+    for (const k of fieldMap.keys()) allUsedLowerNames.add(sanitizeId(k).toLowerCase());
+    for (const k of scriptGlobals.keys()) allUsedLowerNames.add(sanitizeId(k).toLowerCase());
     const collectNames = (nd) => {
       if (!nd || typeof nd !== "object") return;
       const n = nd;
-      if (n.type === "Identifier") allUsedNames.add(n.name);
+      if (n.type === "Identifier") {
+        allUsedNames.add(n.name);
+        allUsedLowerNames.add(sanitizeId(n.name).toLowerCase());
+      }
       if (n.type === "VarDecl") {
-        for (const d of n.decls) allUsedNames.add(d.name);
+        for (const d of n.decls) {
+          allUsedNames.add(d.name);
+          allUsedLowerNames.add(sanitizeId(d.name).toLowerCase());
+        }
+      }
+      if (n.type === "ForInOf") {
+        allUsedNames.add(n.leftVar);
+        allUsedLowerNames.add(sanitizeId(n.leftVar).toLowerCase());
+      }
+      if (n.type === "Try" && n.handler && n.handler.param) {
+        allUsedNames.add(n.handler.param);
+        allUsedLowerNames.add(sanitizeId(n.handler.param).toLowerCase());
+      }
+      if (n.type === "FunctionDecl") {
+        allUsedNames.add(n.name);
+        allUsedLowerNames.add(sanitizeId(n.name).toLowerCase());
       }
       for (const k of Object.keys(n)) {
         const ch = n[k];
@@ -4725,6 +5049,114 @@ function transpileECMAScriptToPascal(source, options = {}) {
       }
     };
     collectNames(fnBody);
+    const usedLowerToJsName = /* @__PURE__ */ new Map();
+    usedLowerToJsName.set("time", "__pascal_Time__");
+    if (isHandler) {
+      usedLowerToJsName.set(
+        "value",
+        paramList[0] && sanitizeId(paramList[0]).toLowerCase() === "value" ? paramList[0] : "__pascal_Value__"
+      );
+    }
+    for (const p of paramList) {
+      const lp = sanitizeId(p).toLowerCase();
+      if (!usedLowerToJsName.has(lp)) usedLowerToJsName.set(lp, p);
+    }
+    const caseRenameMap = /* @__PURE__ */ new Map();
+    const registerLocalDecl = (nm) => {
+      if (!nm || fieldMap.has(nm) || scriptGlobals.has(nm) || paramList.includes(nm) || JS_BUILTIN_OBJECTS.has(nm)) {
+        return;
+      }
+      const lower = sanitizeId(nm).toLowerCase();
+      const existing = usedLowerToJsName.get(lower);
+      if (!existing) {
+        usedLowerToJsName.set(lower, nm);
+        return;
+      }
+      if (existing === nm || caseRenameMap.has(nm)) return;
+      let idx = 2;
+      let candidate = `${nm}_${idx}`;
+      while (allUsedNames.has(candidate) || allUsedLowerNames.has(sanitizeId(candidate).toLowerCase())) {
+        idx++;
+        candidate = `${nm}_${idx}`;
+      }
+      allUsedNames.add(candidate);
+      allUsedLowerNames.add(sanitizeId(candidate).toLowerCase());
+      caseRenameMap.set(nm, candidate);
+    };
+    const collectNestedFnNames = (nd) => {
+      if (!nd || typeof nd !== "object") return;
+      const n = nd;
+      if (n.type === "FunctionDecl") {
+        const lp = sanitizeId(n.name).toLowerCase();
+        if (!usedLowerToJsName.has(lp)) usedLowerToJsName.set(lp, n.name);
+        return;
+      }
+      for (const k of Object.keys(n)) {
+        const ch = n[k];
+        if (Array.isArray(ch)) ch.forEach(collectNestedFnNames);
+        else if (ch && typeof ch === "object") collectNestedFnNames(ch);
+      }
+    };
+    collectNestedFnNames(fnBody);
+    const scanCaseDecls = (nd) => {
+      if (!nd || typeof nd !== "object") return;
+      const n = nd;
+      if (n.type === "FunctionDecl") return;
+      if (n.type === "VarDecl") {
+        for (const d of n.decls) {
+          if (d.init) scanCaseDecls(d.init);
+          registerLocalDecl(d.name);
+        }
+        return;
+      }
+      if (n.type === "ForInOf") {
+        registerLocalDecl(n.leftVar);
+      } else if (n.type === "Try" && n.handler && n.handler.param) {
+        registerLocalDecl(n.handler.param);
+      } else if (n.type === "Assign" && n.left && n.left.type === "Identifier") {
+        registerLocalDecl(n.left.name);
+      }
+      for (const k of Object.keys(n)) {
+        const ch = n[k];
+        if (Array.isArray(ch)) ch.forEach(scanCaseDecls);
+        else if (ch && typeof ch === "object") scanCaseDecls(ch);
+      }
+    };
+    for (const st of fnBody.body) scanCaseDecls(st);
+    if (caseRenameMap.size > 0) {
+      const rewriteCaseCollisions = (nd) => {
+        if (!nd || typeof nd !== "object") return;
+        const n = nd;
+        if (n.type === "FunctionDecl") return;
+        if (n.type === "Identifier" && caseRenameMap.has(n.name)) {
+          n.name = caseRenameMap.get(n.name);
+          return;
+        }
+        if (n.type === "VarDecl") {
+          for (const d of n.decls) {
+            if (d.init) rewriteCaseCollisions(d.init);
+            if (caseRenameMap.has(d.name)) d.name = caseRenameMap.get(d.name);
+          }
+          return;
+        }
+        if (n.type === "ForInOf" && caseRenameMap.has(n.leftVar)) {
+          n.leftVar = caseRenameMap.get(n.leftVar);
+        } else if (n.type === "Try" && n.handler && n.handler.param && caseRenameMap.has(n.handler.param)) {
+          n.handler.param = caseRenameMap.get(n.handler.param);
+        }
+        for (const k of Object.keys(n)) {
+          if (k === "property" && n.type === "Member") continue;
+          if (k === "callee" && n.type === "Call" && n.callee && n.callee.type === "Identifier") {
+            for (const a of n.args) rewriteCaseCollisions(a);
+            continue;
+          }
+          const ch = n[k];
+          if (Array.isArray(ch)) ch.forEach(rewriteCaseCollisions);
+          else if (ch && typeof ch === "object") rewriteCaseCollisions(ch);
+        }
+      };
+      for (const st of fnBody.body) rewriteCaseCollisions(st);
+    }
     const rewriteIdents = (nd) => {
       if (!nd || typeof nd !== "object") return;
       const n = nd;
@@ -4743,11 +5175,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
             if (!compatible && prevKind !== "param") {
               let idx = 2;
               let candidate = `${d.name}${idx}`;
-              while (allUsedNames.has(candidate)) {
+              while (allUsedNames.has(candidate) || allUsedLowerNames.has(sanitizeId(candidate).toLowerCase())) {
                 idx++;
                 candidate = `${d.name}${idx}`;
               }
               allUsedNames.add(candidate);
+              allUsedLowerNames.add(sanitizeId(candidate).toLowerCase());
               renameMap.set(d.name, candidate);
               d.name = candidate;
               firstDecls.set(candidate, initKind);
@@ -4923,17 +5356,18 @@ function transpileECMAScriptToPascal(source, options = {}) {
         const rf = def.fields.find((f) => f.fieldName === sanProp);
         if (rf) return rf.rawType;
       }
-      if (["x", "y", "z", "w", "r", "g", "b", "a", "angle"].includes(expr.property)) {
-        return ot.endsWith("Double") ? "Double" : "Single";
-      }
       if (ot === "TDOMNode") {
         const dt = domMemberType(expr.property);
         if (dt) return dt;
       }
       if (ot === "JsInputEvent" && INPUT_EVENT_FIELDS[expr.property]) return INPUT_EVENT_FIELDS[expr.property][1];
       if (ot === "TX3DNode") {
+        if (isUnwrappedSFNodeValueExpr(expr.object, expr.property)) return "TX3DNode";
         const x3dT = resolveNodeFieldX3DType(expr.object, expr.property);
         if (x3dT && X3D_TYPE_TO_PASCAL[x3dT]) return X3D_TYPE_TO_PASCAL[x3dT];
+      }
+      if (["x", "y", "z", "w", "r", "g", "b", "a", "angle"].includes(expr.property)) {
+        return ot.endsWith("Double") ? "Double" : "Single";
       }
       if (ot === "Single" && expr.property === "name") return "String";
     }
@@ -5782,32 +6216,56 @@ function transpileECMAScriptToPascal(source, options = {}) {
       }
       activeEventParams = evSet;
       activeSkippedBrowserVars = computeFnSkippedVars(fn);
-      let pMap = null;
-      if (pass > 0 && !isHandlerName(fnName)) {
-        const vars = helperParamVariants.get(fnName);
-        if (vars && vars[0]) {
-          pMap = /* @__PURE__ */ new Map();
-          fn.params.forEach((p, idx) => pMap.set(p, vars[0][idx] || "Single"));
+      const scanWithPMap = (pMap) => {
+        const tmpLocals = /* @__PURE__ */ new Map();
+        const tmpAssigned = /* @__PURE__ */ new Set();
+        const tmpUninit = /* @__PURE__ */ new Set();
+        const tmpEmptyArrays = /* @__PURE__ */ new Set();
+        const tmpEmptyMaps = /* @__PURE__ */ new Set();
+        const tmpCatch = /* @__PURE__ */ new Set();
+        const tmpNonLocals = /* @__PURE__ */ new Set([
+          ...fieldMap.keys(),
+          ...scriptGlobals.keys(),
+          ...fn.params,
+          "Math",
+          "Browser",
+          "console"
+        ]);
+        collectFnLocals(fn.body, tmpLocals, tmpAssigned, tmpNonLocals, tmpUninit, tmpEmptyArrays, tmpEmptyMaps, pMap, tmpCatch);
+        collectFnLocals(fn.body, tmpLocals, tmpAssigned, tmpNonLocals, tmpUninit, tmpEmptyArrays, tmpEmptyMaps, pMap, tmpCatch);
+        refineParentLocalsFromNested(fn.body, tmpLocals, tmpEmptyArrays, tmpEmptyMaps, pMap);
+        scanCallSites(fn.body, tmpLocals, pMap);
+      };
+      if (isHandlerName(fnName)) {
+        let pMap = null;
+        if (fn.params.length > 0) {
+          const fInfo = fieldMap.get(fnName) || (fnName.startsWith("set_") ? fieldMap.get(fnName.slice(4)) : null);
+          if (fInfo) {
+            pMap = /* @__PURE__ */ new Map();
+            pMap.set(fn.params[0], fInfo.pascalType);
+          } else if (autoHandlerParamTypes.has(fnName)) {
+            pMap = /* @__PURE__ */ new Map();
+            pMap.set(fn.params[0], X3D_TYPE_TO_PASCAL[autoHandlerParamTypes.get(fnName)] || "Single");
+          }
+          if (pMap && fn.params.length > 1 && fnName !== "initialize" && fnName !== "shutdown") {
+            pMap.set(fn.params[1], "Double");
+          }
         }
+        scanWithPMap(pMap);
+      } else if (pass > 0) {
+        const vars = helperParamVariants.get(fnName);
+        if (vars && vars.length > 0) {
+          for (const v of vars) {
+            const pMap = /* @__PURE__ */ new Map();
+            fn.params.forEach((p, idx) => pMap.set(p, v[idx] || "Single"));
+            scanWithPMap(pMap);
+          }
+        } else {
+          scanWithPMap(null);
+        }
+      } else {
+        scanWithPMap(null);
       }
-      const tmpLocals = /* @__PURE__ */ new Map();
-      const tmpAssigned = /* @__PURE__ */ new Set();
-      const tmpUninit = /* @__PURE__ */ new Set();
-      const tmpEmptyArrays = /* @__PURE__ */ new Set();
-      const tmpEmptyMaps = /* @__PURE__ */ new Set();
-      const tmpCatch = /* @__PURE__ */ new Set();
-      const tmpNonLocals = /* @__PURE__ */ new Set([
-        ...fieldMap.keys(),
-        ...scriptGlobals.keys(),
-        ...fn.params,
-        "Math",
-        "Browser",
-        "console"
-      ]);
-      collectFnLocals(fn.body, tmpLocals, tmpAssigned, tmpNonLocals, tmpUninit, tmpEmptyArrays, tmpEmptyMaps, pMap, tmpCatch);
-      collectFnLocals(fn.body, tmpLocals, tmpAssigned, tmpNonLocals, tmpUninit, tmpEmptyArrays, tmpEmptyMaps, pMap, tmpCatch);
-      refineParentLocalsFromNested(fn.body, tmpLocals, tmpEmptyArrays, tmpEmptyMaps, pMap);
-      scanCallSites(fn.body, tmpLocals, pMap);
     }
     activeSkippedBrowserVars = skippedBrowserVars;
     activeEventParams = /* @__PURE__ */ new Set();
@@ -5828,6 +6286,8 @@ function transpileECMAScriptToPascal(source, options = {}) {
           if (!vecFromBody && !callSet.has("TVector4") && !callSet.has("TVector3") && !callSet.has("TVector2") && (callSet.has("JsInputEvent") || usesAsInputEvent(fn.body, p))) {
             return ["JsInputEvent"];
           }
+          const recCallTypes = Array.from(callSet).filter((t) => recordDefsByName.has(t));
+          if (recCallTypes.length > 0) return recCallTypes;
           if (usesAsNode(fn.body, p)) return ["TX3DNode"];
           if (callSet.has("TX3DNode") && !(callSet.size === 1 && !usesAsNode(fn.body, p))) return ["TX3DNode"];
           if (callSet.has("TVector4") || vecFromBody === "TVector4") return ["TVector4"];
@@ -5933,10 +6393,21 @@ function transpileECMAScriptToPascal(source, options = {}) {
         }
         refineGlobalTypes(fn.body, retLocals, pMap, false);
       } else {
+        const hParamMap = /* @__PURE__ */ new Map();
+        const fInfo = fieldMap.get(fnName) || (fnName.startsWith("set_") ? fieldMap.get(fnName.slice(4)) : null);
+        if (fn.params.length > 0) {
+          if (fInfo) hParamMap.set(fn.params[0], fInfo.pascalType);
+          else if (autoHandlerParamTypes.has(fnName)) {
+            hParamMap.set(fn.params[0], X3D_TYPE_TO_PASCAL[autoHandlerParamTypes.get(fnName)] || "Single");
+          }
+          if (fn.params.length > 1 && fnName !== "initialize" && fnName !== "shutdown") {
+            hParamMap.set(fn.params[1], "Double");
+          }
+        }
         const hLocals = /* @__PURE__ */ new Map();
         const hNonLocals = /* @__PURE__ */ new Set([...fieldMap.keys(), ...scriptGlobals.keys(), ...fn.params, "Math", "Browser", "console"]);
-        collectFnLocals(fn.body, hLocals, /* @__PURE__ */ new Set(), hNonLocals, /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), null, /* @__PURE__ */ new Set());
-        refineGlobalTypes(fn.body, hLocals, null, false);
+        collectFnLocals(fn.body, hLocals, /* @__PURE__ */ new Set(), hNonLocals, /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), hParamMap, /* @__PURE__ */ new Set());
+        refineGlobalTypes(fn.body, hLocals, hParamMap, false);
       }
     }
     for (const st of topLevelStmts) refineGlobalTypes(st, null, null, false);
@@ -5947,9 +6418,22 @@ function transpileECMAScriptToPascal(source, options = {}) {
   for (const st of topLevelStmts) refineGlobalTypes(st, null, null, false);
   for (const [fnName, fn] of functions.entries()) {
     const pMap = /* @__PURE__ */ new Map();
-    const variants = helperParamVariants.get(fnName);
-    if (!isHandlerName(fnName) && variants && variants[0]) {
-      fn.params.forEach((p, idx) => pMap.set(p, variants[0][idx] || "Single"));
+    if (isHandlerName(fnName)) {
+      const fInfo = fieldMap.get(fnName) || (fnName.startsWith("set_") ? fieldMap.get(fnName.slice(4)) : null);
+      if (fn.params.length > 0) {
+        if (fInfo) pMap.set(fn.params[0], fInfo.pascalType);
+        else if (autoHandlerParamTypes.has(fnName)) {
+          pMap.set(fn.params[0], X3D_TYPE_TO_PASCAL[autoHandlerParamTypes.get(fnName)] || "Single");
+        }
+        if (fn.params.length > 1 && fnName !== "initialize" && fnName !== "shutdown") {
+          pMap.set(fn.params[1], "Double");
+        }
+      }
+    } else {
+      const variants = helperParamVariants.get(fnName);
+      if (variants && variants[0]) {
+        fn.params.forEach((p, idx) => pMap.set(p, variants[0][idx] || "Single"));
+      }
     }
     const fLocals = /* @__PURE__ */ new Map();
     const fNonLocals = /* @__PURE__ */ new Set([...fieldMap.keys(), ...scriptGlobals.keys(), ...fn.params, "Math", "Browser", "console"]);
@@ -5963,8 +6447,8 @@ function transpileECMAScriptToPascal(source, options = {}) {
       emptyGlobalArrays.delete(gName);
     }
   }
-  for (const fn of functions.values()) {
-    disambiguateFunctionVarDecls(fn.body, fn.params);
+  for (const [fnName, fn] of functions.entries()) {
+    disambiguateFunctionVarDecls(fn.body, fn.params, isHandlerName(fnName));
   }
   const methodNames = /* @__PURE__ */ new Map();
   for (const fnName of functions.keys()) {
@@ -6199,12 +6683,10 @@ function transpileECMAScriptToPascal(source, options = {}) {
         if (recordDefsByName.has(objType)) {
           return `${wrappedObj}.${sanitizeId(prop)}`;
         }
-        if (["x", "y", "z", "w"].includes(prop)) return `${wrappedObj}.${prop.toUpperCase()}`;
-        if (prop === "r") return `${wrappedObj}.X`;
-        if (prop === "g") return `${wrappedObj}.Y`;
-        if (prop === "b") return `${wrappedObj}.Z`;
-        if (prop === "a" || prop === "angle") return `${wrappedObj}.W`;
         if (objType === "TX3DNode") {
+          if (isUnwrappedSFNodeValueExpr(obj, prop)) {
+            return objCode;
+          }
           const x3dT = resolveNodeFieldX3DType(obj, prop);
           let getter = "GetNodeFloat";
           if (x3dT === "SFNode") getter = "GetNodeSFNode";
@@ -6226,6 +6708,11 @@ function transpileECMAScriptToPascal(source, options = {}) {
           usedSendHelpers.add(getter);
           return `${getter}(${objCode}, ${escapePascalString(prop)})`;
         }
+        if (["x", "y", "z", "w"].includes(prop)) return `${wrappedObj}.${prop.toUpperCase()}`;
+        if (prop === "r") return `${wrappedObj}.X`;
+        if (prop === "g") return `${wrappedObj}.Y`;
+        if (prop === "b") return `${wrappedObj}.Z`;
+        if (prop === "a" || prop === "angle") return `${wrappedObj}.W`;
         return `${wrappedObj}.${prop}`;
       }
       case "Index": {
@@ -6753,7 +7240,30 @@ function transpileECMAScriptToPascal(source, options = {}) {
             if (isHandlerName(c.name)) return `${mName}(nil, Time)`;
             const fnDecl = functions.get(c.name);
             const variants = helperParamVariants.get(c.name) || [[]];
-            const pTypes = variants[0] || [];
+            let pTypes = variants[0] || [];
+            if (variants.length > 1) {
+              const actualArgTypes = expr.args.map((a) => inferPascalType(a, localScope, curParamTypeMap));
+              const exactMatch = variants.find(
+                (v) => v.every((vt, idx) => {
+                  const at = actualArgTypes[idx];
+                  return !at || vt === at;
+                })
+              );
+              const compatMatch = exactMatch || variants.find(
+                (v) => v.every((vt, idx) => {
+                  const aNode = expr.args[idx];
+                  if (!aNode) return true;
+                  if (aNode.type === "Literal" && (aNode.kind === "null" || aNode.kind === "undefined")) return true;
+                  const at = actualArgTypes[idx];
+                  if (vt === at) return true;
+                  if ((vt === "Single" || vt === "Double") && (at === "Integer" || at === "Int32" || at === "Single")) {
+                    return true;
+                  }
+                  return false;
+                })
+              );
+              if (compatMatch) pTypes = compatMatch;
+            }
             const padded = fnDecl.params.map((_, idx) => {
               const pType = pTypes[idx] || "Single";
               if (idx < args.length) {
@@ -6798,7 +7308,8 @@ function transpileECMAScriptToPascal(source, options = {}) {
           const x3dT = resolveNodeFieldX3DType(expr.left.object.object, expr.left.object.property);
           const rhsType = inferPascalType(expr.right, localScope, curParamTypeMap);
           let setter = "SetNodeMFFloatItem";
-          if (x3dT === "MFInt32") setter = "SetNodeMFInt32Item";
+          if (x3dT === "MFNode" || rhsType === "TX3DNode") setter = "SetNodeMFNodeItem";
+          else if (x3dT === "MFInt32") setter = "SetNodeMFInt32Item";
           else if (x3dT === "MFBool" || rhsType === "Boolean") setter = "SetNodeMFBoolItem";
           else if (x3dT === "MFString" || rhsType === "String") setter = "SetNodeMFStringItem";
           else if (x3dT === "MFVec2f" || rhsType === "TVector2") setter = "SetNodeMFVec2Item";
@@ -6862,7 +7373,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
             return `${helper}(${objCode}, ${keyCode}, ${rhsCode}, Time)`;
           }
         }
-        if (expr.op === "=" && expr.left && expr.left.type === "Member" && !["x", "y", "z", "w", "r", "g", "b", "a"].includes(expr.left.property) && inferPascalType(expr.left.object, localScope, curParamTypeMap) === "TX3DNode") {
+        if (expr.op === "=" && expr.left && expr.left.type === "Member" && inferPascalType(expr.left.object, localScope, curParamTypeMap) === "TX3DNode") {
           const objCode = emitExpr(expr.left.object, localScope, curParamMap, curParamTypeMap, fx);
           const rhsCode = emitExpr(expr.right, localScope, curParamMap, curParamTypeMap, fx);
           const rhsType = inferPascalType(expr.right, localScope, curParamTypeMap);
@@ -8857,6 +9368,19 @@ function transpileECMAScriptToPascal(source, options = {}) {
       helperImpls.push(...def.impl);
     }
   }
+  const recordDecls = [];
+  const recordList = Array.from(recordDefsByName.values());
+  for (let ri = recordList.length - 1; ri >= 0; ri--) {
+    const def = recordList[ri];
+    if (!usedRecordTypes.has(def.name)) continue;
+    for (const rf of def.fields) {
+      if (recordDefsByName.has(rf.rawType)) usedRecordTypes.add(rf.rawType);
+    }
+  }
+  for (const def of recordList) {
+    if (!usedRecordTypes.has(def.name)) continue;
+    for (const rf of def.fields) toPascalDeclType(rf.rawType);
+  }
   const sortedArrayTypes = Array.from(usedArrayTypes).sort((a, b) => {
     const a2 = a.startsWith("array of array") ? 1 : 0;
     const b2 = b.startsWith("array of array") ? 1 : 0;
@@ -8879,15 +9403,6 @@ function transpileECMAScriptToPascal(source, options = {}) {
     if (def) {
       typeAliasDecls.push(...def.typeDecl);
       globalMapImpls.push(...def.impl);
-    }
-  }
-  const recordDecls = [];
-  const recordList = Array.from(recordDefsByName.values());
-  for (let ri = recordList.length - 1; ri >= 0; ri--) {
-    const def = recordList[ri];
-    if (!usedRecordTypes.has(def.name)) continue;
-    for (const rf of def.fields) {
-      if (recordDefsByName.has(rf.rawType)) usedRecordTypes.add(rf.rawType);
     }
   }
   for (const def of recordList) {

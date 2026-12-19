@@ -633,9 +633,8 @@ POSSIBILITY OF SUCH DAMAGE.
                             ($fieldName = 'controlPoint')       or ($fieldName = 'controlPoints')      or ($fieldName = 'crossSectionCurve')  or
                             ($fieldName = 'emitter')            or ($fieldName = 'fillProperties')     or
                             ($fieldName = 'fogCoord')           or ($fieldName = 'fontStyle')          or ($fieldName = 'geoOrigin')          or
-			(($fieldName = 'geometry') and not($parentName='RigidBody'))
-		       or ($fieldName = 'geometry1')          or ($fieldName = 'geometry2')          or
-
+                      (($fieldName = 'geometry') and not($parentName='RigidBody'))
+                        or ($fieldName = 'geometry1')          or ($fieldName = 'geometry2') or
                             ($fieldName = 'gradients')          or ($fieldName = 'layout')             or ($fieldName = 'lineProperties')     or
                             ($fieldName = 'massDensityModel')   or ($fieldName = 'material')           or
                             ($fieldName = 'metadata')           or ($fieldName = 'normal')             or ($fieldName = 'tangent')             or 
@@ -3998,6 +3997,7 @@ POSSIBILITY OF SUCH DAMAGE.
                     ($parentElementName='TimeSensor' and $attributeName='loop') or
                     ($parentElementName='TwoSidedMaterial' and $attributeName='separateBackColor') or
                     (contains($parentElementName,'Viewpoint') and ($attributeName='jump' or $attributeName='retainUserOffsets' or $attributeName='displayed')) or
+                    (($parentElementName = 'HAnimPose') and ($attributeName='commencePose' or $attributeName='resetAllJoints' or $attributeName='displayed')) or
                     ($parentElementName='VolumeEmitter' and $attributeName='internal')">
 			  <xsl:text>SFBool</xsl:text>
 		  </xsl:when>
@@ -4500,7 +4500,6 @@ POSSIBILITY OF SUCH DAMAGE.
                     ($parentElementName='DISEntityManager' and ($attributeName='addedEntities' or $attributeName='removedEntities')) or
                     ($attributeName='bodies') or ($attributeName='collidables') or ($attributeName='contacts') or
                     (($parentElementName='RigidBodyCollection') and  $attributeName='joints') or
-                    (($parentElementName='RigidBody')           and  $attributeName='geometry') or
                     ($parentElementName='MetadataSet' and $attributeName='metadata') or
                     ($parentElementName='Appearance'  and $attributeName='shaders')">
 			  <xsl:text>MFNode</xsl:text>

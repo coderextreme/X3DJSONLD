@@ -7,5 +7,5 @@ source venv/bin/activate || source venv/Scripts/activate
 pip install numpy pygltflib
 # feel free to comment out this line:
 pip install defusedxml
-python ChristmasConverter.py Christmas_wrapper.x3d
+python WinterAndSpringConverter.py Christmas_wrapper.x3d
 npx sunrize@latest Christmas_wrapper.glb

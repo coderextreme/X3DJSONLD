@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<X3D profile="Full" version="4.0">
+  <head>
+    <meta name="title" content="HumanoidRagdoll.x3d"/>
+    <meta name="description" content="HAnim humanoid: joint-rotation wave animation, click to switch to RigidBodyPhysics ragdoll that drives the HAnimJoint rotations; click again to reset."/>
+  </head>
+  <Scene>
+    <NavigationInfo type='"EXAMINE" "ANY"'/>
+    <Viewpoint description="Front" position="0 1.1 4.5" centerOfRotation="0 0.9 0"/>
+    <Background skyColor="0.7 0.82 0.95"/>
+    <DirectionalLight direction="-0.3 -1 -0.5"/>
+
+    <!-- Visual ground -->
+    <Transform translation="0 -0.1 0">
+      <Shape>
+        <Appearance><Material diffuseColor="0.35 0.6 0.35"/></Appearance>
+        <Box size="6 0.2 6"/>
+      </Shape>
+    </Transform>
+
+    <!-- ===================== HAnim figure ===================== -->
+    <!-- Rest pose: every joint 'center' is its world position; children are nested,
+         so joint rotation is about that center and inherited by children. -->
+    <Group>
+      <TouchSensor DEF="Click" description="Click the figure: ragdoll / reset"/>
+      <HAnimHumanoid DEF="Hum" name="Ragdoll" version="2.0">
+        <HAnimJoint containerField="skeleton" DEF="Root" name="humanoid_root" center="0 1.2 0">
+          <HAnimSegment name="torso" center="0 1.2 0">
+            <Shape>
+              <Appearance DEF="Skin"><Material diffuseColor="0.9 0.7 0.55"/></Appearance>
+              <Box size="0.4 0.56 0.2"/>
+            </Shape>
+          </HAnimSegment>
+
+          <HAnimJoint DEF="Neck" name="skullbase" center="0 1.49 0">
+            <HAnimSegment name="skull" center="0 1.6 0">
+              <Transform translation="0 1.6 0">
+                <Shape><Appearance USE="Skin"/><Sphere radius="0.1"/></Shape>
+              </Transform>
+            </HAnimSegment>
+          </HAnimJoint>
+
+          <HAnimJoint DEF="LShoulder" name="l_shoulder" center="0.33 1.43 0">
+            <HAnimSegment name="l_upperarm" center="0.33 1.2 0">
+              <Transform translation="0.33 1.2 0">
+                <Shape><Appearance USE="Skin"/><Box size="0.1 0.46 0.1"/></Shape>
+              </Transform>
+            </HAnimSegment>
+          </HAnimJoint>
+
+          <HAnimJoint DEF="RShoulder" name="r_shoulder" center="-0.33 1.43 0">
+            <HAnimSegment name="r_upperarm" center="-0.33 1.2 0">
+              <Transform translation="-0.33 1.2 0">
+                <Shape><Appearance USE="Skin"/><Box size="0.1 0.46 0.1"/></Shape>
+              </Transform>
+            </HAnimSegment>
+          </HAnimJoint>
+
+          <HAnimJoint DEF="LHip" name="l_hip" center="0.1 0.9 0">
+            <HAnimSegment name="l_thigh" center="0.1 0.65 0">
+              <Transform translation="0.1 0.65 0">
+                <Shape><Appearance USE="Skin"/><Box size="0.15 0.46 0.15"/></Shape>
+              </Transform>
+            </HAnimSegment>
+            <HAnimJoint DEF="LKnee" name="l_knee" center="0.1 0.4 0">
+              <HAnimSegment name="l_calf" center="0.1 0.2 0">
+                <Transform translation="0.1 0.2 0">
+                  <Shape><Appearance USE="Skin"/><Box size="0.12 0.38 0.12"/></Shape>
+                </Transform>
+              </HAnimSegment>
+            </HAnimJoint>
+          </HAnimJoint>
+
+          <HAnimJoint DEF="RHip" name="r_hip" center="-0.1 0.9 0">
+            <HAnimSegment name="r_thigh" center="-0.1 0.65 0">
+              <Transform translation="-0.1 0.65 0">
+                <Shape><Appearance USE="Skin"/><Box size="0.15 0.46 0.15"/></Shape>
+              </Transform>
+            </HAnimSegment>
+            <HAnimJoint DEF="RKnee" name="r_knee" center="-0.1 0.4 0">
+              <HAnimSegment name="r_calf" center="-0.1 0.2 0">
+                <Transform translation="-0.1 0.2 0">
+                  <Shape><Appearance USE="Skin"/><Box size="0.12 0.38 0.12"/></Shape>
+                </Transform>
+              </HAnimSegment>
+            </HAnimJoint>
+          </HAnimJoint>
+        </HAnimJoint>
+      </HAnimHumanoid>
+    </Group>
+
+    <!-- ===================== Kinematic wave (joint rotation only) ===================== -->
+    <TimeSensor DEF="WaveClock" cycleInterval="1.6" loop="true"/>
+    <OrientationInterpolator DEF="Wave" key="0 0.25 0.5 0.75 1"
+      keyValue="0 0 1 -2.0  0 0 1 -2.6  0 0 1 -2.0  0 0 1 -2.6  0 0 1 -2.0"/>
+    <ROUTE fromNode="WaveClock" fromField="fraction_changed" toNode="Wave" toField="set_fraction"/>
+    <ROUTE fromNode="Wave" fromField="value_changed" toNode="RShoulder" toField="set_rotation"/>
+
+    <!-- ===================== Rigid body physics ===================== -->
+    <!-- Disabled until the figure is clicked. Body positions = segment centers. -->
+    <RigidBodyCollection DEF="World" gravity="0 -9.8 0" enabled="false" iterations="30">
+      <RigidBody DEF="TorsoBody" position="0 1.2 0" mass="5" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.4 0.56 0.2"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="HeadBody" position="0 1.6 0" mass="1" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Sphere radius="0.1"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="LArmBody" position="0.33 1.2 0" mass="1" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.1 0.46 0.1"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="RArmBody" position="-0.33 1.2 0" mass="1" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.1 0.46 0.1"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="LThighBody" position="0.1 0.65 0" mass="2.5" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.15 0.46 0.15"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="RThighBody" position="-0.1 0.65 0" mass="2.5" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.15 0.46 0.15"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="LShankBody" position="0.1 0.2 0" mass="1.5" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.12 0.38 0.12"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="RShankBody" position="-0.1 0.2 0" mass="1.5" linearDampingFactor="0.02" angularDampingFactor="0.1">
+        <CollidableShape containerField="geometry"><Shape containerField="shape"><Box size="0.12 0.38 0.12"/></Shape></CollidableShape>
+      </RigidBody>
+      <RigidBody DEF="GroundBody" position="0 -0.1 0" fixed="true">
+        <CollidableShape DEF="GroundShape" containerField="geometry"><Shape containerField="shape"><Box size="6 0.2 6"/></Shape></CollidableShape>
+      </RigidBody>
+
+      <!-- Joints sit in the small gaps between bodies; anchorPoint is in world coordinates -->
+      <BallJoint anchorPoint="0 1.49 0">
+        <RigidBody USE="TorsoBody" containerField="body1"/><RigidBody USE="HeadBody" containerField="body2"/>
+      </BallJoint>
+      <BallJoint anchorPoint="0.33 1.43 0">
+        <RigidBody USE="TorsoBody" containerField="body1"/><RigidBody USE="LArmBody" containerField="body2"/>
+      </BallJoint>
+      <BallJoint anchorPoint="-0.33 1.43 0">
+        <RigidBody USE="TorsoBody" containerField="body1"/><RigidBody USE="RArmBody" containerField="body2"/>
+      </BallJoint>
+      <BallJoint anchorPoint="0.1 0.9 0">
+        <RigidBody USE="TorsoBody" containerField="body1"/><RigidBody USE="LThighBody" containerField="body2"/>
+      </BallJoint>
+      <BallJoint anchorPoint="-0.1 0.9 0">
+        <RigidBody USE="TorsoBody" containerField="body1"/><RigidBody USE="RThighBody" containerField="body2"/>
+      </BallJoint>
+      <!-- Knees bend backward only (+x rotation swings the shank toward -z) -->
+      <SingleAxisHingeJoint anchorPoint="0.1 0.4 0" axis="1 0 0" minAngle="0" maxAngle="2.5">
+        <RigidBody USE="LThighBody" containerField="body1"/><RigidBody USE="LShankBody" containerField="body2"/>
+      </SingleAxisHingeJoint>
+      <SingleAxisHingeJoint anchorPoint="-0.1 0.4 0" axis="1 0 0" minAngle="0" maxAngle="2.5">
+        <RigidBody USE="RThighBody" containerField="body1"/><RigidBody USE="RShankBody" containerField="body2"/>
+      </SingleAxisHingeJoint>
+
+      <CollisionCollection containerField="collider" bounce="0.1" frictionCoefficients="0.8 0.8">
+        <CollidableShape USE="GroundShape" containerField="collidables"/>
+        <CollidableShape containerField="collidables"><Shape containerField="shape"><Box size="0.4 0.56 0.2"/></Shape></CollidableShape>
+      </CollisionCollection>
+    </RigidBodyCollection>
+
+    <!-- ===================== Glue: physics bodies -> HAnimJoint rotations ===================== -->
+    <TimeSensor DEF="Frame" cycleInterval="1" loop="true"/>
+
+    <Script DEF="Logic" directOutput="true">
+      <field name="bodies" type="MFNode" accessType="initializeOnly">
+        <RigidBody USE="TorsoBody"/><RigidBody USE="HeadBody"/>
+        <RigidBody USE="LArmBody"/><RigidBody USE="RArmBody"/>
+        <RigidBody USE="LThighBody"/><RigidBody USE="RThighBody"/>
+        <RigidBody USE="LShankBody"/><RigidBody USE="RShankBody"/>
+      </field>
+      <field name="joints" type="MFNode" accessType="initializeOnly">
+        <HAnimJoint USE="Root"/><HAnimJoint USE="Neck"/>
+        <HAnimJoint USE="LShoulder"/><HAnimJoint USE="RShoulder"/>
+        <HAnimJoint USE="LHip"/><HAnimJoint USE="RHip"/>
+        <HAnimJoint USE="LKnee"/><HAnimJoint USE="RKnee"/>
+      </field>
+      <field name="world" type="SFNode" accessType="initializeOnly"><RigidBodyCollection USE="World"/></field>
+      <field name="waveClock" type="SFNode" accessType="initializeOnly"><TimeSensor USE="WaveClock"/></field>
+      <field name="set_toggle" type="SFTime" accessType="inputOnly"/>
+      <field name="set_frame" type="SFTime" accessType="inputOnly"/>
+<![CDATA[ecmascript:
+// parent body index for each joint (-1 = root, which also gets the translation)
+var parent = [-1, 0, 0, 0, 0, 0, 4, 5];
+var running = false;
+var restPos = [], restOri = [];
+
+function initialize ()
+{
+   for (var i = 0; i < bodies .length; ++ i)
+   {
+      var p = bodies [i] .position, o = bodies [i] .orientation;
+      restPos [i] = new SFVec3f (p .x, p .y, p .z);
+      restOri [i] = new SFRotation (o .x, o .y, o .z, o .angle);
+   }
+}
+
+function set_toggle (value)
+{
+   if (!running)
+   {
+      // switch from kinematic animation to physics
+      waveClock .enabled = false;
+      world .enabled = true;
+      running = true;
+   }
+   else
+   {
+      // reset to the animated stand-up pose
+      running = false;
+      world .enabled = false;
+      for (var i = 0; i < bodies .length; ++ i)
+      {
+         bodies [i] .position        = restPos [i];
+         bodies [i] .orientation     = restOri [i];
+         bodies [i] .linearVelocity  = new SFVec3f (0, 0, 0);
+         bodies [i] .angularVelocity = new SFVec3f (0, 0, 0);
+         joints [i] .rotation        = new SFRotation (0, 0, 1, 0);
+      }
+      joints [0] .translation = new SFVec3f (0, 0, 0);
+      waveClock .enabled = true;
+   }
+}
+
+function set_frame (value)
+{
+   if (!running)
+      return;
+
+   // root: whole-body translation + rotation about the torso center
+   joints [0] .translation = bodies [0] .position .subtract (restPos [0]);
+   joints [0] .rotation    = bodies [0] .orientation;
+
+   // others: local rotation = inverse(parent world rotation) * body world rotation
+   for (var i = 1; i < joints .length; ++ i)
+      joints [i] .rotation = bodies [parent [i]] .orientation .inverse () .multiply (bodies [i] .orientation);
+}
+]]>
+    </Script>
+    <ROUTE fromNode="Click" fromField="touchTime" toNode="Logic" toField="set_toggle"/>
+    <ROUTE fromNode="Frame" fromField="time" toNode="Logic" toField="set_frame"/>
+  </Scene>
+</X3D>

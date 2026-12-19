@@ -1,0 +1,39 @@
+X3D version 4.1 continued active development by Web3D Consortium for ISO in 2026.[/X3D, diagnostic]
+&lt;ShaderPart DEF='' value=''/&gt; needs to be contained by a &lt;ComposedShader&gt; node rather
+than a &lt;ComposedShader&gt; node [/X3D/Scene/LayerSet/Layer[1]/Transform/Transform/Shape/Appearance/ComposedShader/ShaderPart[1], error]
+&lt;ShaderPart DEF='' value=''/&gt; needs to be contained by a &lt;ComposedShader&gt; node rather
+than a &lt;ComposedShader&gt; node [/X3D/Scene/LayerSet/Layer[1]/Transform/Transform/Shape/Appearance/ComposedShader/ShaderPart[2], error]
+&lt;ProtoInstance name='SliderProto' DEF='aPI'&gt; &lt;fieldValue name='sliderTranslation'
+value='0 0.7 0'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[1]/fieldValue[1], hint]
+&lt;ProtoInstance name='SliderProto' DEF='aPI'&gt; &lt;fieldValue name='transformTranslation'
+value='0 0 0.1'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[1]/fieldValue[2], hint]
+&lt;ProtoInstance name='SliderProto' DEF='aPI'&gt; &lt;fieldValue name='textString' value='"a="'/&gt;
+with defined type='MFString' accessType='inputOutput' has default value and so this
+fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[1]/fieldValue[4], hint]
+&lt;ProtoInstance name='SliderProto' DEF='aPI'&gt; &lt;fieldValue name='parameterScale' value='30'/&gt;
+with defined type='SFFloat' accessType='inputOutput' has default value and so this
+fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[1]/fieldValue[5], hint]
+&lt;ProtoInstance name='SliderProto' DEF='aPI'&gt; &lt;fieldValue name='parameterName' value='a'/&gt;
+with defined type='SFString' accessType='inputOutput' has default value and so this
+fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[1]/fieldValue[6], hint]
+&lt;ProtoInstance name='SliderProto' DEF='bPI'&gt; &lt;fieldValue name='transformTranslation'
+value='0 0 0.1'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[2]/fieldValue[2], hint]
+&lt;ProtoInstance name='SliderProto' DEF='bPI'&gt; &lt;fieldValue name='parameterScale' value='30'/&gt;
+with defined type='SFFloat' accessType='inputOutput' has default value and so this
+fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[2]/fieldValue[5], hint]
+&lt;ProtoInstance name='SliderProto' DEF='cPI'&gt; &lt;fieldValue name='transformTranslation'
+value='0 0 0.1'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[3]/fieldValue[2], hint]
+&lt;ProtoInstance name='SliderProto' DEF='dPI'&gt; &lt;fieldValue name='transformTranslation'
+value='0 0 0.1'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[4]/fieldValue[2], hint]
+&lt;ProtoInstance name='SliderProto' DEF='tdeltaPI'&gt; &lt;fieldValue name='transformTranslation'
+value='0 0 0.1'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[5]/fieldValue[2], hint]
+&lt;ProtoInstance name='SliderProto' DEF='pdeltaPI'&gt; &lt;fieldValue name='transformTranslation'
+value='0 0 0.1'/&gt; with defined type='SFVec3f' accessType='inputOutput' has default
+value and so this fieldValue is optional [/X3D/Scene/LayerSet/LayoutLayer/ProtoInstance[6]/fieldValue[2], hint]
+&lt;Group DEF='humanoidGroup'/&gt; element has no child node [/X3D/Scene/LayerSet/Layer[2]/Group, warning]
