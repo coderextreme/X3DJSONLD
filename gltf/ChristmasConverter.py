@@ -1,96 +1,20 @@
 #!/usr/bin/env python3
-r"""
-Here is the updated `.x3d` to `.glb` converter with support for `.glb` `Inline` nodes, `PixelTexture`, `Fog`, `ParticleSystem`, and `VolumeEmitter`.
-
-### Summary of Changes
-
-1. **`.glb` `Inline` Node Support (`parse_glb_bytes`, `_iter_inline_sources`, `_merge_glb_into_ctx`)**
-   - `_handle_inline` now uses `_iter_inline_sources`, which accepts both X3D XML files and binary `.glb` files (local, remote HTTP/HTTPS, and `data:model/gltf-binary;base64,...` data URIs). `InlineGeometry` and `ExternProtoDeclare` continue to accept X3D XML only.
-   - `_merge_glb_into_ctx` parses the `.glb` JSON and BIN chunks and merges `buffers`/`bufferViews`, `accessors` (including `byteOffset` and `sparse`), `samplers`, `images` (embedded `bufferView` or `uri`), `textures`, `materials` (remapping all PBR and `KHR_materials_*` texture indices), `meshes` (including morph targets and Draco bufferViews), `cameras`, `nodes` (supporting both TRS and `matrix`), `skins`, `animations` (including `KHR_animation_pointer` targets), `KHR_lights_punctual` lights, and `extensionsUsed`/`extensionsRequired`.
-   - `_node_local_matrix` and `_get_or_add_sampler` were updated so matrix-based GLB nodes and sampler indices coexist cleanly with X3D-generated nodes and samplers.
-
-2. **`PixelTexture` (`embed_pixel_texture`, `_encode_png_rgba`, `resolve_material`)**
-   - Parses X3D `SFImage` (`width height numComponents pixel...`) supporting 1-, 2-, 3-, and 4-component pixels in either hexadecimal (`0x...`) or decimal format.
-   - Flips X3D's bottom-to-top pixel rows into top-to-bottom PNG rows so they match the converter's `1.0 - v` UV convention, and includes a pure-Python `zlib` PNG fallback when Pillow is unavailable.
-   - Applies `repeatS`/`repeatT` wrap modes (`REPEAT` vs `CLAMP_TO_EDGE`), modulates 1-/2-component textures with `diffuseColor`, sets `alphaMode="BLEND"` when 2-/4-component pixel data contains transparency, and supports `DEF`/`USE` and `TextureTransform`.
-
-3. **`Fog` (`traverse_x3d_node`, `convert_x3d_to_glb`)**
-   - Parses `color`, `fogType` (`LINEAR` / `EXPONENTIAL`), and `visibilityRange` (including `DEF`/`USE`), preserves a scene-graph marker node with `extras["x3d_fog"]`, and attaches `x3d_fog` (plus `x3d_fogs` when multiple exist) to `scenes[0].extras`.
-
-4. **`ParticleSystem` & `VolumeEmitter` (`_parse_emitter_node`, `sample_volume_emitter_points`, `process_particle_system`)**
-   - Parses `VolumeEmitter` (`coordIndex`, `direction`, `speed`, `variation`, `mass`, `surfaceArea`, `internal`, and `<Coordinate>` including `USE`) along with fallback support for `PointEmitter`, `ConeEmitter`, `ExplosionEmitter`, `SurfaceEmitter`, `ForcePhysicsModel`, and `WindPhysicsModel`.
-   - Samples interior points inside closed `VolumeEmitter` meshes via vectorized Möller–Trumbore ray-casting when `internal="true"`, and area-weighted triangle surface sampling when `internal="false"` or on open surfaces.
-   - Supports `ParticleSystem` `geometryType` (`QUAD`, `SPRITE`, `TRIANGLE`, `POINT`, `LINE`, `GEOMETRY`), `maxParticles`, `particleLifetime`, `lifetimeVariation`, `particleSize`, `Appearance` (including `ImageTexture`/`PixelTexture`), and `Color`/`ColorRGBA` ramps.
-   - Emits a single merged static cloud when velocity and acceleration are zero, or instanced particle nodes sharing one mesh with smooth looping `translation` + `scale` glTF animations (using a zero-scale phase reset so particles never interpolate backward). Preserves complete `x3d_particleSystem` and `x3d_volumeEmitter` metadata in `node.extras`.
-
-### Modified Converter Script
-
-Integrated converter release: x3d_to_glb_merged9.py (extended with GLB Inline,
-PixelTexture, Fog, ParticleSystem, and VolumeEmitter support).
-
-What Has Been Integrated
-
-1.  Dynamic CoordinateInterpolator Morph Target Generation:
-      - glTF does not have per-vertex point interpolators; the converter
-        transforms each keyframe of a CoordinateInterpolator into a glTF morph
-        target (\Delta = P_{\text{key}} - P_{\text{base}}) on the target mesh
-        primitive.
-      - At runtime, linear blending between adjacent keyframes is synthesized by
-        computing the corresponding morph target weights.
-2.  HAnimDisplacer Morph Targets with Direct Vertex Index Mapping:
-      - coordIndex and displacements are mapped directly to vertex positions
-        through p_idx_to_gltf_v_idx (handling vertex splits caused by UVs,
-        normals, or colors).
-      - Generates glTF 2.0 compliant morph target accessors (target=None on
-        buffer views).
-3.  Route Graph Resolution & Morph Animation Tracks:
-      - Upstream route walking (find_driving_timesensor and get_incoming_routes)
-        connects TimeSensor \to ScalarInterpolator \to HAnimDisplacer.weight or
-        TimeSensor \to CoordinateInterpolator \to Coordinate.point.
-      - Produces glTF AnimationChannel targeting path="weights" on the
-        corresponding glTF node.
-4.  Skinned Mesh Compatibility:
-      - Skinned meshes (e.g. H-Anim character bodies) and morph targets (e.g.
-        facial action units on characters like JinLOA4 or CleanedYouClocks)
-        coexist on the same node and primitive without conflicts.
-
-Added in merged5 (from the JoeKickAnimation work):
-5.  HAnimJoint / HAnimHumanoid HAnimDisplacer -> skinCoord morph targets:
-      - HAnimDisplacer nodes that live under an HAnimJoint (or directly under the
-        HAnimHumanoid) index into the humanoid's skinCoord, so they become morph
-        targets on every skin Shape that shares that Coordinate.  Displacers
-        under an HAnimSegment keep their old behaviour (the segment's own shapes).
-6.  TextureTransform animation:
-      - ScalarInterpolator -> TextureTransform.rotation and
-        PositionInterpolator2D -> translation / scale / center are converted to
-        KHR_animation_pointer channels on KHR_texture_transform
-        (offset / rotation / scale) for every material that uses that
-        TextureTransform, on the same animation as the driving TimeSensor.
-      - TextureTransform -> KHR_texture_transform now accounts for glTF's
-        flipped V axis (see TT_V_FLIP_CORRECT).
-7.  GLB Inline, PixelTexture, Fog, ParticleSystem & VolumeEmitter support:
-      - Inline nodes pointing to .glb assets (local, remote, or data URI) are
-        parsed and merged into the output glTF scene graph and binary buffer.
-      - PixelTexture SFImage pixels are converted to embedded PNGs (with repeatS/
-        repeatT wrap modes and grayscale modulation).
-      - Fog metadata is preserved on scene extras and node extras.
-      - ParticleSystem and VolumeEmitter generate sampled/animated glTF particle
-        geometry alongside full X3D emitter/physics metadata.
-"""
-
 # -*- coding: utf-8 -*-
 # ==============================================================================
 # x3d_to_glb_merged9.py
 # Unified X3D -> glTF 2.0 / 2.1 Binary (.glb) Converter
+# Supports Viewpoint-to-Viewpoint animation, remote .x3d / .glb URL resolution,
+# GLB Inline, PixelTexture, Fog, ParticleSystem, VolumeEmitter, H-Anim skinning,
+# morph targets, TextureTransform animation, and KHR_interactivity.
 # ==============================================================================
 
 import struct
 import xml.etree.ElementTree as ET
 import numpy as np
-import json, os, urllib.request, urllib.parse, math, mimetypes, base64, re, gzip, copy, ssl, posixpath, zlib, io
+import json, os, urllib.request, urllib.parse, urllib.error, math, mimetypes, base64, re, gzip, copy, ssl, posixpath, zlib, io
+import socket, ipaddress, sys
 from pygltflib import *
 
-# Attempt to load Pillow for X3D Text / PixelTexture rendering
 try:
     from PIL import Image as PILImage, ImageDraw, ImageFont
     HAS_PIL = True
@@ -125,44 +49,45 @@ def convert_sequenced_viewpoints(ctx):
     """
     Translates X3D TimeSensor -> BooleanSequencer -> Viewpoint.set_bind graphs
     into an animated glTF Director Camera track synchronized with the master clock.
+    Only creates DirectorCamera when sequenced viewpoint bindings actually exist.
     """
     gltf = ctx.gltf
     bin_blob = ctx.bin_blob
     world_mats = _world_matrices(gltf)
+    director_node_idx = None
 
-    # 1. Create a dedicated Director Camera if not already present
-    cam_data_idx = len(gltf.cameras)
-    gltf.cameras.append(Camera(
-        type="perspective",
-        perspective=Perspective(yfov=0.785398, znear=0.1, zfar=2000.0)
-    ))
-    director_node_idx = len(gltf.nodes)
-    gltf.nodes.append(Node(
-        name="DirectorCamera",
-        camera=cam_data_idx,
-        translation=[0.0, 1.5, 5.0],
-        rotation=[0.0, 0.0, 0.0, 1.0]
-    ))
-    gltf.scenes[0].nodes.insert(0, director_node_idx)
+    def ensure_director_camera():
+        nonlocal director_node_idx
+        if director_node_idx is not None:
+            return director_node_idx
+        cam_data_idx = len(gltf.cameras)
+        gltf.cameras.append(Camera(
+            type="perspective",
+            perspective=Perspective(yfov=0.785398, znear=0.1, zfar=2000.0)
+        ))
+        director_node_idx = len(gltf.nodes)
+        gltf.nodes.append(Node(
+            name="DirectorCamera",
+            camera=cam_data_idx,
+            translation=[0.0, 1.5, 5.0],
+            rotation=[0.0, 0.0, 0.0, 1.0]
+        ))
+        gltf.scenes[0].nodes.insert(0, director_node_idx)
+        ctx.director_cam_node_idx = director_node_idx
+        return director_node_idx
 
-    # 2. Inspect all scopes for TimeSensor -> BooleanSequencer -> Viewpoint chains
     for scope in ctx.scopes:
-        # Find all routes targeting set_bind on Viewpoints
         bind_routes = [r for r in scope.root.findall('.//ROUTE') if r.get('toField') in ('set_bind', 'bind')]
         if not bind_routes:
             continue
 
-        seq_to_vp = {}
-        for r in bind_routes:
-            seq_to_vp[r.get('fromNode')] = r.get('toNode')
+        seq_to_vp = {r.get('fromNode'): r.get('toNode') for r in bind_routes}
 
-        # Find TimeSensors driving these sequencers
         for ts in scope.root.findall('.//TimeSensor'):
             ts_def = ts.get('DEF')
             cycle = float(ts.get('cycleInterval', '1.0'))
             ts_routes = [r for r in scope.root.findall('.//ROUTE')
                          if r.get('fromNode') == ts_def and r.get('toNode') in seq_to_vp]
-
             if not ts_routes:
                 continue
 
@@ -172,61 +97,41 @@ def convert_sequenced_viewpoints(ctx):
                 vp_name = seq_to_vp.get(bs_name)
                 bs_el = scope.def_map.get(bs_name)
                 vp_el = scope.def_map.get(vp_name)
-                if bs_el is None or vp_el is None:
+                if bs_el is None or vp_el is None or bs_el.tag != 'BooleanSequencer':
                     continue
 
                 keys = parse_array(bs_el.get('key', ''), float)
                 vals = [v.lower() in ('true', '1') for v in bs_el.get('keyValue', '').split()]
-
-                # Check transitionTime from NavigationInfo if present
                 nav_info = vp_el.find('.//NavigationInfo')
                 trans_time = float(nav_info.get('transitionTime', '1.5')) if nav_info is not None else 1.5
 
                 for k, v in zip(keys, vals):
-                    if v:  # BooleanSequencer outputs true -> bind event
-                        t = float(k) * cycle
-                        events.append((t, vp_name, vp_el, trans_time))
+                    if v:
+                        events.append((float(k) * cycle, vp_name, vp_el, trans_time))
 
             if not events:
                 continue
 
-            # Sort chronological shot transitions
+            cam_node_idx = ensure_director_camera()
             events.sort(key=lambda e: e[0])
 
-            # Ensure event at t=0
             if events[0][0] > 0.0:
                 first_vp = scope.root.find('.//Viewpoint')
                 first_name = first_vp.get('DEF') if first_vp is not None else events[0][1]
                 events.insert(0, (0.0, first_name, first_vp or events[0][2], 0.0))
 
-            # Sample camera pose for each shot
-            times = []
-            pos_samples = []
-            rot_samples = []
-
+            times, pos_samples, rot_samples = [], [], []
             for idx, (t, vp_name, vp_el, trans_time) in enumerate(events):
-                # Resolve world transform of the target viewpoint
-                vp_node_idx = ctx.def_to_node_idx.get(scope.prefix + vp_name) or ctx.def_to_node_idx.get(vp_name)
+                vp_node_idx = (ctx.def_to_node_idx.get(scope.prefix + vp_name)
+                               or ctx.def_to_node_idx.get(vp_name))
                 if vp_node_idx is not None and vp_node_idx < len(world_mats):
                     wm = world_mats[vp_node_idx]
                     t_vec = wm[:3, 3].tolist()
-                    # Extract rotation matrix to quaternion
-                    R = wm[:3, :3].copy()
-                    # Normalize rotation columns to prevent scale distortion
-                    for c in range(3):
-                        n = np.linalg.norm(R[:, c])
-                        if n > 1e-6: R[:, c] /= n
-                    q_w = math.sqrt(max(0.0, 1.0 + R[0,0] + R[1,1] + R[2,2])) / 2.0
-                    q_x = (R[2,1] - R[1,2]) / (4.0 * q_w) if q_w > 1e-4 else 0.0
-                    q_y = (R[0,2] - R[2,0]) / (4.0 * q_w) if q_w > 1e-4 else 0.0
-                    q_z = (R[1,0] - R[0,1]) / (4.0 * q_w) if q_w > 1e-4 else 1.0
-                    r_vec = [float(q_x), float(q_y), float(q_z), float(q_w)]
+                    r_vec = _mat3_to_quat(wm[:3, :3]).tolist()
                 else:
-                    # Fallback to local viewpoint attributes
                     t_vec = parse_array(vp_el.get('position', '0 0 10'))
                     r_vec = axis_angle_to_quat(*parse_array(vp_el.get('orientation', '0 0 1 0')))
 
-                # Add keyframes: smoothly fly to the new view, then hold
                 if idx > 0 and trans_time > 0.0:
                     t_fly = min(t + trans_time, cycle)
                     times.extend([t, t_fly])
@@ -237,24 +142,23 @@ def convert_sequenced_viewpoints(ctx):
                     pos_samples.append(t_vec)
                     rot_samples.append(r_vec)
 
-            # Ensure final hold at cycle end
             if times[-1] < cycle:
                 times.append(cycle)
                 pos_samples.append(pos_samples[-1])
                 rot_samples.append(rot_samples[-1])
 
-            # Ensure strictly increasing timestamps and shortest-path SLERP
-            keys_clean, pos_clean = sanitize_animation_tracks(times, np.array(pos_samples, dtype=np.float32))
-            _, rot_clean = sanitize_animation_tracks(times, np.array(rot_samples, dtype=np.float32))
+            keys_p, pos_clean = sanitize_animation_tracks(times, np.array(pos_samples, dtype=np.float32))
+            keys_r, rot_clean = sanitize_animation_tracks(times, np.array(rot_samples, dtype=np.float32))
             for k_i in range(1, len(rot_clean)):
                 if np.dot(rot_clean[k_i - 1], rot_clean[k_i]) < 0.0:
                     rot_clean[k_i] = -rot_clean[k_i]
 
-            acc_t = add_accessor(gltf, bin_blob, keys_clean, SCALAR, FLOAT, target=None, add_min_max=True)
+            acc_tp = add_accessor(gltf, bin_blob, keys_p, SCALAR, FLOAT, target=None, add_min_max=True)
             acc_p = add_accessor(gltf, bin_blob, pos_clean, VEC3, FLOAT, target=None)
+            acc_tr = (acc_tp if len(keys_r) == len(keys_p) and np.allclose(keys_r, keys_p)
+                      else add_accessor(gltf, bin_blob, keys_r, SCALAR, FLOAT, target=None, add_min_max=True))
             acc_r = add_accessor(gltf, bin_blob, rot_clean, VEC4, FLOAT, target=None)
 
-            # Attach camera channels directly to the master animation
             anim_name = f"Anim_{scope.prefix}{ts_def}"
             anim = next((a for a in gltf.animations if a.name == anim_name), None)
             if anim is None:
@@ -263,40 +167,218 @@ def convert_sequenced_viewpoints(ctx):
                 gltf.animations.append(anim)
 
             s_p = len(anim.samplers)
-            anim.samplers.append(AnimationSampler(input=acc_t, output=acc_p, interpolation="LINEAR"))
-            anim.channels.append(AnimationChannel(sampler=s_p, target=AnimationChannelTarget(node=director_node_idx, path="translation")))
+            anim.samplers.append(AnimationSampler(input=acc_tp, output=acc_p, interpolation="LINEAR"))
+            anim.channels.append(AnimationChannel(sampler=s_p, target=AnimationChannelTarget(node=cam_node_idx, path="translation")))
 
             s_r = len(anim.samplers)
-            anim.samplers.append(AnimationSampler(input=acc_t, output=acc_r, interpolation="LINEAR"))
-            anim.channels.append(AnimationChannel(sampler=s_r, target=AnimationChannelTarget(node=director_node_idx, path="rotation")))
+            anim.samplers.append(AnimationSampler(input=acc_tr, output=acc_r, interpolation="LINEAR"))
+            anim.channels.append(AnimationChannel(sampler=s_r, target=AnimationChannelTarget(node=cam_node_idx, path="rotation")))
             print(f"  INFO: Synthesized Director Camera track for master clock '{ts_def}' ({len(events)} camera cuts)")
 
-class HeaderPreservingRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new_req is not None:
-            for k, v in req.headers.items():
-                new_req.add_header(k, v)
-        return new_req
+# ---------------------------------------------------------------------------
+# Security hardening
+# ---------------------------------------------------------------------------
 
-def _fetch_remote_bytes(target: str, timeout: int = 20) -> bytes:
+def _env_int(name, default):
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+def _env_flag(name, default):
+    v = os.environ.get(name)
+    return default if v is None else v.strip().lower() in ('1', 'true', 'yes', 'on')
+
+MAX_RESOURCE_BYTES = _env_int('X3D_MAX_RESOURCE_BYTES', 256 * 1024 * 1024)
+MAX_OUTPUT_BYTES = _env_int('X3D_MAX_OUTPUT_BYTES', 1024 * 1024 * 1024)
+MAX_GLTF_NODES = _env_int('X3D_MAX_NODES', 1000000)
+MAX_INLINE_NODES = _env_int('X3D_MAX_INLINES', 5000)
+MAX_PROTO_DEPTH = 32
+MAX_PROTO_INSTANCES = _env_int('X3D_MAX_PROTO_INSTANCES', 100000)
+MAX_PIXELTEXTURE_PIXELS = 2048 * 2048
+MAX_RAYCAST_TRIANGLES = 20000
+MAX_RAYCAST_ELEMENTS = 4000000
+MAX_GLB_ELEMENTS = 2000000
+MAX_REDIRECTS = 5
+
+ALLOW_REMOTE = _env_flag('X3D_ALLOW_REMOTE', True)
+ALLOW_PRIVATE_HOSTS = _env_flag('X3D_ALLOW_PRIVATE_HOSTS', False)
+
+ALLOWED_LOCAL_ROOTS = []
+EXTRA_ALLOWED_ROOTS = [p for p in os.environ.get('X3D_ALLOWED_ROOTS', '').split(os.pathsep) if p]
+
+try:
+    from defusedxml import ElementTree as _DEFUSED_ET
+except ImportError:
+    _DEFUSED_ET = None
+_ENTITY_DECL = re.compile(rb'<!ENTITY', re.I)
+_xml_fallback_warned = False
+
+def _safe_fromstring(data):
+    global _xml_fallback_warned
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    if len(data) > MAX_RESOURCE_BYTES:
+        raise ValueError("XML document exceeds size limit")
+    if _DEFUSED_ET is not None:
+        return _DEFUSED_ET.fromstring(data, forbid_dtd=False, forbid_entities=True, forbid_external=True)
+    if not _xml_fallback_warned:
+        print("  WARNING: 'defusedxml' not installed; using fallback entity check. Recommended: pip install defusedxml",
+              file=sys.stderr)
+        _xml_fallback_warned = True
+    probes = [data]
+    if data[:2] in (b'\xff\xfe', b'\xfe\xff', b'<\x00', b'\x00<'):
+        probes.append(data.decode('utf-16', errors='ignore').encode('utf-8'))
+    for p in probes:
+        if _ENTITY_DECL.search(p):
+            raise ValueError("XML entity declarations are not allowed")
+    return ET.fromstring(data)
+
+def _gunzip_capped(data):
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as g:
+        out = g.read(MAX_RESOURCE_BYTES + 1)
+    if len(out) > MAX_RESOURCE_BYTES:
+        raise ValueError("Decompressed data exceeds size limit")
+    return out
+
+_PLACEHOLDER_PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=")
+
+def _sniff_image_mime(data):
+    if not data:
+        return None
+    if data[:8] == b'\x89PNG\r\n\x1a\n': return 'image/png'
+    if data[:3] == b'\xff\xd8\xff': return 'image/jpeg'
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP': return 'image/webp'
+    if data[:12] == b'\xabKTX 20\xbb\r\n\x1a\n': return 'image/ktx2'
+    return None
+
+# --- local file access ------------------------------------------------------
+
+_BLOCKED_PATH = '\x00blocked-path'
+
+def _looks_unc(p):
+    return p.replace('\\', '/').startswith('//')
+
+def _norm_real(p):
+    return os.path.normcase(os.path.realpath(p))
+
+def _path_within(path, root):
+    try:
+        p, r = _norm_real(path), _norm_real(root)
+        return os.path.commonpath([p, r]) == r
+    except (ValueError, OSError):
+        return False
+
+def _is_path_allowed(path):
+    if not path or '\x00' in path or _looks_unc(path):
+        return False
+    return any(_path_within(path, r) for r in ALLOWED_LOCAL_ROOTS)
+
+def _read_local_file(path, limit=None, truncate=False):
+    if not _is_path_allowed(path):
+        raise PermissionError(
+            f"Blocked read outside allowed directories: {path!r} "
+            f"(allow it with --allow-root=DIR or X3D_ALLOWED_ROOTS)")
+    limit = MAX_RESOURCE_BYTES if limit is None else limit
+    with open(os.path.realpath(path), 'rb') as f:
+        data = f.read(limit + 1)
+    if len(data) > limit:
+        if truncate:
+            return data[:limit]
+        raise ValueError(f"File exceeds size limit ({limit:,} bytes): {path!r}")
+    return data
+
+def _configure_allowed_roots(main_path):
+    roots = []
+    if main_path and not _is_remote(main_path):
+        roots += [os.path.dirname(main_path), os.path.dirname(os.path.realpath(main_path))]
+    roots += LOCAL_MIRROR_ROOTS + EXTRA_ALLOWED_ROOTS
+    ALLOWED_LOCAL_ROOTS[:] = _dedupe([os.path.abspath(r) for r in roots if r])
+    print("  Local file access limited to: " + (", ".join(ALLOWED_LOCAL_ROOTS) if ALLOWED_LOCAL_ROOTS else "(none)"))
+
+# --- remote fetching --------------------------------------------------------
+
+def _check_remote_url(url):
+    parsed = urllib.parse.urlparse(url)
+    scheme = parsed.scheme.lower()
+    if scheme not in ('http', 'https'):
+        raise ValueError(f"Blocked URL scheme {parsed.scheme!r}")
+    if parsed.username or parsed.password:
+        raise ValueError("Blocked URL containing credentials")
+    host = parsed.hostname
+    if not host:
+        raise ValueError("Blocked URL without host")
+    if ALLOW_PRIVATE_HOSTS:
+        return
+    port = parsed.port or (443 if scheme == 'https' else 80)
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as e:
+        raise ValueError(f"Cannot resolve host {host!r}: {e}")
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split('%')[0])
+        if getattr(ip, 'ipv4_mapped', None) is not None:
+            ip = ip.ipv4_mapped
+        if not ip.is_global:
+            raise ValueError(f"Blocked request to non-public address {ip} (host {host!r}); "
+                             f"set X3D_ALLOW_PRIVATE_HOSTS=1 to permit")
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def _http_get_once(url, timeout):
     session = _get_requests_session()
     if session:
-        resp = session.get(target, timeout=timeout)
-        resp.raise_for_status()
-        return resp.content
+        resp = session.get(url, timeout=timeout, allow_redirects=False, stream=True)
+        try:
+            if 300 <= resp.status_code < 400:
+                return resp.status_code, resp.headers, b''
+            resp.raise_for_status()
+            declared = resp.headers.get('Content-Length', '')
+            if declared.isdigit() and int(declared) > MAX_RESOURCE_BYTES:
+                raise ValueError("Remote resource exceeds size limit")
+            chunks, total = [], 0
+            for chunk in resp.iter_content(65536):
+                total += len(chunk)
+                if total > MAX_RESOURCE_BYTES:
+                    raise ValueError("Remote resource exceeds size limit")
+                chunks.append(chunk)
+            return resp.status_code, resp.headers, b''.join(chunks)
+        finally:
+            resp.close()
+    opener = urllib.request.build_opener(_NoRedirect())
+    req = urllib.request.Request(url, headers=BROWSER_HEADERS)
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            body = r.read(MAX_RESOURCE_BYTES + 1)
+            if len(body) > MAX_RESOURCE_BYTES:
+                raise ValueError("Remote resource exceeds size limit")
+            return r.status, r.headers, body
+    except urllib.error.HTTPError as e:
+        if 300 <= e.code < 400:
+            return e.code, e.headers, b''
+        raise
 
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
+def _fetch_remote_bytes_with_url(target: str, timeout: int = 20):
+    if not ALLOW_REMOTE:
+        raise PermissionError("Remote access disabled (--no-remote / X3D_ALLOW_REMOTE=0)")
+    url = target
+    for _ in range(MAX_REDIRECTS + 1):
+        _check_remote_url(url)
+        status, headers, body = _http_get_once(url, timeout)
+        if 300 <= status < 400:
+            location = headers.get('Location')
+            if not location:
+                raise ValueError(f"HTTP {status} without Location header")
+            url = urllib.parse.urljoin(url, location)
+            continue
+        return body, url
+    raise ValueError("Too many redirects")
 
-    opener = urllib.request.build_opener(
-        HeaderPreservingRedirectHandler(),
-        urllib.request.HTTPSHandler(context=ctx)
-    )
-    req = urllib.request.Request(target, headers=BROWSER_HEADERS)
-    with opener.open(req, timeout=timeout) as r:
-        return r.read()
+def _fetch_remote_bytes(target: str, timeout: int = 20) -> bytes:
+    body, _final_url = _fetch_remote_bytes_with_url(target, timeout=timeout)
+    return body
 
 LOCAL_MIRROR_ROOTS = [p for p in os.environ.get('X3D_LOCAL_ROOTS', '').split(os.pathsep) if p]
 X3D_ALT_ENCODINGS = {'.x3dv', '.wrl', '.x3dvz', '.wrz', '.x3dj', '.json', '.x3db', '.x3dz'}
@@ -323,62 +405,92 @@ def _x3d_variants(ref):
 
 def _resolve_ref(base, ref):
     ref = ref.strip().replace('\\', '/')
-    if ref.lower().startswith('data:') or _is_remote(ref): return ref
+    if ref.lower().startswith('data:') or _is_remote(ref):
+        return ref
+    if _is_remote(base):
+        if ref.lower().startswith('file:'):
+            return _BLOCKED_PATH
+        if not base.endswith('/'):
+            base = _base_of(base)
+        return urllib.parse.urljoin(base, ref)
     if ref.lower().startswith('file:'):
         ref = re.sub(r'^file:(//)?', '', ref, flags=re.I)
-        if re.match(r'^/[A-Za-z]:', ref): ref = ref[1:]
-    ref = urllib.parse.unquote(ref)
-    if _is_remote(base): return urllib.parse.urljoin(base, ref)
-    return os.path.normpath(os.path.join(base, ref))
+        if re.match(r'^/[A-Za-z]:', ref):
+            ref = ref[1:]
+    ref = urllib.parse.unquote(ref).replace('\\', '/')
+    if _looks_unc(ref):
+        return _BLOCKED_PATH
+    result = os.path.normpath(os.path.join(base, ref))
+    return _BLOCKED_PATH if _looks_unc(result) else result
 
 def _base_of(target):
-    return target.rsplit('/', 1)[0] + '/' if _is_remote(target) else os.path.dirname(target)
+    if _is_remote(target):
+        p = urllib.parse.urlparse(target)
+        path = p.path or '/'
+        dir_path = path.rsplit('/', 1)[0] + '/' if '/' in path else '/'
+        return urllib.parse.urlunparse((p.scheme, p.netloc, dir_path, '', '', ''))
+    return os.path.dirname(target)
+
+def _read_x3d_bytes_with_url(target):
+    if _is_remote(target):
+        data, final_target = _fetch_remote_bytes_with_url(target, timeout=15)
+    else:
+        data, final_target = _read_local_file(target), target
+    if data[:2] == b'\x1f\x8b':
+        data = _gunzip_capped(data)
+    return data, final_target
 
 def _read_x3d_bytes(target):
-    if _is_remote(target):
-        data = _fetch_remote_bytes(target, timeout=15)
-    else:
-        with open(target, 'rb') as f:
-            data = f.read()
-    if data[:2] == b'\x1f\x8b':
-        data = gzip.decompress(data)
+    data, _final_target = _read_x3d_bytes_with_url(target)
     return data
 
 def _decode_data_uri(uri):
     head, _, payload = uri.partition(',')
     if not payload:
         return None, None
+    if len(payload) > (MAX_RESOURCE_BYTES * 4) // 3 + 16:
+        raise ValueError("data: URI exceeds size limit")
     mime = head[5:].split(';')[0] or 'application/octet-stream'
     if ';base64' in head.lower():
         return base64.b64decode(payload), mime
     return urllib.parse.unquote_to_bytes(payload), mime
 
 def _load_uri_bytes(uri, base):
-    if uri.lower().startswith('data:'):
-        data, _mime = _decode_data_uri(uri)
-        return data
-    resolved = _resolve_ref(base, uri.split('#')[0])
-    for local in _local_paths_for(resolved, base):
-        p = local.split('?')[0] if not os.path.isfile(local) else local
-        if os.path.isfile(p):
-            with open(p, 'rb') as f:
-                return f.read()
-    if _is_remote(resolved):
-        try:
-            return _fetch_remote_bytes(resolved, timeout=15)
-        except Exception:
-            return None
+    try:
+        if uri.lower().startswith('data:'):
+            data, _mime = _decode_data_uri(uri)
+            return data
+        resolved = _resolve_ref(base, uri.split('#')[0])
+        for local in _local_paths_for(resolved, base, include_basename_fallback=False):
+            p = local.split('?')[0] if not os.path.isfile(local) else local
+            if os.path.isfile(p):
+                return _read_local_file(p)
+        if _is_remote(resolved):
+            try:
+                return _fetch_remote_bytes(resolved, timeout=15)
+            except Exception:
+                for local in _local_paths_for(resolved, base, include_basename_fallback=True):
+                    p = local.split('?')[0] if not os.path.isfile(local) else local
+                    if os.path.isfile(p):
+                        return _read_local_file(p)
+                raise
+    except Exception as e:
+        print(f"  WARNING: could not load {uri[:80]!r}: {type(e).__name__}: {e}")
     return None
 
-def _local_paths_for(resolved, base):
+def _local_paths_for(resolved, base, include_basename_fallback=False):
     if resolved.lower().startswith('data:'):
         return []
     if not _is_remote(resolved):
         return [resolved]
     parsed = urllib.parse.urlparse(resolved)
     rel = urllib.parse.unquote(parsed.path).lstrip('/')
-    paths = [os.path.normpath(os.path.join(root, parsed.hostname or '', rel)) for root in LOCAL_MIRROR_ROOTS]
-    if base and not _is_remote(base) and posixpath.basename(rel):
+    paths = []
+    for root in LOCAL_MIRROR_ROOTS:
+        cand = os.path.normpath(os.path.join(root, parsed.hostname or '', rel))
+        if _path_within(cand, root):
+            paths.append(cand)
+    if include_basename_fallback and base and not _is_remote(base) and posixpath.basename(rel):
         paths.append(os.path.normpath(os.path.join(base, posixpath.basename(rel))))
     return paths
 
@@ -391,7 +503,7 @@ def _dedupe(seq):
     return out
 
 def _url_candidates(urls, base, prefer_x3d=True):
-    local, remote, data_cands, skipped = [], [], [], []
+    local, remote, fallback_local, data_cands, skipped = [], [], [], [], []
     for url in urls:
         file_part, _, frag = url.partition('#')
         file_part = file_part.strip()
@@ -402,18 +514,29 @@ def _url_candidates(urls, base, prefer_x3d=True):
             data_cands.append((file_part, frag, 'data'))
             continue
         resolved = _resolve_ref(base, file_part)
-        for p in _local_paths_for(resolved, base):
-            for v in _x3d_variants(p):
+        if not _is_remote(resolved):
+            for v in _x3d_variants(resolved):
                 local.append((v, frag))
-        if _is_remote(resolved):
+        else:
+            for p in _local_paths_for(resolved, base, include_basename_fallback=False):
+                for v in _x3d_variants(p):
+                    local.append((v, frag))
             for v in _x3d_variants(resolved):
                 remote.append((v, frag))
+            for p in _local_paths_for(resolved, base, include_basename_fallback=True):
+                for v in _x3d_variants(p):
+                    fallback_local.append((v, frag))
     if prefer_x3d:
         local.sort(key=lambda c: not _is_x3d_xml(c[0]))
         remote.sort(key=lambda c: not _is_x3d_xml(c[0]))
+        fallback_local.sort(key=lambda c: not _is_x3d_xml(c[0]))
+    seen_local = set(local)
+    fallback_local = [c for c in fallback_local if c not in seen_local]
     return (data_cands +
             [(t, f, 'local') for t, f in _dedupe(local)] +
-            [(t, f, 'remote') for t, f in _dedupe(remote)]), skipped
+            [(t, f, 'remote') for t, f in _dedupe(remote)] +
+            [(t, f, 'local') for t, f in _dedupe(fallback_local)]), skipped
+
 
 def parse_glb_bytes(data: bytes):
     if len(data) < 12:
@@ -432,13 +555,102 @@ def parse_glb_bytes(data: bytes):
         offset += 8
         chunk_data = data[offset:offset + chunk_len]
         offset += chunk_len
-        if chunk_type == 0x4E4F534A:  # JSON
+        if chunk_type == 0x4E4F534A:
             json_dict = json.loads(chunk_data.decode('utf-8'))
-        elif chunk_type == 0x004E4942:  # BIN
+        elif chunk_type == 0x004E4942:
             bin_bytes = chunk_data
     if json_dict is None:
         raise ValueError("GLB missing JSON chunk")
     return json_dict, bin_bytes
+
+def _validate_glb_payload(g, bin_bytes):
+    if not isinstance(g, dict):
+        raise ValueError("GLB JSON root is not an object")
+
+    def arr(key):
+        v = g.get(key, [])
+        if not isinstance(v, list):
+            raise ValueError(f'GLB "{key}" is not an array')
+        if len(v) > MAX_GLB_ELEMENTS:
+            raise ValueError(f'GLB "{key}" has too many elements')
+        for it in v:
+            if not isinstance(it, dict):
+                raise ValueError(f'GLB "{key}" contains a non-object entry')
+        return v
+
+    def idx(v, n, what):
+        if v is not None and not (isinstance(v, int) and not isinstance(v, bool) and 0 <= v < n):
+            raise ValueError(f"GLB {what} index {v!r} out of range")
+
+    nodes, bvs, accs = arr('nodes'), arr('bufferViews'), arr('accessors')
+    bufs, imgs, texs, smps = arr('buffers'), arr('images'), arr('textures'), arr('samplers')
+    meshes, mats, skins, cams = arr('meshes'), arr('materials'), arr('skins'), arr('cameras')
+    anims = arr('animations')
+    arr('scenes')
+
+    for bv in bvs:
+        ln, off = bv.get('byteLength'), bv.get('byteOffset', 0)
+        if not (isinstance(ln, int) and isinstance(off, int)) or ln < 0 or off < 0:
+            raise ValueError("GLB bufferView has invalid byteOffset/byteLength")
+        b_i = bv.get('buffer', 0)
+        idx(b_i, max(len(bufs), 1), "buffer")
+        embedded = (b_i == 0 and (not bufs or not bufs[0].get('uri')))
+        if embedded and off + ln > len(bin_bytes):
+            raise ValueError("GLB bufferView extends past the embedded binary chunk")
+    for acc in accs:
+        for key in ('componentType', 'count', 'type'):
+            if key not in acc:
+                raise ValueError(f"GLB accessor missing '{key}'")
+        idx(acc.get('bufferView'), len(bvs), "accessor.bufferView")
+    for img in imgs:
+        idx(img.get('bufferView'), len(bvs), "image.bufferView")
+    for tex in texs:
+        idx(tex.get('source'), len(imgs), "texture.source")
+        idx(tex.get('sampler'), len(smps), "texture.sampler")
+    for m in meshes:
+        for p in m.get('primitives') or []:
+            for v in (p.get('attributes') or {}).values():
+                idx(v, len(accs), "primitive attribute accessor")
+            idx(p.get('indices'), len(accs), "primitive.indices")
+            idx(p.get('material'), len(mats), "primitive.material")
+            for t in p.get('targets') or []:
+                for v in t.values():
+                    idx(v, len(accs), "morph target accessor")
+    for sk in skins:
+        idx(sk.get('inverseBindMatrices'), len(accs), "skin.inverseBindMatrices")
+        idx(sk.get('skeleton'), len(nodes), "skin.skeleton")
+        for j in sk.get('joints') or []:
+            idx(j, len(nodes), "skin joint")
+    for a in anims:
+        samplers = a.get('samplers') or []
+        for s in samplers:
+            idx(s.get('input'), len(accs), "animation sampler input")
+            idx(s.get('output'), len(accs), "animation sampler output")
+        for c in a.get('channels') or []:
+            idx(c.get('sampler'), len(samplers), "animation channel sampler")
+            idx((c.get('target') or {}).get('node'), len(nodes), "animation target node")
+
+    parent = {}
+    for i, n in enumerate(nodes):
+        idx(n.get('mesh'), len(meshes), "node.mesh")
+        idx(n.get('skin'), len(skins), "node.skin")
+        idx(n.get('camera'), len(cams), "node.camera")
+        for c in n.get('children') or []:
+            idx(c, len(nodes), "node child")
+            if c == i or c in parent:
+                raise ValueError("GLB node graph is not a tree (self-parent or multiple parents)")
+            parent[c] = i
+    state = [0] * len(nodes)
+    for s in range(len(nodes)):
+        path, cur = [], s
+        while cur is not None and state[cur] == 0:
+            state[cur] = 1
+            path.append(cur)
+            cur = parent.get(cur)
+        if cur is not None and state[cur] == 1:
+            raise ValueError("GLB node graph contains a cycle")
+        for p in path:
+            state[p] = 2
 
 def _iter_x3d_docs(urls, base, load_stack=(), tried=None):
     tried = tried if tried is not None else []
@@ -459,21 +671,23 @@ def _iter_x3d_docs(urls, base, load_stack=(), tried=None):
             tried.append((target, 'cyclic Inline'))
             continue
         try:
-            raw_bytes = _read_x3d_bytes(target)
+            raw_bytes, final_target = _read_x3d_bytes_with_url(target)
+            if final_target in load_stack:
+                tried.append((final_target, 'cyclic Inline'))
+                continue
             try:
-                ext_root = ET.fromstring(raw_bytes)
+                ext_root = _safe_fromstring(raw_bytes)
             except ET.ParseError:
                 text = raw_bytes.decode('utf-8', errors='replace')
                 text = re.sub(r'<\?xml[^>]+encoding=["\'][^"\']+["\'][^>]*\?>', '<?xml version="1.0"?>', text, count=1)
-                ext_root = ET.fromstring(text.encode('utf-8'))
+                ext_root = _safe_fromstring(text.encode('utf-8'))
         except Exception as e:
             tried.append((target, f'{origin}: {type(e).__name__}: {e}'))
             continue
         strip_namespaces(ext_root)
-        yield {'root': ext_root, 'target': target, 'frag': frag, 'origin': origin}
+        yield {'root': ext_root, 'target': final_target, 'frag': frag, 'origin': origin}
 
 def _iter_inline_sources(urls, base, load_stack=(), tried=None):
-    """Yield either X3D XML documents or parsed GLB payloads for Inline nodes."""
     tried = tried if tried is not None else []
     cands, skipped = _url_candidates(urls, base, prefer_x3d=False)
     tried.extend(skipped)
@@ -483,18 +697,19 @@ def _iter_inline_sources(urls, base, load_stack=(), tried=None):
                 tried.append((target, 'not found locally'))
                 continue
             try:
+                final_target = target
                 if origin == 'data':
                     raw_bytes, _ = _decode_data_uri(target)
                 elif origin == 'remote':
-                    raw_bytes = _fetch_remote_bytes(target, timeout=15)
+                    raw_bytes, final_target = _fetch_remote_bytes_with_url(target, timeout=15)
                 else:
-                    with open(target, 'rb') as f:
-                        raw_bytes = f.read()
+                    raw_bytes = _read_local_file(target)
                 src_gltf, src_bin = parse_glb_bytes(raw_bytes)
+                _validate_glb_payload(src_gltf, src_bin)
             except Exception as e:
                 tried.append((target[:80], f'{origin}: {type(e).__name__}: {e}'))
                 continue
-            yield {'kind': 'glb', 'gltf': src_gltf, 'bin': src_bin, 'target': target, 'frag': frag, 'origin': origin}
+            yield {'kind': 'glb', 'gltf': src_gltf, 'bin': src_bin, 'target': final_target, 'frag': frag, 'origin': origin}
             continue
 
         if origin == 'data':
@@ -511,22 +726,25 @@ def _iter_inline_sources(urls, base, load_stack=(), tried=None):
             tried.append((target, 'cyclic Inline'))
             continue
         try:
-            raw_bytes = _read_x3d_bytes(target)
+            raw_bytes, final_target = _read_x3d_bytes_with_url(target)
+            if final_target in load_stack:
+                tried.append((final_target, 'cyclic Inline'))
+                continue
             try:
-                ext_root = ET.fromstring(raw_bytes)
+                ext_root = _safe_fromstring(raw_bytes)
             except ET.ParseError:
                 text = raw_bytes.decode('utf-8', errors='replace')
                 text = re.sub(r'<\?xml[^>]+encoding=["\'][^"\']+["\'][^>]*\?>', '<?xml version="1.0"?>', text, count=1)
-                ext_root = ET.fromstring(text.encode('utf-8'))
+                ext_root = _safe_fromstring(text.encode('utf-8'))
         except Exception as e:
             tried.append((target, f'{origin}: {type(e).__name__}: {e}'))
             continue
         strip_namespaces(ext_root)
-        yield {'kind': 'x3d', 'root': ext_root, 'target': target, 'frag': frag, 'origin': origin}
+        yield {'kind': 'x3d', 'root': ext_root, 'target': final_target, 'frag': frag, 'origin': origin}
 
 def _absolutize_urls(elem, base):
     for el in elem.iter():
-        if el.tag in ('Inline', 'InlineGeometry', 'ImageTexture', 'ExternProtoDeclare') and el.get('url'):
+        if el.tag in ('Inline', 'InlineGeometry', 'ImageTexture', 'ExternProtoDeclare', 'AudioClip', 'Script') and el.get('url'):
             out = []
             for u in parse_mfstring(el.get('url')):
                 if u.startswith('data:'):
@@ -612,6 +830,8 @@ def to_plain(obj):
     return obj
 
 def append_to_buffer(buf: bytearray, data: bytes):
+    if len(buf) + len(data) > MAX_OUTPUT_BYTES:
+        raise ValueError(f"Output binary exceeds limit of {MAX_OUTPUT_BYTES:,} bytes (X3D_MAX_OUTPUT_BYTES)")
     pad = (4 - len(buf) % 4) % 4
     buf.extend(b'\x00' * pad)
     off = len(buf)
@@ -777,7 +997,6 @@ def parse_metadata_node(meta_el):
     return name, meta_el.attrib
 
 def generate_geometry_uvs(positions):
-    """Generate stable UVs when an X3D mesh has no usable per-vertex UV map."""
     pts = np.asarray(positions, dtype=np.float32).reshape(-1, 3)
     if len(pts) == 0:
         return np.empty((0, 2), dtype=np.float32)
@@ -799,7 +1018,6 @@ def generate_geometry_uvs(positions):
             u = (pts[:, 0] - lo[0]) / extent[0]
             v = (pts[:, 1] - lo[1]) / extent[1]
     return np.column_stack((u, v)).astype(np.float32)
-
 
 # ---------------------------------------------------------------------------
 # Materials, Textures, PixelTexture, and Shaders
@@ -841,10 +1059,6 @@ def _encode_png_rgba(rgba_bytes: bytes, width: int, height: int) -> bytes:
     )
 
 def embed_pixel_texture(pt_node, gltf, bin_blob):
-    """Parse X3D PixelTexture (SFImage) and embed it as an RGBA PNG glTF texture.
-
-    Returns (texture_index, num_components, has_alpha).
-    """
     tokens = pt_node.get('image', '0 0 0').replace(',', ' ').split()
     if len(tokens) < 3:
         return None, 0, False
@@ -856,6 +1070,9 @@ def embed_pixel_texture(pt_node, gltf, bin_blob):
         return None, 0, False
 
     if width <= 0 or height <= 0 or num_comp not in (1, 2, 3, 4):
+        return None, 0, False
+    if width * height > MAX_PIXELTEXTURE_PIXELS:
+        print(f"  WARNING: PixelTexture {width}x{height} exceeds {MAX_PIXELTEXTURE_PIXELS:,} pixels; ignored")
         return None, 0, False
 
     total_px = width * height
@@ -889,7 +1106,6 @@ def embed_pixel_texture(pt_node, gltf, bin_blob):
             a = val & 0xFF
         if a < 255:
             has_alpha = True
-        # X3D SFImage stores rows bottom-to-top; PNG stores top-to-bottom.
         x = idx % width
         y_x3d = idx // width
         y_png = (height - 1) - y_x3d
@@ -914,22 +1130,35 @@ def embed_texture(url_str, base_path, gltf, bin_blob, wrap_s=10497, wrap_t=10497
     data = None
     mime = "image/jpeg"
 
+    def accept(raw, source):
+        m = _sniff_image_mime(raw)
+        if m is None:
+            print(f"  WARNING: ignoring texture that is not a PNG/JPEG/WebP/KTX2 image: {str(source)[:80]!r}")
+        return m
+
     for u in urls:
         if u.startswith('data:image'):
             try:
-                head, b64data = u.split(',', 1)
-                data = base64.b64decode(b64data)
-                mime = head.split(';')[0].replace('data:', '')
-                break
+                raw, _m = _decode_data_uri(u)
+                m = accept(raw, u[:48])
+                if m:
+                    data, mime = raw, m
+                    break
             except Exception: continue
         resolved = _resolve_ref(base_path, u.split('#')[0])
-        for local in _local_paths_for(resolved, base_path):
+        for local in _local_paths_for(resolved, base_path, include_basename_fallback=False):
             local = local.split('?')[0] if not os.path.isfile(local) else local
             if os.path.isfile(local):
-                with open(local, 'rb') as f: data = f.read()
-                mime = mimetypes.guess_type(local)[0] or "image/jpeg"
-                print(f"  TEXTURE: embedded local image {os.path.basename(local)} ({len(data):,} bytes, {mime})")
-                break
+                try:
+                    raw = _read_local_file(local)
+                except (OSError, ValueError) as e:
+                    print(f"  WARNING: texture {local!r} not read: {e}")
+                    continue
+                m = accept(raw, local)
+                if m:
+                    data, mime = raw, m
+                    print(f"  TEXTURE: embedded local image {os.path.basename(local)} ({len(data):,} bytes, {mime})")
+                    break
         if data: break
 
     if not data:
@@ -937,28 +1166,44 @@ def embed_texture(url_str, base_path, gltf, bin_blob, wrap_s=10497, wrap_t=10497
             resolved = _resolve_ref(base_path, u.split('#')[0])
             if not _is_remote(resolved): continue
             try:
-                data = _fetch_remote_bytes(resolved, timeout=10)
-                mime = mimetypes.guess_type(resolved)[0] or "image/jpeg"
+                raw = _fetch_remote_bytes(resolved, timeout=10)
+            except Exception as e:
+                print(f"  WARNING: texture {resolved[:80]!r} not fetched: {type(e).__name__}: {e}")
+                continue
+            m = accept(raw, resolved)
+            if m:
+                data, mime = raw, m
                 break
-            except Exception: pass
+
+    if not data:
+        for u in urls:
+            resolved = _resolve_ref(base_path, u.split('#')[0])
+            if not _is_remote(resolved): continue
+            for local in _local_paths_for(resolved, base_path, include_basename_fallback=True):
+                local = local.split('?')[0] if not os.path.isfile(local) else local
+                if os.path.isfile(local):
+                    try:
+                        raw = _read_local_file(local)
+                    except (OSError, ValueError):
+                        continue
+                    m = accept(raw, local)
+                    if m:
+                        data, mime = raw, m
+                        print(f"  TEXTURE: embedded local fallback image {os.path.basename(local)} ({len(data):,} bytes, {mime})")
+                        break
+            if data: break
 
     if not data:
         print(f"  WARNING: ImageTexture resource not found; using 1x1 placeholder: {url_str!r}")
-        data = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=")
+        data = _PLACEHOLDER_PNG
         mime = "image/png"
 
     return add_raw_image(gltf, bin_blob, data, mime, wrap_s=wrap_s, wrap_t=wrap_t)
 
-# When True, TextureTransform -> KHR_texture_transform is computed in glTF's
-# V-down UV space (this converter flips V on export), so rotation/centre pivot
-# exactly as in X3D.  Set False to restore the older merged4 formula.
 TT_V_FLIP_CORRECT = True
-
-# id(TextureTransform element) -> [material indices that carry its transform]
 _TT_MATERIALS = {}
 
 def _x3d_tt_to_khr(trans, scale, rot, center):
-    """X3D TextureTransform fields -> (offset, scale, rotation) for KHR_texture_transform."""
     tx, ty = float(trans[0]), float(trans[1])
     sx, sy = float(scale[0]), float(scale[1])
     cx, cy = float(center[0]), float(center[1])
@@ -1060,6 +1305,7 @@ def process_text_primitives(text_node, app_node, gltf, bin_blob, def_map, mat_li
         text_node = def_map.get(text_node.get('USE'), text_node)
     lines = parse_mfstring(text_node.get('string', ''))
     if not lines: return None
+    lines = [ln[:1000] for ln in lines[:100]]
 
     fs_node = text_node.find('.//FontStyle')
     size, family, justify = 1.0, "SERIF", ["BEGIN", "FIRST"]
@@ -1105,7 +1351,7 @@ def process_text_primitives(text_node, app_node, gltf, bin_blob, def_map, mat_li
         line_heights.append(h)
         total_h += h
 
-    width, height = max(int(max_w), 1), max(int(total_h), 1)
+    width, height = min(max(int(max_w), 1), 8192), min(max(int(total_h), 1), 8192)
     img = PILImage.new("RGBA", (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     y = 0
@@ -1193,12 +1439,12 @@ def process_text_primitives(text_node, app_node, gltf, bin_blob, def_map, mat_li
 def box_to_ifs(box_node):
     hx, hy, hz = [s/2.0 for s in parse_array(box_node.get('size', '2 2 2'))]
     p = [
-         [ hx,  hy,  hz], [-hx,  hy,  hz], [-hx, -hy,  hz], [ hx, -hy,  hz],
-         [ hx,  hy, -hz], [ hx, -hy, -hz], [-hx, -hy, -hz], [-hx,  hy, -hz],
-         [ hx,  hy,  hz], [ hx, -hy,  hz], [ hx, -hy, -hz], [ hx,  hy, -hz],
-         [-hx,  hy,  hz], [-hx,  hy, -hz], [-hx, -hy, -hz], [-hx, -hy,  hz],
-         [ hx,  hy,  hz], [ hx,  hy, -hz], [-hx,  hy, -hz], [-hx,  hy,  hz],
-         [ hx, -hy,  hz], [-hx, -hy,  hz], [-hx, -hy, -hz], [ hx, -hy, -hz]
+        [ hx,  hy,  hz], [-hx,  hy,  hz], [-hx, -hy,  hz], [ hx, -hy,  hz],
+        [ hx,  hy, -hz], [ hx, -hy, -hz], [-hx, -hy, -hz], [-hx,  hy, -hz],
+        [ hx,  hy,  hz], [ hx, -hy,  hz], [ hx, -hy, -hz], [ hx,  hy, -hz],
+        [-hx,  hy,  hz], [-hx,  hy, -hz], [-hx, -hy, -hz], [-hx, -hy,  hz],
+        [ hx,  hy,  hz], [ hx,  hy, -hz], [-hx,  hy, -hz], [-hx,  hy,  hz],
+        [ hx, -hy,  hz], [-hx, -hy,  hz], [-hx, -hy, -hz], [ hx, -hy, -hz]
     ]
     u = [[1,1],[0,1],[0,0],[1,0]] * 6
     n = [[0,0,1]]*4 + [[0,0,-1]]*4 + [[1,0,0]]*4 + [[-1,0,0]]*4 + [[0,1,0]]*4 + [[0,-1,0]]*4
@@ -1354,7 +1600,6 @@ def cone_to_ifs(cone_node):
 
 
 def extrusion_to_ifs(extrusion_node, segments=32):
-    """Generate an X3D Extrusion as an IndexedFaceSet."""
     cross = parse_array(extrusion_node.get('crossSection', '1 1 1 -1 -1 -1 -1 1 1 1'))
     spine = parse_array(extrusion_node.get('spine', '0 0 0 0 1 0'))
     if len(cross) < 6 or len(cross) % 2 or len(spine) < 6 or len(spine) % 3:
@@ -1442,7 +1687,6 @@ def extrusion_to_ifs(extrusion_node, segments=32):
 
 
 def _x3d_script_metadata(script_node):
-    """Preserve Script declarations and source; translation is intentionally conservative."""
     fields = []
     for field in script_node.findall('./field'):
         fields.append({
@@ -1463,7 +1707,6 @@ def _x3d_script_metadata(script_node):
 
 
 def _sensor_extras(tag, xml_node):
-    """Serialize the X3D sensor's complete interaction contract for runtime adapters."""
     attrs = {k: v for k, v in xml_node.attrib.items() if k not in ('DEF', 'USE')}
     return {'x3d_' + tag[0].lower() + tag[1:]: attrs,
             'x3d_interaction': {
@@ -1484,7 +1727,6 @@ def _resolve_child(node, tag, def_map):
     return found
 
 def _parse_color_rgba(color_node, def_map):
-    """Read X3D Color (RGB) or ColorRGBA and return glTF-compatible RGBA."""
     if color_node is None:
         return None
     if color_node.get('USE'):
@@ -1997,7 +2239,6 @@ def _sample_triangle_surfaces(pts, tris, count, rng):
     return v0[chosen] + r1[:, None] * e1[chosen] + r2[:, None] * e2[chosen]
 
 def sample_volume_emitter_points(ve_info, count, rng):
-    """Sample points inside a closed VolumeEmitter mesh (or on its surface)."""
     pts = ve_info["points"]
     tris = ve_info["tris"]
     if ve_info["type"] in ("PointEmitter", "ExplosionEmitter", "ConeEmitter") and len(pts) == 0:
@@ -2007,7 +2248,7 @@ def sample_volume_emitter_points(ve_info, count, rng):
         return np.zeros((count, 3), dtype=np.float64)
 
     if len(tris) > 0:
-        if ve_info["internal"] and len(pts) >= 4:
+        if ve_info["internal"] and len(pts) >= 4 and len(tris) <= MAX_RAYCAST_TRIANGLES:
             used_pts = pts[np.unique(tris)]
             bmin = used_pts.min(axis=0)
             bmax = used_pts.max(axis=0)
@@ -2024,7 +2265,7 @@ def sample_volume_emitter_points(ve_info, count, rng):
                     v0_v, e1_v, e2_v, h_v = v0[valid], e1[valid], e2[valid], h[valid]
                     f_v = 1.0 / a[valid]
                     collected = []
-                    batch_sz = max(count * 4, 256)
+                    batch_sz = max(16, min(max(count * 4, 256), MAX_RAYCAST_ELEMENTS // max(1, len(v0_v))))
                     for _ in range(12):
                         cand = rng.uniform(bmin, bmax, size=(batch_sz, 3))
                         s = cand[:, None, :] - v0_v[None, :, :]
@@ -2042,13 +2283,11 @@ def sample_volume_emitter_points(ve_info, count, rng):
                         merged = np.vstack(collected)
                         if len(merged) >= count:
                             return merged[:count]
-                        # Top up remaining samples from surface if volume is thin
                         rem = count - len(merged)
                         surf = _sample_triangle_surfaces(pts, tris, rem, rng)
                         return np.vstack([merged, surf])
         return _sample_triangle_surfaces(pts, tris, count, rng)
 
-    # No triangles: sample within vertex AABB if internal, else pick points
     if ve_info["internal"] and len(pts) >= 2:
         bmin, bmax = pts.min(axis=0), pts.max(axis=0)
         if np.any(bmax - bmin > 1e-7):
@@ -2063,7 +2302,6 @@ def _sample_particle_velocities(ve_info, count, rng):
     variation = float(ve_info["variation"])
 
     if norm_d < 1e-6:
-        # Omnidirectional emission when direction is zero
         dirs = rng.normal(size=(count, 3))
         lens = np.linalg.norm(dirs, axis=1, keepdims=True)
         bad = (lens < 1e-8).flatten()
@@ -2252,7 +2490,6 @@ def process_particle_system(ps_node, parent_idx, ctx, scope):
 
     sx, sy = float(particle_size[0]), float(particle_size[1])
 
-    # Static stationary emitter cloud -> merge into a single draw call when possible
     if not is_dynamic and geometry_type != "GEOMETRY":
         if geometry_type == "POINT":
             pos = spawn_pts.astype(np.float32)
@@ -2312,7 +2549,6 @@ def process_particle_system(ps_node, parent_idx, ctx, scope):
         gltf.nodes[ps_idx].children.append(cloud_idx)
         return
 
-    # Build a single shared particle prototype mesh for instanced / animated particles
     mesh_idx = None
     if geometry_type == "GEOMETRY" and geom_node is not None:
         g_resolved = scope.def_map.get(geom_node.get('USE'), geom_node) if geom_node.get('USE') else geom_node
@@ -2374,7 +2610,6 @@ def process_particle_system(ps_node, parent_idx, ctx, scope):
             gltf.nodes[ps_idx].children.append(c_idx)
         return
 
-    # Dynamic animated particles sharing the prototype mesh
     anim_name = f"Anim_{ps_name}"
     samplers, channels = [], []
     n_samples = 5
@@ -2384,7 +2619,6 @@ def process_particle_system(ps_node, parent_idx, ctx, scope):
         return spawn_pts[i] + vels[i] * t_local + 0.5 * accel * (t_local * t_local)
 
     def _scale_at(tau):
-        # Smooth fade-in and fade-out near death
         if tau < 0.08:
             s = max(0.05, tau / 0.08)
         elif tau > 0.85:
@@ -2418,7 +2652,6 @@ def process_particle_system(ps_node, parent_idx, ctx, scope):
             t_reset = phi * lifetime
             eps = min(1e-4, 0.1 * min(t_reset, lifetime - t_reset))
             tau_0 = 1.0 - phi
-            # Segment 1: [0, t_reset - eps] covers tau in [tau_0, 1.0]
             taus_1 = np.linspace(tau_0, 1.0, max(2, int(round(n_samples * phi))))
             for m, tau in enumerate(taus_1):
                 t_val = 0.0 if m == 0 else (t_reset - eps if m == len(taus_1) - 1 else (tau - tau_0) * lifetime)
@@ -2426,12 +2659,10 @@ def process_particle_system(ps_node, parent_idx, ctx, scope):
                 pos_i.append(_pos_at(i, float(tau)))
                 scl_i.append([0.0, 0.0, 0.0] if m == len(taus_1) - 1 else _scale_at(float(tau)))
 
-            # Zero-scale teleport to birth point
             times_i.append(t_reset)
             pos_i.append(_pos_at(i, 0.0))
             scl_i.append([0.0, 0.0, 0.0])
 
-            # Segment 2: [t_reset + eps, lifetime] covers tau in [0.0, tau_0]
             taus_2 = np.linspace(0.0, tau_0, max(2, int(round(n_samples * (1.0 - phi)))))
             for m, tau in enumerate(taus_2):
                 t_val = t_reset + eps if m == 0 else (lifetime if m == len(taus_2) - 1 else t_reset + float(tau) * lifetime)
@@ -2533,6 +2764,7 @@ class Scope:
             if local_def and exported_name and local_def in self.def_map:
                 self.export_map[exported_name] = local_def
         self.unit_scale = self._parse_unit_scale(root)
+        self.visibility_limit = self._parse_visibility_limit(root)
         self.proto_map = {el.get('name'): el for el in root.iter('ProtoDeclare') if el.get('name')}
         self.extern_map = {el.get('name'): el for el in root.iter('ExternProtoDeclare') if el.get('name')}
         self.visible_route_targets = _collect_visible_route_targets(root)
@@ -2548,12 +2780,28 @@ class Scope:
                     except (ValueError, TypeError): pass
         return 1.0
 
+    @staticmethod
+    def _parse_visibility_limit(root):
+        zfar = 2000.0
+        for ni in root.iter('NavigationInfo'):
+            try:
+                vl = float(ni.get('visibilityLimit', '0'))
+                if vl > 0.0:
+                    zfar = max(zfar, vl)
+            except (ValueError, TypeError):
+                pass
+        return zfar
+
 def _find_proto(proto_name, scope, ctx):
     if proto_name in scope.proto_map:
-        return scope.proto_map[proto_name]
+        decl = scope.proto_map[proto_name]
+        ctx.proto_base.setdefault(id(decl), scope.base)
+        return decl
     for s in ctx.scopes:
         if proto_name in s.proto_map:
-            return s.proto_map[proto_name]
+            decl = s.proto_map[proto_name]
+            ctx.proto_base.setdefault(id(decl), s.base)
+            return decl
     for s in [scope] + [x for x in ctx.scopes if x is not scope]:
         ext = s.extern_map.get(proto_name)
         if ext is not None:
@@ -2561,6 +2809,7 @@ def _find_proto(proto_name, scope, ctx):
             if res:
                 decl, base = res
                 ctx.extern_proto_base[id(decl)] = base
+                ctx.proto_base[id(decl)] = base
                 return decl
     return None
 
@@ -2594,6 +2843,7 @@ class ConvertCtx:
         self.load_stack = []
         self.extern_proto_cache = {}
         self.extern_proto_base = {}
+        self.proto_base = {}
         self.used_prefixes = set()
         self.displacers = []
         self.node_to_morph_targets = {}
@@ -2612,19 +2862,20 @@ class ConvertCtx:
         self.current_bone = None
         self.model_root_idx = None
         self.main_camera_node_idx = None
+        self.director_cam_node_idx = None
         self.viewpoint_nodes = []
         self.vp_table = None
         self.shared_axes_mesh_idx = None
         self.shell_cache = {}
         self.scene_center = None
         self.camera_dist = None
-        # self.
         self.reset_anim_idx = None
         self.clear_anim_indices = []
-        self.particle_anim_names = []
 
         self.global_forward_routes = {}
         self.global_inverse_routes = {}
+        self.proto_depth = 0
+        self.proto_instances = 0
 
     def get_incoming_routes(self, target_el, field_names=None):
         routes = []
@@ -2698,7 +2949,7 @@ def _detect_bone_mode(main_path, root, override=None):
     if env in ('1', 'true', 'yes', 'on'): return True
     if env in ('0', 'false', 'no', 'off'): return False
     if os.path.basename(main_path).lower() in BONE_FILE_NAMES: return True
-    base, checked = os.path.dirname(main_path), 0
+    base, checked = _base_of(main_path), 0
     for el in root.iter():
         if el.get('DEF') == 'CenterOfRotationForJoint': return True
         if el.tag != 'Inline': continue
@@ -2709,7 +2960,7 @@ def _detect_bone_mode(main_path, root, override=None):
             if _is_remote(fp) or _is_glb_ref(fp) or not os.path.isfile(fp): continue
             checked += 1
             try:
-                with open(fp, 'rb') as f: head = f.read(262144)
+                head = _read_local_file(fp, limit=262144, truncate=True)
             except OSError: continue
             if b'CenterOfRotationForJoint' in head or b'AxesDisplay' in head: return True
             break
@@ -2827,7 +3078,7 @@ def _setup_bone_scene(ctx, main_scope, main_path):
         traverse_x3d_node(main_scope.content, ctx.model_root_idx, ctx, main_scope, None)
         return
 
-    label = os.path.splitext(os.path.basename(main_path))[0]
+    label = os.path.splitext(os.path.basename(urllib.parse.urlparse(main_path).path if _is_remote(main_path) else main_path))[0] or "Model"
     wrapper_idx = len(gltf.nodes)
     wrapper = Node(name=label, children=[])
     tag_node_interactivity(wrapper, selectable=True, hoverable=True)
@@ -3038,7 +3289,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
     gltf = ctx.gltf
     target_base = _base_of(target) if not target.lower().startswith('data:') else scope.base
 
-    # 1. Buffers -> append into ctx.bin_blob
     buf_offsets = {}
     for b_i, buf in enumerate(src_gltf.get('buffers', [])):
         if b_i == 0 and not buf.get('uri'):
@@ -3056,7 +3306,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
         off, _ = append_to_buffer(ctx.bin_blob, src_bin)
         buf_offsets[0] = off
 
-    # 2. BufferViews
     bv_base = len(gltf.bufferViews)
     for bv in src_gltf.get('bufferViews', []):
         b_off = buf_offsets.get(bv.get('buffer', 0), 0)
@@ -3071,7 +3320,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(bv.get('extras'))
         ))
 
-    # 3. Accessors
     acc_base = len(gltf.accessors)
     for acc in src_gltf.get('accessors', []):
         bv_idx = acc.get('bufferView')
@@ -3098,7 +3346,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(acc.get('extras'))
         ))
 
-    # 4. Samplers
     if gltf.samplers is None:
         gltf.samplers = []
     sampler_base = len(gltf.samplers)
@@ -3108,12 +3355,10 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             minFilter=smp.get('minFilter'),
             wrapS=smp.get('wrapS', 10497),
             wrapT=smp.get('wrapT', 10497),
-            # name=smp.get('name'),
             extensions=copy.deepcopy(smp.get('extensions')),
             extras=copy.deepcopy(smp.get('extras'))
         ))
 
-    # 5. Images
     img_base = len(gltf.images)
     for img in src_gltf.get('images', []):
         img_bv = img.get('bufferView')
@@ -3122,15 +3367,14 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
         if new_img_bv is None and img.get('uri'):
             uri = img['uri']
             raw_img = _load_uri_bytes(uri, target_base)
-            if raw_img is not None:
-                off, length = append_to_buffer(ctx.bin_blob, raw_img)
-                gltf.bufferViews.append(BufferView(buffer=0, byteOffset=off, byteLength=length))
-                new_img_bv = len(gltf.bufferViews) - 1
-                if not img_mime:
-                    if uri.lower().startswith('data:'):
-                        _, img_mime = _decode_data_uri(uri)
-                    else:
-                        img_mime = mimetypes.guess_type(uri.split('?')[0])[0] or 'image/png'
+            sniffed = _sniff_image_mime(raw_img)
+            if sniffed is None:
+                print(f"  WARNING: inlined GLB image {uri[:60]!r} is missing or not a PNG/JPEG/WebP/KTX2 image; using placeholder")
+                raw_img, sniffed = _PLACEHOLDER_PNG, 'image/png'
+            off, length = append_to_buffer(ctx.bin_blob, raw_img)
+            gltf.bufferViews.append(BufferView(buffer=0, byteOffset=off, byteLength=length))
+            new_img_bv = len(gltf.bufferViews) - 1
+            img_mime = sniffed
         gltf.images.append(Image(
             bufferView=new_img_bv,
             mimeType=img_mime,
@@ -3140,7 +3384,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(img.get('extras'))
         ))
 
-    # 6. Textures
     tex_base = len(gltf.textures)
     for tex in src_gltf.get('textures', []):
         src_i = tex.get('source')
@@ -3153,12 +3396,10 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(tex.get('extras'))
         ))
 
-    # 7. Materials
     mat_base = len(ctx.mat_list)
     for mat in src_gltf.get('materials', []):
         ctx.mat_list.append(_remap_glb_material(mat, tex_base))
 
-    # 8. Cameras
     cam_base = len(gltf.cameras)
     for cam in src_gltf.get('cameras', []):
         ctype = cam.get('type', 'perspective')
@@ -3192,7 +3433,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(cam.get('extras'))
         ))
 
-    # 9. Meshes
     mesh_base = len(gltf.meshes)
     for m in src_gltf.get('meshes', []):
         new_prims = []
@@ -3220,13 +3460,11 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(m.get('extras'))
         ))
 
-    # 10. Lights (KHR_lights_punctual)
     light_base = len(ctx.inline_lights)
     src_lights = (src_gltf.get('extensions') or {}).get('KHR_lights_punctual', {}).get('lights', [])
     for lt in src_lights:
         ctx.inline_lights.append(copy.deepcopy(lt))
 
-    # 11. Nodes & Skins
     src_nodes = src_gltf.get('nodes', [])
     node_base = len(gltf.nodes)
     skin_base = len(gltf.skins)
@@ -3247,7 +3485,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             skin=(skin_base + n['skin']) if n.get('skin') is not None else None,
             camera=(cam_base + n['camera']) if n.get('camera') is not None else None,
             children=[node_base + c for c in (n.get('children') or [])],
-            # weights=list(n['weights']) if n.get('weights') is not None else None,
             extensions=exts,
             extras=copy.deepcopy(n.get('extras'))
         )
@@ -3266,7 +3503,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=copy.deepcopy(sk.get('extras'))
         ))
 
-    # 12. Animations
     for a_i, a in enumerate(src_gltf.get('animations', [])):
         new_samplers = []
         max_dur = 0.0
@@ -3315,7 +3551,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
             extras=anim_extras
         ))
 
-    # 13. Attach GLB root nodes to wrapper_idx
     root_indices = []
     if frag:
         root_indices = [i for i, n in enumerate(src_nodes) if n.get('name') == frag]
@@ -3336,7 +3571,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
         if 0 <= ri < len(src_nodes):
             w_node.children.append(node_base + ri)
 
-    # 14. Record extensions used/required by the inlined GLB
     for ext in src_gltf.get('extensionsUsed', []):
         if ext not in ctx.inline_extensions_used:
             ctx.inline_extensions_used.append(ext)
@@ -3344,7 +3578,6 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
         if ext not in ctx.inline_extensions_required:
             ctx.inline_extensions_required.append(ext)
 
-    # 15. Bone mode highlight support for imported GLB meshes
     if ctx.bone_mode and ctx.current_bone is not None:
         parent_map = {}
         for ni in range(node_base, len(gltf.nodes)):
@@ -3366,6 +3599,8 @@ def _merge_glb_into_ctx(src_gltf, src_bin, target, frag, wrapper_idx, ctx, scope
 
 def _clone_gltf_subtree(gltf, source_idx, name_suffix="__USE"):
     def copy_node(idx):
+        if len(gltf.nodes) >= MAX_GLTF_NODES:
+            raise ValueError(f"Scene exceeds {MAX_GLTF_NODES:,} nodes (USE/clone expansion limit; X3D_MAX_NODES)")
         s = gltf.nodes[idx]
         n = Node(
             name=(s.name or f"Node_{idx}") + name_suffix,
@@ -3431,6 +3666,7 @@ def _handle_inline(xml_node, parent_idx, ctx, scope, current_displacers):
         ctx.invisible_skipped += 1
         return finish('SKIPPED', 'visible="false"')
     if not urls: return finish('FAILED', 'empty url field')
+    if len(ctx.inlines) > MAX_INLINE_NODES: return finish('FAILED', f'Inline count limit ({MAX_INLINE_NODES}) exceeded')
     if ctx.bone_mode and src.tag == 'Inline' and any('axesdisplay' in u.lower() for u in urls):
         _add_axes_gizmo(ctx, scope, parent_idx)
         rec['nodes'] = 1
@@ -3506,7 +3742,7 @@ def _handle_inline(xml_node, parent_idx, ctx, scope, current_displacers):
         rec['nodes'], rec['meshes'] = len(gltf.nodes) - n0, len(gltf.meshes) - m0
         return finish('LOADED', 'GLB asset merged')
 
-    child = Scope(res['root'], res['content'], _base_of(res['target']), full_prefix, os.path.basename(res['target'].split('?')[0]))
+    child = Scope(res['root'], res['content'], _base_of(res['target']), full_prefix, os.path.basename(urllib.parse.urlparse(res['target']).path if _is_remote(res['target']) else res['target'].split('?')[0]) or 'inline.x3d')
     ctx.scopes.append(child)
     populate_scope_routes(child, ctx)
 
@@ -3552,6 +3788,8 @@ def _handle_inline(xml_node, parent_idx, ctx, scope, current_displacers):
 def traverse_x3d_node(xml_node, parent_idx, ctx, scope, skin_group=None, current_displacers=None):
     gltf = ctx.gltf
     tag = xml_node.tag
+    if len(gltf.nodes) >= MAX_GLTF_NODES:
+        raise ValueError(f"Scene exceeds {MAX_GLTF_NODES:,} nodes (X3D_MAX_NODES)")
     if current_displacers is None:
         current_displacers = []
 
@@ -3785,10 +4023,15 @@ def traverse_x3d_node(xml_node, parent_idx, ctx, scope, skin_group=None, current
 
         proto_body = proto_decl.find('ProtoBody')
         if proto_body is None: return
+        if ctx.proto_depth >= MAX_PROTO_DEPTH or ctx.proto_instances >= MAX_PROTO_INSTANCES:
+            ctx.note_unhandled(tag, f"ProtoInstance '{proto_name}' skipped: recursion/instance limit reached", scope, xml_node)
+            return
+        ctx.proto_instances += 1
 
         body_clone = copy.deepcopy(proto_body)
-        extern_base = ctx.extern_proto_base.get(id(proto_decl))
-        if extern_base is not None: _absolutize_urls(body_clone, extern_base)
+        defining_base = ctx.extern_proto_base.get(id(proto_decl)) or ctx.proto_base.get(id(proto_decl))
+        if defining_base is not None and (defining_base != scope.base or id(proto_decl) in ctx.extern_proto_base):
+            _absolutize_urls(body_clone, defining_base)
 
         field_vals, field_nodes = {}, {}
         p_interface = proto_decl.find('ProtoInterface')
@@ -3838,19 +4081,23 @@ def traverse_x3d_node(xml_node, parent_idx, ctx, scope, skin_group=None, current
                 if tn and tn not in ctx.def_to_node_idx:
                     el.set('toNode', inst_id + tn)
 
-        temp_scope = Scope(body_clone, body_clone, scope.base, inst_id, "ProtoInstance")
+        temp_scope = Scope(body_clone, body_clone, defining_base or scope.base, inst_id, "ProtoInstance")
         populate_scope_routes(temp_scope, ctx)
 
         for el in body_clone.iter():
             if el.get('DEF'): scope.def_map[el.get('DEF')] = el
 
         inst_def = xml_node.get('DEF')
-        if inst_def:
-            wrapper = ET.Element('Group', {'DEF': inst_def})
-            for ch in body_clone: wrapper.append(ch)
-            traverse_x3d_node(wrapper, parent_idx, ctx, scope, skin_group, current_displacers)
-        else:
-            for ch in body_clone: traverse_x3d_node(ch, parent_idx, ctx, scope, skin_group, current_displacers)
+        ctx.proto_depth += 1
+        try:
+            if inst_def:
+                wrapper = ET.Element('Group', {'DEF': inst_def})
+                for ch in body_clone: wrapper.append(ch)
+                traverse_x3d_node(wrapper, parent_idx, ctx, scope, skin_group, current_displacers)
+            else:
+                for ch in body_clone: traverse_x3d_node(ch, parent_idx, ctx, scope, skin_group, current_displacers)
+        finally:
+            ctx.proto_depth -= 1
         return
 
     if tag in ('Inline', 'InlineGeometry'):
@@ -3875,19 +4122,24 @@ def traverse_x3d_node(xml_node, parent_idx, ctx, scope, skin_group=None, current
         return
 
     if tag == 'Viewpoint':
+        src_vp = scope.def_map.get(xml_node.get('USE'), xml_node) if xml_node.get('USE') else xml_node
         cam_idx = len(gltf.cameras)
+        zfar = float(getattr(scope, 'visibility_limit', 2000.0) or 2000.0)
         gltf.cameras.append(Camera(
             type="perspective",
             perspective=Perspective(
-                yfov=float(xml_node.get('fieldOfView', '0.785398')),
-                znear=0.1, zfar=1000.0)
+                yfov=float(src_vp.get('fieldOfView', '0.785398')),
+                znear=0.1, zfar=zfar)
         ))
         node_idx = len(gltf.nodes)
+        desc = src_vp.get('description', '')
+        extras = {"x3d_description": desc} if desc else None
         gltf.nodes.append(Node(
-            name=scope.prefix + xml_node.get('DEF', f"Viewpoint_{cam_idx}"),
-            translation=parse_array(xml_node.get('position', '0 0 10')),
-            rotation=axis_angle_to_quat(*parse_array(xml_node.get('orientation', '0 0 1 0'))),
-            camera=cam_idx
+            name=scope.prefix + (xml_node.get('DEF') or src_vp.get('DEF') or f"Viewpoint_{cam_idx}"),
+            translation=parse_array(src_vp.get('position', '0 0 10')),
+            rotation=axis_angle_to_quat(*parse_array(src_vp.get('orientation', '0 0 1 0'))),
+            camera=cam_idx,
+            extras=extras
         ))
         attach(node_idx)
         ctx.viewpoint_nodes.append(node_idx)
@@ -4013,13 +4265,17 @@ def traverse_x3d_node(xml_node, parent_idx, ctx, scope, skin_group=None, current
 
             if mesh_idx is None and source_idx is None:
                 source = scope.def_map.get(use)
+                source_scope = scope
                 if source is None:
                     for s in ctx.scopes:
-                        if use in s.def_map: source = s.def_map[use]; break
+                        if use in s.def_map:
+                            source = s.def_map[use]
+                            source_scope = s
+                            break
                 if source is not None and source is not xml_node:
-                    traverse_x3d_node(source, None, ctx, scope, skin_group, current_displacers)
-                    mesh_idx = ctx.def_to_mesh.get(scope.prefix + use) or ctx.def_to_mesh.get(use)
-                    source_idx = ctx.def_to_shape_node.get(scope.prefix + use) or ctx.def_to_shape_node.get(use)
+                    traverse_x3d_node(source, None, ctx, source_scope, skin_group, current_displacers)
+                    mesh_idx = ctx.def_to_mesh.get(source_scope.prefix + use) or ctx.def_to_mesh.get(use)
+                    source_idx = ctx.def_to_shape_node.get(source_scope.prefix + use) or ctx.def_to_shape_node.get(use)
 
             if mesh_idx is not None:
                 shape_idx = len(gltf.nodes)
@@ -4167,7 +4423,6 @@ def _eval_interp_vec(interp, k_val, ncomp):
     return [sum(kvs[i * ncomp + c] * wt for i, wt in w.items()) for c in range(ncomp)]
 
 def convert_texture_transform_animations(ctx, scope, consumed):
-    """Animate TextureTransform via KHR_animation_pointer on KHR_texture_transform."""
     gltf, bin_blob = ctx.gltf, ctx.bin_blob
     field_alias = {'rotation': 'rotation', 'set_rotation': 'rotation',
                    'translation': 'translation', 'set_translation': 'translation',
@@ -4450,12 +4705,35 @@ def convert_animations(ctx):
         _audit_animation(scope, ctx, consumed, used_defs)
 
 # ---------------------------------------------------------------------------
-# Data-driven viewpoint transitions
+# Viewpoint-to-Viewpoint Animation & Interactive Viewpoint Table
 # ---------------------------------------------------------------------------
 
-VIEWPOINT_TRANSITION_SECONDS = 1.5
+VIEWPOINT_TRANSITION_SECONDS = 2.0
+VIEWPOINT_HOLD_SECONDS = 2.0
 KEEP_VIEWPOINT_CAMERAS = False
 VIEWPOINT_TOUR = True
+VIEWPOINT_TOUR_FIRST = True
+VIEWPOINT_TOUR_AUTOSTART = True
+
+def _slerp_quat(q0, q1, u):
+    q0 = np.asarray(q0, dtype=np.float64)
+    q1 = np.asarray(q1, dtype=np.float64)
+    q0 /= max(np.linalg.norm(q0), 1e-12)
+    q1 /= max(np.linalg.norm(q1), 1e-12)
+    dot = float(np.dot(q0, q1))
+    if dot < 0.0:
+        q1 = -q1
+        dot = -dot
+    if dot > 0.9995:
+        q = q0 + u * (q1 - q0)
+        return (q / max(np.linalg.norm(q), 1e-12)).tolist()
+    theta_0 = math.acos(min(1.0, max(-1.0, dot)))
+    sin_0 = math.sin(theta_0)
+    theta = theta_0 * u
+    s0 = math.sin(theta_0 - theta) / sin_0
+    s1 = math.sin(theta) / sin_0
+    q = s0 * q0 + s1 * q1
+    return (q / max(np.linalg.norm(q), 1e-12)).tolist()
 
 def _mat3_to_quat(R):
     R = np.array(R, dtype=np.float64)
@@ -4484,12 +4762,29 @@ def _prune_unused_cameras(gltf):
     for n in gltf.nodes:
         if n.camera is not None:
             n.camera = remap[n.camera]
+    for a in gltf.animations:
+        for ch in (a.channels or []):
+            tgt = ch.target
+            if tgt and tgt.extensions and isinstance(tgt.extensions.get('KHR_animation_pointer'), dict):
+                ptr = tgt.extensions['KHR_animation_pointer'].get('pointer')
+                if isinstance(ptr, str):
+                    m = re.match(r'^/cameras/(\d+)(/.*)$', ptr)
+                    if m and int(m.group(1)) in remap:
+                        tgt.extensions['KHR_animation_pointer']['pointer'] = f"/cameras/{remap[int(m.group(1))]}{m.group(2)}"
 
-def generate_viewpoint_table(ctx, duration=None, keep_cameras=None, tour=None, tour_step=3.0):
+def generate_viewpoint_table(ctx, duration=None, keep_cameras=None, tour=None, tour_step=None, tour_hold=None):
     gltf, bin_blob = ctx.gltf, ctx.bin_blob
-    duration = VIEWPOINT_TRANSITION_SECONDS if duration is None else duration
+    trans_dur = float(VIEWPOINT_TRANSITION_SECONDS if duration is None else duration)
+    if tour_hold is not None:
+        hold_dur = float(tour_hold)
+    elif tour_step is not None:
+        hold_dur = max(0.0, float(tour_step) - trans_dur)
+    else:
+        hold_dur = float(VIEWPOINT_HOLD_SECONDS)
     keep_cameras = KEEP_VIEWPOINT_CAMERAS if keep_cameras is None else keep_cameras
     tour = VIEWPOINT_TOUR if tour is None else tour
+    if ctx.director_cam_node_idx is not None:
+        tour = False
 
     vp_nodes = list(ctx.viewpoint_nodes)
     N = len(vp_nodes)
@@ -4505,9 +4800,16 @@ def generate_viewpoint_table(ctx, duration=None, keep_cameras=None, tour=None, t
     first_persp = gltf.cameras[gltf.nodes[vp_nodes[0]].camera].perspective
 
     names = [gltf.nodes[ni].name or f"Viewpoint_{i}" for i, ni in enumerate(vp_nodes)]
+    descriptions = [
+        (gltf.nodes[ni].extras or {}).get("x3d_description", "")
+        if isinstance(gltf.nodes[ni].extras, dict) else ""
+        for ni in vp_nodes
+    ]
     table_idx = len(gltf.nodes)
-    gltf.nodes.append(Node(name="ViewpointTable", children=[],
-                           extras={"event": "goToViewpoint", "viewpoints": names}))
+    table_extras = {"event": "goToViewpoint", "viewpoints": names}
+    if any(descriptions):
+        table_extras["descriptions"] = descriptions
+    gltf.nodes.append(Node(name="ViewpointTable", children=[], extras=table_extras))
     base = len(gltf.nodes)
     for i, (t, q) in enumerate(poses):
         node = Node(name=f"vpt{i}",
@@ -4528,8 +4830,16 @@ def generate_viewpoint_table(ctx, duration=None, keep_cameras=None, tour=None, t
                            rotation=[float(v) for v in poses[0][1]]))
     gltf.scenes[0].nodes.insert(0, cam_node)
 
+    animated_nodes = {
+        ch.target.node
+        for a in gltf.animations
+        for ch in (a.channels or [])
+        if ch.target and ch.target.node is not None
+    }
     if not keep_cameras:
         for ni in vp_nodes:
+            if ni in animated_nodes:
+                continue
             gltf.nodes[ni].camera = None
             gltf.nodes[ni].translation = None
             gltf.nodes[ni].rotation = None
@@ -4538,29 +4848,96 @@ def generate_viewpoint_table(ctx, duration=None, keep_cameras=None, tour=None, t
     ctx.vp_table = {
         "base": base, "count": N, "camera_node": cam_node,
         "camera": gltf.nodes[cam_node].camera,
-        "fov_varies": fov_varies, "duration": float(duration),
+        "fov_varies": fov_varies, "duration": float(trans_dur),
         "node_to_vp": {ni: i for i, ni in enumerate(vp_nodes)},
     }
 
     if tour:
-        times, pos, rot, prev_q = [], [], [], None
-        for i, (t, q) in enumerate(poses):
-            q = list(q)
-            if prev_q is not None and sum(a * b for a, b in zip(prev_q, q)) < 0.0:
-                q = [-c for c in q]
-            prev_q = q
-            times.append(i * tour_step); pos.append(list(t)); rot.append(q)
+        substeps = 8
+        t_cur = 0.0
+        times, pos, rot, fov_vals = [], [], [], []
+        prev_q = list(poses[0][1])
+
+        for i in range(N):
+            p_cur, q_cur_raw = poses[i]
+            f_cur = fovs[i]
+            q_cur = list(q_cur_raw)
+            if sum(a * b for a, b in zip(prev_q, q_cur)) < 0.0:
+                q_cur = [-c for c in q_cur]
+
+            if not times:
+                times.append(t_cur)
+                pos.append(list(p_cur))
+                rot.append(list(q_cur))
+                fov_vals.append(f_cur)
+            elif t_cur > times[-1] + 1e-6:
+                times.append(t_cur)
+                pos.append(list(p_cur))
+                rot.append(list(q_cur))
+                fov_vals.append(f_cur)
+
+            if hold_dur > 0.0:
+                t_cur += hold_dur
+                times.append(t_cur)
+                pos.append(list(p_cur))
+                rot.append(list(q_cur))
+                fov_vals.append(f_cur)
+
+            nxt = (i + 1) % N
+            p_nxt, q_nxt_raw = poses[nxt]
+            f_nxt = fovs[nxt]
+            q_nxt = list(q_nxt_raw)
+            if sum(a * b for a, b in zip(q_cur, q_nxt)) < 0.0:
+                q_nxt = [-c for c in q_nxt]
+
+            if trans_dur > 0.0:
+                for s in range(1, substeps + 1):
+                    u = s / float(substeps)
+                    e = u * u * (3.0 - 2.0 * u)
+                    t_sample = t_cur + u * trans_dur
+                    p_sample = [(1.0 - e) * float(p_cur[k]) + e * float(p_nxt[k]) for k in range(3)]
+                    q_sample = _slerp_quat(q_cur, q_nxt, e)
+                    f_sample = (1.0 - e) * f_cur + e * f_nxt
+                    times.append(t_sample)
+                    pos.append(p_sample)
+                    rot.append(q_sample)
+                    fov_vals.append(f_sample)
+                t_cur += trans_dur
+                prev_q = rot[-1]
+            else:
+                t_cur += 1e-4
+                prev_q = q_cur
+
         t_acc = add_accessor(gltf, bin_blob, np.array(times, dtype=np.float32), SCALAR, FLOAT, target=None, add_min_max=True)
         p_acc = add_accessor(gltf, bin_blob, np.array(pos, dtype=np.float32), VEC3, FLOAT, target=None)
         r_acc = add_accessor(gltf, bin_blob, np.array(rot, dtype=np.float32), VEC4, FLOAT, target=None)
-        anim = Animation(
-            name="Anim_ViewpointTour",
-            samplers=[AnimationSampler(input=t_acc, output=p_acc, interpolation="LINEAR"),
-                      AnimationSampler(input=t_acc, output=r_acc, interpolation="LINEAR")],
-            channels=[AnimationChannel(sampler=0, target=AnimationChannelTarget(node=cam_node, path="translation")),
-                      AnimationChannel(sampler=1, target=AnimationChannelTarget(node=cam_node, path="rotation"))])
+        samplers = [
+            AnimationSampler(input=t_acc, output=p_acc, interpolation="LINEAR"),
+            AnimationSampler(input=t_acc, output=r_acc, interpolation="LINEAR")
+        ]
+        channels = [
+            AnimationChannel(sampler=0, target=AnimationChannelTarget(node=cam_node, path="translation")),
+            AnimationChannel(sampler=1, target=AnimationChannelTarget(node=cam_node, path="rotation"))
+        ]
+        if fov_varies:
+            f_acc = add_accessor(gltf, bin_blob, np.array(fov_vals, dtype=np.float32), SCALAR, FLOAT, target=None)
+            samplers.append(AnimationSampler(input=t_acc, output=f_acc, interpolation="LINEAR"))
+            channels.append(AnimationChannel(
+                sampler=2,
+                target=AnimationChannelTarget(
+                    path="pointer",
+                    extensions={"KHR_animation_pointer": {"pointer": f"/cameras/{gltf.nodes[cam_node].camera}/perspective/yfov"}}
+                )
+            ))
+
+        anim = Animation(name="Anim_ViewpointTour", samplers=samplers, channels=channels)
         anim.extras = {"duration": float(times[-1])}
-        gltf.animations.append(anim)
+        if VIEWPOINT_TOUR_FIRST:
+            gltf.animations.insert(0, anim)
+        else:
+            gltf.animations.append(anim)
+        print(f"  INFO: ViewpointTour animation: {N} stops, hold={hold_dur:.2f}s, transition={trans_dur:.2f}s, total={times[-1]:.2f}s")
+
     print(f"  INFO: {N} viewpoints -> lookup nodes {base}..{base + N - 1}, camera node {cam_node}"
           f"{' (yfov varies)' if fov_varies else ''}")
 
@@ -4585,7 +4962,7 @@ def _build_imports(scope, ctx):
 
 def _parse_hanim_motion_channels(channels):
     if not channels: return []
-    tokens = re.findall(r'([A-Za-z_][\w.-]*)\s*(?:\[\s*|\s+)(translation|rotation|scale)\s*\]?', channels)
+    tokens = re.findall(r'([A-Za-z_][\w.-]*)(?:\s*\[\s*|\s+)(translation|rotation|scale)\s*\]?', channels)
     if tokens: return [(j, f, 4 if f == 'rotation' else 3) for j, f in tokens]
 
     raw = re.sub(r'[\[\],]', ' ', channels).split()
@@ -4696,7 +5073,7 @@ def build_khr_interactivity(ctx):
     }
 
     def lit(sig, v):
-        return {"type": T(sig), "value": [v]}
+        return {"type": T(sig), "value": list(v) if isinstance(v, (list, tuple)) else [v]}
 
     def link(node, socket="value"):
         return {"node": node, "socket": socket}
@@ -4861,7 +5238,7 @@ def build_khr_interactivity(ctx):
                 continue
             script_key = scope.prefix + script_def
             sources = _x3d_script_metadata(script_el).get('inlineSource', [])
-            code = '\n'.join(sources)
+            code = '\n'.join(sources)[:1000000]
             init_match = re.search(
                 r'function\s+initialize\s*\([^)]*\)\s*\{([\s\S]*?)\}',
                 code, re.I)
@@ -4879,6 +5256,8 @@ def build_khr_interactivity(ctx):
                 if not m:
                     continue
                 expr = m.group(1).strip()
+                if len(expr) > 256:
+                    continue
                 val = None
                 if expr.lower() in ('true', 'false'):
                     val = ('bool', expr.lower() == 'true')
@@ -5132,6 +5511,12 @@ def build_khr_interactivity(ctx):
                 connect(prev_flow, st)
                 prev_flow = st
 
+    tour_anim_idx = anim_name_to_idx.get("Anim_ViewpointTour")
+    if tour_anim_idx is not None and VIEWPOINT_TOUR_AUTOSTART:
+        on_start_tour = add_node("event/onStart")
+        tour_play_nodes = play_nodes(tour_anim_idx, loop=True)
+        connect(on_start_tour, tour_play_nodes[-1])
+
     vt = ctx.vp_table
     if vt:
         N, base, cam_node = vt["count"], vt["base"], vt["camera_node"]
@@ -5147,19 +5532,20 @@ def build_khr_interactivity(ctx):
         ev_prev = len(events); events.append({"id": "prevViewpoint"})
         cur_vp = get_or_create_var("current_viewpoint", "int", 0)
 
-        recv    = add_node("event/receive", configuration=cfg(event=ev_go))
-        idx     = add_node("math/clamp", values={"a": link(recv, "index"),
-                                                 "b": lit("int", 0), "c": lit("int", N - 1)})
-        vp_node = add_node("math/add", values={"a": link(idx), "b": lit("int", base)})
-        tgt_pos = add_node("pointer/get", configuration=cfg(pointer="/nodes/[vp]/translation", type=T("float3")),
-                           values={"vp": link(vp_node)})
-        tgt_rot = add_node("pointer/get", configuration=cfg(pointer="/nodes/[vp]/rotation", type=T("float4")),
-                           values={"vp": link(vp_node)})
-        cam_rot = add_node("pointer/get", configuration=cfg(pointer=f"/nodes/{cam_node}/rotation", type=T("float4")))
-        dot_    = add_node("math/dot", values={"a": link(cam_rot), "b": link(tgt_rot)})
-        flip    = add_node("math/lt", values={"a": link(dot_), "b": lit("float", 0.0)})
-        neg_rot = add_node("math/neg", values={"a": link(tgt_rot)})
-        sel_rot = add_node("math/select", values={"condition": link(flip), "a": link(neg_rot), "b": link(tgt_rot)})
+        recv      = add_node("event/receive", configuration=cfg(event=ev_go))
+        stop_tour = stop_node(tour_anim_idx) if tour_anim_idx is not None else None
+        idx       = add_node("math/clamp", values={"a": link(recv, "index"),
+                                                   "b": lit("int", 0), "c": lit("int", N - 1)})
+        vp_node   = add_node("math/add", values={"a": link(idx), "b": lit("int", base)})
+        tgt_pos   = add_node("pointer/get", configuration=cfg(pointer="/nodes/[vp]/translation", type=T("float3")),
+                             values={"vp": link(vp_node)})
+        tgt_rot   = add_node("pointer/get", configuration=cfg(pointer="/nodes/[vp]/rotation", type=T("float4")),
+                             values={"vp": link(vp_node)})
+        cam_rot   = add_node("pointer/get", configuration=cfg(pointer=f"/nodes/{cam_node}/rotation", type=T("float4")))
+        dot_      = add_node("math/dot", values={"a": link(cam_rot), "b": link(tgt_rot)})
+        flip      = add_node("math/lt", values={"a": link(dot_), "b": lit("float", 0.0)})
+        neg_rot   = add_node("math/neg", values={"a": link(tgt_rot)})
+        sel_rot   = add_node("math/select", values={"condition": link(flip), "a": link(neg_rot), "b": link(tgt_rot)})
 
         ease = {"duration": lit("float", dur),
                 "p1": vlit("float2", [0.42, 0.0]), "p2": vlit("float2", [0.58, 1.0])}
@@ -5169,7 +5555,11 @@ def build_khr_interactivity(ctx):
         i_rot = add_node("pointer/interpolate",
                          configuration=cfg(pointer=f"/nodes/{cam_node}/rotation", type=T("float4")),
                          values=dict(ease, value=link(sel_rot)))
-        connect(recv, i_pos)
+        if stop_tour is not None:
+            connect(recv, stop_tour)
+            connect(stop_tour, i_pos)
+        else:
+            connect(recv, i_pos)
         connect(i_pos, i_rot)
         last = i_rot
         if vt["fov_varies"]:
@@ -5193,6 +5583,12 @@ def build_khr_interactivity(ctx):
             s_ = add_node("event/send", configuration=cfg(event=ev_go), values={"index": link(m_)})
             connect(r_, s_)
 
+        if tour_anim_idx is not None:
+            ev_tour = len(events); events.append({"id": "startViewpointTour"})
+            r_tour = add_node("event/receive", configuration=cfg(event=ev_tour))
+            t_nodes = play_nodes(tour_anim_idx, loop=True)
+            connect(r_tour, t_nodes[-1])
+
         for r in all_routes:
             if r["toField"] not in ('set_bind', 'bind') or r["fromField"] not in ('touchTime', 'isActive'):
                 continue
@@ -5204,7 +5600,6 @@ def build_khr_interactivity(ctx):
             snd_ = add_node("event/send", configuration=cfg(event=ev_go), values={"index": lit("int", vp_no)})
             connect(sel_, snd_)
 
-    # If interactivity is active in the scene, also loop any synthesized particle animations
     if graph_nodes and ctx.particle_anim_names:
         for anim_name in ctx.particle_anim_names:
             anim_idx = anim_name_to_idx.get(anim_name)
@@ -5384,7 +5779,6 @@ def build_skins(ctx):
 # ---------------------------------------------------------------------------
 
 def populate_scope_routes(scope, ctx):
-    """Index forward and reverse ROUTE bindings so interpolators and displacers are queryable."""
     for r in scope.root.iter('ROUTE'):
         f_name = r.get('fromNode')
         f_field = r.get('fromField')
@@ -5443,22 +5837,24 @@ def print_reports(ctx):
 def convert_x3d_to_glb(x3d_filepath, glb_filepath, bone_mode=None):
     print(f"\nConverting: {x3d_filepath}")
     _TT_MATERIALS.clear()
-    main_path = os.path.abspath(x3d_filepath)
+    is_remote_main = _is_remote(x3d_filepath)
+    main_path = x3d_filepath if is_remote_main else os.path.abspath(x3d_filepath)
+    _configure_allowed_roots(main_path)
     try:
-        raw_bytes = _read_x3d_bytes(main_path)
+        raw_bytes, main_path = _read_x3d_bytes_with_url(main_path)
         try:
-            root = ET.fromstring(raw_bytes)
+            root = _safe_fromstring(raw_bytes)
         except ET.ParseError:
             text = raw_bytes.decode('utf-8', errors='replace')
             text = re.sub(r'<\?xml[^>]+encoding=["\'][^"\']+["\'][^>]*\?>', '<?xml version="1.0"?>', text, count=1)
-            root = ET.fromstring(text.encode('utf-8'))
+            root = _safe_fromstring(text.encode('utf-8'))
         strip_namespaces(root)
     except Exception as e:
         print(f"  ERROR parsing X3D: {e}"); return None
 
     bin_blob = bytearray()
     gltf = GLTF2(
-        asset=Asset(generator="X3D-to-GLB Advanced Converter merged9 + GLB Inline / PixelTexture / Fog / ParticleSystem", version="2.0"),
+        asset=Asset(generator="X3D-to-GLB Advanced Converter merged9 + ViewpointTour / Remote URL / GLB Inline / PixelTexture / Fog / ParticleSystem", version="2.0"),
         scene=0, scenes=[Scene(nodes=[0])], nodes=[Node(name="WorldRoot", children=[])],
         meshes=[], animations=[], accessors=[], materials=[], bufferViews=[], buffers=[], cameras=[], images=[], textures=[], skins=[]
     )
@@ -5477,7 +5873,9 @@ def convert_x3d_to_glb(x3d_filepath, glb_filepath, bone_mode=None):
 
     scene = root.find('Scene')
     scene_root = scene if scene is not None else root
-    main_scope = Scope(root, scene_root, os.path.dirname(main_path), '', os.path.basename(main_path))
+    main_base = _base_of(main_path)
+    main_name = (os.path.basename(urllib.parse.urlparse(main_path).path) or 'scene.x3d') if is_remote_main else os.path.basename(main_path)
+    main_scope = Scope(root, scene_root, main_base, '', main_name)
     ctx.scopes.append(main_scope)
     ctx.load_stack.append(main_path)
 
@@ -5571,7 +5969,6 @@ def convert_x3d_to_glb(x3d_filepath, glb_filepath, bone_mode=None):
         dur = anim_dict.get('extras', {}).get('duration', 1.0)
         anim_dict.setdefault('extensions', {})['KHR_interactivity'] = {"maxTime": dur}
 
-    # Lights (start with lights merged from Inline .glb assets)
     lights, light_nodes = list(ctx.inline_lights), []
     for scope in ([sc for sc in ctx.scopes if sc.prefix == ''] if ctx.bone_mode else ctx.scopes):
         for dlight in scope.root.findall('.//DirectionalLight'):
@@ -5589,14 +5986,16 @@ def convert_x3d_to_glb(x3d_filepath, glb_filepath, bone_mode=None):
             if slight.get('on', 'true').lower() in ('false', '0'): continue
             beam_w = float(slight.get('beamWidth', '0.785398'))
             cutoff = float(slight.get('cutOffAngle', '1.570796'))
+            outer = min(math.pi / 2.0, max(1e-4, max(beam_w, cutoff)))
+            inner = min(outer, max(0.0, min(beam_w, cutoff)))
             radius = float(slight.get('radius', '100'))
             light_data = {
                 "type": "spot",
                 "color": parse_array(slight.get('color', '1 1 1')),
                 "intensity": float(slight.get('intensity', '1.0')),
                 "spot": {
-                    "innerConeAngle": min(beam_w, cutoff),
-                    "outerConeAngle": max(beam_w, cutoff)
+                    "innerConeAngle": inner,
+                    "outerConeAngle": outer
                 }
             }
             if radius > 0: light_data["range"] = radius
@@ -5690,22 +6089,22 @@ if __name__ == "__main__":
     override = True if '--bones' in flags else (False if '--no-bones' in flags else None)
     if '--keep-vp-cameras' in flags: KEEP_VIEWPOINT_CAMERAS = True
     if '--no-vp-tour' in flags: VIEWPOINT_TOUR = False
+    if '--no-vp-tour-first' in flags: VIEWPOINT_TOUR_FIRST = False
+    if '--no-vp-tour-autostart' in flags: VIEWPOINT_TOUR_AUTOSTART = False
+    if '--no-remote' in flags: ALLOW_REMOTE = False
+    for _a in sorted(flags):
+        if _a.startswith('--allow-root='): EXTRA_ALLOWED_ROOTS.append(_a.split('=', 1)[1])
+        elif _a.startswith('--vp-hold='): VIEWPOINT_HOLD_SECONDS = max(0.0, float(_a.split('=', 1)[1]))
+        elif _a.startswith('--vp-transition='): VIEWPOINT_TRANSITION_SECONDS = max(0.0, float(_a.split('=', 1)[1]))
     if args:
         in_f = args[0]
-        out_f = args[1] if len(args) > 1 else os.path.splitext(in_f)[0] + ".glb"
-        convert_x3d_to_glb(in_f, out_f, bone_mode=override)
+        out_f = args[1] if len(args) > 1 else os.path.splitext(os.path.basename(urllib.parse.urlparse(in_f).path) if _is_remote(in_f) else in_f)[0] + ".glb"
+        try:
+            convert_x3d_to_glb(in_f, out_f, bone_mode=override)
+        except (ValueError, PermissionError, MemoryError) as e:
+            print(f"ERROR: conversion aborted: {e}", file=sys.stderr)
+            sys.exit(1)
     else:
         for f in ["JoeKickAnimation.x3d", "HAnimGimbalJointController18.x3d", "JinFacsAu27MouthStretchMorpher.x3d", "CleanedYouClocks.x3d", "HumanoidComplete.x3d", "pelvis.x3d"]:
             if os.path.exists(f):
                 convert_x3d_to_glb(f, os.path.splitext(f)[0] + ".glb", bone_mode=override)
-"""
-
-*(Note: When saving the combined script, replace the truncated `self.` at the end of `ConvertCtx.__init__` in the first block directly with `self.reset_anim_idx = None` from the continuation block.)*
-
-### Usage & Behavioral Notes
-
-- **GLB `Inline` nodes**: `<Inline url='"sub/asset.glb"'/>`, remote HTTP/HTTPS `.glb` URLs, and `data:model/gltf-binary;base64,...` URIs are supported. Note that if an inlined `.glb` uses `KHR_draco_mesh_compression`, the compressed bufferView is preserved and `KHR_draco_mesh_compression` is propagated to `extensionsUsed`/`extensionsRequired` (the target viewer must support Draco to decode it).
-- **`PixelTexture`**: Supports 1-, 2-, 3-, and 4-component `SFImage` values. If Pillow is not installed, a pure-Python `zlib` PNG encoder handles embedding automatically.
-- **`Fog`**: Stored in `scenes[0].extras.x3d_fog` (and `scenes[0].extras.x3d_fogs` when multiple `Fog` nodes exist) as well as on a scene-graph node (`extras.x3d_fog`), because core glTF 2.0 has no standardized fog extension.
-- **`ParticleSystem` & `VolumeEmitter`**: Emits a merged static mesh when stationary (`speed=0` with no active physics acceleration) or looping animated particle nodes (`translation` + `scale`) when dynamic. If `ParticleSystem` uses `ImageTexture` or `PixelTexture` with `QUAD`/`SPRITE`/`TRIANGLE`, UVs are automatically generated on each particle quad.
-"""
