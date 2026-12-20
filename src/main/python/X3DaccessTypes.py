@@ -1,5 +1,6 @@
-#!/usr/bin/env python3
 from x3d import *
+from X3Dautoclass import X3dClassLookup
+
 
 X3dAccessTypesLookup = {
 "AcousticProperties" : {
@@ -1925,7 +1926,9 @@ X3dAccessTypesLookup = {
 	"bboxSize" : "initializeOnly",
 	"center" : "inputOutput",
 	"children" : "inputOutput",
+	"coord" : "inputOutput",
 	"description" : "inputOutput",
+	"displacers" : "inputOutput",
 	"IS" : "inputOutput",
 	"metadata" : "inputOutput",
 	"name" : "inputOutput",

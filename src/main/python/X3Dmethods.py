@@ -1,5 +1,6 @@
-#!/usr/bin/env python3
 from x3d import *
+from X3Dautoclass import X3dClassLookup
+
 
 X3dMethodLookup = {
 "AcousticProperties" : {
@@ -1757,7 +1758,9 @@ X3dMethodLookup = {
 	"bboxSize" : HAnimSite.bboxSize,
 	"center" : HAnimSite.center,
 	"children" : HAnimSite.children,
+	"coord" : HAnimSite.coord,
 	"description" : HAnimSite.description,
+	"displacers" : HAnimSite.displacers,
 	"IS" : HAnimSite.IS,
 	"metadata" : HAnimSite.metadata,
 	"name" : HAnimSite.name,

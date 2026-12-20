@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from x3d import *
 from X3Dautoclass import X3dClassLookup
 
@@ -1927,7 +1926,9 @@ X3dFieldTypesLookup = {
 	"bboxSize" : SFVec3f,
 	"center" : SFVec3f,
 	"children" : MFNode,
+	"coord" : SFNode,
 	"description" : SFString,
+	"displacers" : MFNode,
 	"IS" : SFNode,
 	"metadata" : SFNode,
 	"name" : SFString,
