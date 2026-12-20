@@ -59,7 +59,7 @@ sts = soup.iter("Statement")
 for st in sts:
     classes[st.get('name')] = ClassPrinter(st, "")
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
 code += "};\n"

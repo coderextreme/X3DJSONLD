@@ -30,7 +30,7 @@ random.seed(80577)
 # --- Helper functions ---
 
 def add_sphere(pos, radius, material):
-    global spheres
+    # global spheres
     geom = device.newGeometry('sphere')
     array = device.newArray(anari.FLOAT32_VEC3, np.array([pos], dtype=np.float32))
     geom.setParameter('vertex.position', anari.ARRAY, array)
@@ -101,7 +101,7 @@ def make_metal(albedo,fuzz):
     return mat
 
 def create_spheres():
-    global animated_objects
+    # global animated_objects
     add_sphere((0.,-1000.,-1),1000.,make_lambertian(.5,.5,.5))
     add_sphere((0., 1., 0.), 1., make_dielectric(1.5))
     add_sphere((-4.,1.,0.),1.,make_colored_glass(1.0, 0.95, 0.9, 1.1, 0.9))
@@ -157,7 +157,8 @@ def create_spheres():
 device = anari.newDevice('default')
 fig, ax = plt.subplots()
 # --- MODIFIED: Use a single list for animated objects ---
-spheres, animated_objects = [], []
+animated_objects = []
+spheres =  []
 create_spheres()
 world = device.newWorld()
 world.setParameterArray('surface', anari.SURFACE, spheres )

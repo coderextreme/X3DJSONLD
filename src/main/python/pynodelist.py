@@ -72,7 +72,7 @@ fts = soup.find_all("FieldType")
 for ft in fts:
     classes[ft['type']] = ClassPrinter(ft, "")
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
 f = open("nodelist.txt", "w")

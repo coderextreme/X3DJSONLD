@@ -62,7 +62,7 @@ class ClassPrinter:
                     pass
             except:
                 doList[self.name] = True
-            for k,v in self.children.items():
+            for k in self.children.keys():
                 #if not k.startswith("SF") and not k.startswith("MF"):
                 doList = classes[k].listChildren(doList)
             return doList
@@ -286,10 +286,10 @@ for st in sts:
         classes[st.get('name')] = ClassPrinter(st, { "X3DConcreteStatement" : 1 }, False)
     classes["X3DConcreteStatement"].children[st.get("name")] = st.get("name")
 
-for k,v in classes.items():
+for v in classes.values():
     v.findChildren()
 
-for k,v in classes.items():
+for v in classes.values():
     clazz = v.printClass()
     with open("../java/net/coderextreme/visitor/"+v.name+"Element.java", "w") as f:
         code = 'package net.coderextreme.visitor;\n'

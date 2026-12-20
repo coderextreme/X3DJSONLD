@@ -80,7 +80,7 @@ with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as fp:
     for ft in fts:
         classes[ft['type']] = ClassPrinter(ft, "")
 
-for k,v in classes.items():
+for v in classes.values():
     cls = v.printClass()
     if cls != None:
         code +=  cls

@@ -67,7 +67,7 @@ class ClassPrinter:
 
     def printList(self, doList):
         str = ""
-        for k,v in doList.items():
+        for k in doList.keys():
             if not k.startswith("X3D"):
                 str += '\t\t\t\t\t\t\t\t"' + k + '" : {\n'
                 str += '\t\t\t\t\t\t\t\t\t"$ref":"#/definitions/'+k+'"\n'
@@ -80,7 +80,7 @@ class ClassPrinter:
                     pass
             except:
                 doList[self.name] = True
-            for k,v in self.children.items():
+            for k in self.children.keys():
                doList = classes[k].listChildren(doList)
             return doList
 
@@ -1615,16 +1615,16 @@ for st in sts:
         classes[st.get('name')] = ClassPrinter(st, { "X3DConcreteStatement" : 1 }, False)
     classes["X3DConcreteStatement"].children[st.get("name")] = st.get("name")
 
-for k,v in classes.items():
+for v in classes.values():
     v.findChildren()
 
-for k,v in classes.items():
+for v in classes.values():
     v.findParents()
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
-for k,v in containerFields.items():
+for v in containerFields.values():
     code += v
 
 if code[-2] == ',':

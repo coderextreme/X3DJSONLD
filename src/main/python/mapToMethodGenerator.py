@@ -130,13 +130,13 @@ for st in sts:
     classes["X3DConcreteStatement"].children.append(st.get("name"))
     classes["X3DChildNode"].children.append(st.get("name"))
 
-for k,v in classes.items():
+for v in classes.values():
     v.findChildren()
 
-for k,v in classes.items():
+for v in classes.values():
     v.findParents()
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
 code += "}\n"

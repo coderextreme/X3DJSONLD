@@ -47,19 +47,19 @@ class ClassPrinter:
                     pass
             except:
                 doList[self.name] = True
-            for k,v in self.children.items():
+            for k in self.children.keys():
                 #if not k.startswith("SF") and not k.startswith("MF"):
                 doList = classes[k].listChildren(doList)
             return doList
 
     def printClass(self):
         str = ""
-        if self.name is not None and self.name.startswith("X3D") and not self.name == 'X3D':
+        if self.name is not None and self.name.startswith("X3D") and self.name != 'X3D':
             str += self.name[:1].lower()+self.name[1:]+" : "
             str += "(\n"
             doList = {}
             children = []
-            for child,b in self.listChildren(doList).items():
+            for child in self.listChildren(doList).keys():
                 if child is not None and child != self.name:
                     if child.startswith("MFNode", "SFNode"):
                         children.append(child[:1].lower()+child[1:])
@@ -73,11 +73,10 @@ class ClassPrinter:
         elif self.node is not None and self.node.get("name") is not None:
             # print(ET.tostring(self.node))
             useFound = False
-            defFound = False
             fields = self.node.iter("field")
             for field in fields:
                 if field.get("name") in ("DEF"):
-                    defFound = True
+                    pass
                 elif field.get("name") in ("USE"):
                     useFound = True
 

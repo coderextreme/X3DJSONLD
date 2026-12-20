@@ -145,7 +145,7 @@ class ClassPrinter:
                     s += "<table style='border: 1px solid black;'>"
                     fields = node.findall(".//field")
                     for field in fields:
-                        fieldname = field.get('name')
+                        # fieldname = field.get('name')
                         # print(fieldname)
                         if self.name in x3duom['$defs']:
                             if 'oneOf' in x3duom['$defs'][self.name]:
@@ -240,13 +240,13 @@ for st in sts:
         classes[st.get('name')] = ClassPrinter(st, { "X3DConcreteStatement" : 1 }, False)
     classes["X3DConcreteStatement"].children[st.get("name")] = st.get("name")
 
-for k,v in classes.items():
+for v in classes.values():
     v.findChildren()
 
-for k,v in classes.items():
+for v in classes.values():
     v.findParents()
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass(soup)
 
 code += printNodeDefs(soup)

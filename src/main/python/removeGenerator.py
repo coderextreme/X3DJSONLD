@@ -249,7 +249,7 @@ code += "}\n"
 code += "public void removeChild(Object child, HashSet toRemove) {\n"
 code += "switch (child) {\n"
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass(imports)
 
 code += "default -> {\n"

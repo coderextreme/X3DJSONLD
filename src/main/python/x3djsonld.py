@@ -79,7 +79,8 @@ def parseArray(lead, trail, grandparent, parent, data, indent, fieldType=None):
         els += 1
         if (tupleSize > 1) and ((tuplecount % tupleSize) == (tupleSize - 1)):
             out += ")"
-        if parent in ("meta") and els < lendata or parent in ("unit") or parent in ("field") and els < lendata or parent in ("component") or (isinstance(d, dict) or isinstance(d, bool) or isinstance(d, str) or isinstance(d, float) or isinstance(d, int))  and els < lendata:
+        # if parent in ("meta") and els < lendata or parent in ("unit") or parent in ("field") and els < lendata or parent in ("component") or (isinstance(d, dict) or isinstance(d, bool) or isinstance(d, str) or isinstance(d, float) or isinstance(d, int))  and els < lendata:
+        if parent in ("meta") and els < lendata or parent in ("unit") or parent in ("field") and els < lendata or parent in ("component") or (isinstance(d, (dict, bool, str, float, int)))  and els < lendata:
             out += ","
         # out += "# KEY3 "+fieldType+" COUNT "+str(tuplecount)+" SIZE "+str(tupleSize)+" "
         if parent in ("head", "meta", "unit", "component", "field", "fieldValue", "connect") and isinstance(d, dict):
@@ -102,8 +103,8 @@ def parseObject(parent, data,indent):
         if k.startswith("@", "-"):
             key = k[1:]
         # This is crappy, don't use this
-        if key == "name":
-            fieldName = v
+        #if key == "name":
+        #    fieldName = v
         if key == "type" and v != "VERTEX" and v != "FRAGMENT":
             fieldType = v
         if key == "accessType":
@@ -125,7 +126,7 @@ def parseObject(parent, data,indent):
         if not field or fieldType is None:
             fieldType = fieldInfo["fieldType"]
             #print("parent "+parent+" key "+key+" type "+fieldType, file=sys.stderr)
-        tupleSize = fieldInfo["tupleSize"]
+        #tupleSize = fieldInfo["tupleSize"]
         #if (tupleSize > 1):
             #print("fieldType "+fieldType, file=sys.stderr)
         if key in ("encoding", "xsd:noNamespaceSchemaLocation", "JSON schema"):

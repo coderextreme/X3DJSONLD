@@ -70,7 +70,8 @@ class ClassPrinter:
 
 code = ""
 
-soup = BeautifulSoup(open("../../specifications/X3dUnifiedObjectModel-4.1.xml"), "xml")
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = BeautifulSoup(sf, "xml")
 
 
 classes = {}
@@ -95,7 +96,7 @@ fts = soup.find_all("FieldType")
 for ft in fts:
     classes[ft['type']] = ClassPrinter(ft)
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
 packages["org.web3d.x3d.jsail.Core"].append("CommentsBlock")
@@ -111,14 +112,14 @@ for fullpackage in packages:
 # code += "(def EXPORT org.web3d.x3d.jsail.Networking.EXPORT)\n"
 # code += "(def IMPORT org.web3d.x3d.jsail.Networking.IMPORT)\n"
 
-f = open("../clojure/net/coderextreme/data/X3Dautoclass.clj", "w")
-f.write(code)
-f.close()
+with open("../clojure/net/coderextreme/data/X3Dautoclass.clj", "w") as f:
+    f.write(code)
+    f.close()
 
-f = open("../clojure/net/coderextreme/personal/X3Dautoclass.clj", "w")
-f.write(code)
-f.close()
+with open("../clojure/net/coderextreme/personal/X3Dautoclass.clj", "w") as f:
+    f.write(code)
+    f.close()
 
-f = open("../clojure/net/coderextreme/physics/X3Dautoclass.clj", "w")
-f.write(code)
-f.close()
+with open("../clojure/net/coderextreme/physics/X3Dautoclass.clj", "w") as f:
+    f.write(code)
+    f.close()
