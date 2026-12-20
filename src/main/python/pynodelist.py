@@ -48,7 +48,8 @@ class ClassPrinter:
 
 code = ""
 
-soup = BeautifulSoup(open("../../specifications/X3dUnifiedObjectModel-4.1.xml"), "xml")
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = BeautifulSoup(sf, "xml")
 
 classes = {}
 
@@ -75,6 +76,6 @@ for ft in fts:
 for v in classes.values():
     code += v.printClass()
 
-f = open("nodelist.txt", "w")
-f.write(code)
-f.close()
+with open("nodelist.txt", "w") as f:
+    f.write(code)
+    f.close()

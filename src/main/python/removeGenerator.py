@@ -185,12 +185,12 @@ class ClassPrinter:
             astr += "\t}\n"
             jstr += astr
             jstr += "}\n"
-            #java = open("/home/yottzumm/jaminate/Jaminate/app/src/main/java/net/coderextreme/remove/New"+self.node.get("name")+".java", "w")
-            #java.write(jstr)
-            #java.close()
-            java = open("/home/yottzumm/X3DJSONLD/src/main/java/net/coderextreme/remove/New"+self.node.get("name")+".java", "w")
-            java.write(jstr)
-            java.close()
+            #with open("/home/yottzumm/jaminate/Jaminate/app/src/main/java/net/coderextreme/remove/New"+self.node.get("name")+".java", "w") as java:
+                #java.write(jstr)
+                #java.close()
+            with open("/home/yottzumm/X3DJSONLD/src/main/java/net/coderextreme/remove/New"+self.node.get("name")+".java", "w") as java:
+                java.write(jstr)
+                java.close()
         self.printed = True
         return str
 
@@ -203,7 +203,8 @@ imports += "import java.util.List;\n"
 imports += "import org.web3d.x3d.jsail.fields.MFNode;\n"
 imports += "import org.web3d.x3d.jsail.fields.SFNode;\n"
 
-soup = xml.etree.ElementTree.parse(open("../../specifications/X3dUnifiedObjectModel-4.1.xml")).getroot()
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = xml.etree.ElementTree.parse(sf).getroot()
 
 classes = {}
 
@@ -260,9 +261,9 @@ code += '''
 '''
 code += "}\n"
 
-#f = open("/home/yottzumm/jaminate/Jaminate/app/src/main/java/net/coderextreme/remove/Remove.java", "w")
-#f.write(code)
-#f.close()
-f = open("/home/yottzumm/X3DJSONLD/src/main/java/net/coderextreme/remove/Remove.java", "w")
-f.write(code)
-f.close()
+#with open("/home/yottzumm/jaminate/Jaminate/app/src/main/java/net/coderextreme/remove/Remove.java", "w") as f:
+    #f.write(code)
+    #f.close()
+with open("/home/yottzumm/X3DJSONLD/src/main/java/net/coderextreme/remove/Remove.java", "w") as f:
+    f.write(code)
+    f.close()

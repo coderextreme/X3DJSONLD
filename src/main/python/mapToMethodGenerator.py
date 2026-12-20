@@ -54,7 +54,7 @@ class ClassPrinter:
 
     def listChildren(self, fieldName, fieldType):
             str = ""
-            if fieldName.startswith("add", "remove"):
+            if fieldName.startswith("add") or fieldName.startswith("remove"):
                 return str
             if fieldType == "SFNode":
                 str += '\t"' + self.name + '" : "set' + fieldName[:1].upper() + fieldName[1:] + '",\n';
@@ -66,7 +66,7 @@ class ClassPrinter:
 
     def listParents(self, fieldName, fieldType):
             str = ""
-            if fieldName.startswith("add", "remove"):
+            if fieldName.startswith("add") or fieldName.startswith("remove"):
                 return str
             if fieldType == "SFNode":
                 str += '\t"' + self.name + '" : "set' + fieldName[:1].upper() + fieldName[1:] + '",\n';
@@ -103,7 +103,8 @@ code = "let mapToMethod;\n"
 
 code += "export default mapToMethod = {"
 
-soup = xml.etree.ElementTree.parse(open("../../specifications/X3dUnifiedObjectModel-4.1.xml")).getroot()
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = xml.etree.ElementTree.parse(sf).getroot()
 
 classes = {}
 
@@ -141,6 +142,6 @@ for v in classes.values():
 
 code += "}\n"
 
-f = open("../node/mapToMethod.js", "w")
-f.write(code)
-f.close()
+with open("../node/mapToMethod.js", "w") as f:
+    f.write(code)
+    f.close()

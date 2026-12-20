@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from x3d import *
 
 X3dClassLookup = {

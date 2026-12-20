@@ -195,7 +195,8 @@ with open('../schema/x3d-4.1-JSONSchema.json') as json_data:
     x3duom = json.load(json_data)
 
 
-soup = xml.etree.ElementTree.parse(open("../../specifications/X3dUnifiedObjectModel-4.1.xml")).getroot()
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = xml.etree.ElementTree.parse(sf).getroot()
 
 classes = {}
 regex = {}

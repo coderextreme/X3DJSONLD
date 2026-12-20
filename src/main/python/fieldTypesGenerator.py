@@ -34,7 +34,8 @@ class ClassPrinter:
 
 code = "let fieldTypes = {"
 
-soup = xml.etree.ElementTree.parse(open("../../specifications/X3dUnifiedObjectModel-4.1.xml")).getroot()
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = xml.etree.ElementTree.parse(sf).getroot()
 
 classes = {}
 
@@ -61,6 +62,6 @@ code += "};\n"
 
 code += "export default fieldTypes;\n";
 
-f = open("../node/fieldTypes.js", "w")
-f.write(code)
-f.close()
+with open("../node/fieldTypes.js", "w") as f:
+    f.write(code)
+    f.close()

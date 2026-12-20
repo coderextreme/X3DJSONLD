@@ -58,7 +58,7 @@ def recurse(node, parent):
 
 soup = ET.parse("../data/flowers.x3d").getroot()
 
-f = open('foo.json', 'w')
-json.dump(recurse(soup, None), f, indent=2)
-f.close()
+with open('foo.json', 'w') as f:
+    json.dump(recurse(soup, None), f, indent=2)
+    f.close()
 
