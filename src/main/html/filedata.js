@@ -6,7 +6,6 @@ var initialFileData = [
 		"../data/ballx3dom.x3dj",
 		"../data/ballx_ite.x3dj",
 		"../data/BoxEm.x3dj",
-		"../data/BoxEm2.x3dj",
 		"../data/bubble.x3dj",
 		"../data/bubs.x3dj",
 		"../data/bubs2.x3dj",
@@ -49,7 +48,7 @@ var initialFileData = [
                 "../personal/app.x3d", "../personal/asmallbox.x3d", "../personal/BoxEm.x3d", "../personal/ifscubeworks.x3d",
                 "../personal/pp3.x3d", "../personal/rubik.x3d", "../personal/rubikFurnace.x3d",
 		"../personal/rubikOnFire.x3d", "../data/rubikPly.x3d",
-		"../data/LayerSet.x3d"
+		"../data/MyLayerSet.x3d"
             ]},
             { name: "STL Files (index3dom.html)", files: [
                 "../stl/cleat_clamp.stl", "../stl/example.stl", "../stl/UavBeehive.stl"
