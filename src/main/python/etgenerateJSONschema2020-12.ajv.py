@@ -16,14 +16,8 @@ import xml.etree.ElementTree
 #"""
 # childStatements and geoSystem are currently hardcoded.  We want to generated these from X3DUOM
 
-PY3 = sys.version_info[0] >= 3
-
-
 def isString(obj):
-    if PY3:
-        return isinstance(obj, str)
-    else:
-        return isinstance(obj, basestring)
+    return isinstance(obj, str)
 
 
 class ClassPrinter:
@@ -456,12 +450,11 @@ class ClassPrinter:
                     elif field.get('type').startswith("MF"):
                         str += '{\n'
                         str += self.printTypeMinMax(field)
-                        if allTheSame:  # or an exception was thrown
-                            if firstValue is not None:
-                                if field.get("type") == "MFString":
-                                    str += ',\t\t\t\t\t\t\t"default":"'+firstValue+'"\n'
-                                else:
-                                    str += ',\t\t\t\t\t\t\t"default":'+firstValue+'\n'
+                        if allTheSame and firstValue is not None:  # or an exception was thrown
+                            if field.get("type") == "MFString":
+                                str += ',\t\t\t\t\t\t\t"default":"'+firstValue+'"\n'
+                            else:
+                                str += ',\t\t\t\t\t\t\t"default":'+firstValue+'\n'
                         str += '\t\t\t\t\t\t}'
         if str[-2] == ',':
             str = str[:-2] + '\n' # strip off comma

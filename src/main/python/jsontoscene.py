@@ -29,7 +29,8 @@ from X3Dmethods import X3dMethodLookup
 # pprint.pprint(dictionary)
 
 def buildJson(parentprop=None, prop=None, value=None, childprop=None, childvalue=None, indent=0):
-    if isinstance(value, str) or isinstance(value, int) or isinstance(value, float):
+    if isinstance(value, (str, int, float)):
+    # if isinstance(value, str) or isinstance(value, int) or isinstance(value, float):
         #print(" " * indent, value)
         jsonout = value
     elif isinstance(value, list):
@@ -52,7 +53,7 @@ def buildJson(parentprop=None, prop=None, value=None, childprop=None, childvalue
         else:
             jsonout["tag"] = prop
     else:
-            print("In buildJson, Unhandled %s of type %s" % (value, type(value)))
+            print(f"In buildJson, Unhandled {value} of type {type(value)}")
             jsonout = value
     return jsonout
 
@@ -68,9 +69,9 @@ def buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent=
                 if x == "tag":
                     tag = o
                     continue
-                print("0. Trying to set %s.%s.%s.%s" % (tag, propertyname, x, o))
+                print(f"0. Trying to set {tag}.{propertyname}.{x}.{o}")
                 if x in ("#comment"):
-                    print("1. Trying to set comment %s = %s" % (x, o))
+                    print(f"1. Trying to set comment {x} = {o}")
                     comment = Comment(o)
                     # TODO, this should append to children
                     x3dout.children = comment
@@ -81,13 +82,12 @@ def buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent=
                     field = buildX3d(tag, propertyvalue, x, o, indent+2)
                     print(f"Warning, Field is {x3dout}.{x}.{field} prop {propertyname} value {o}")
                     try:
-                        if field is not None:
-                            if X3dAccessTypesLookup[tag][x] not in ( "initializeOnly", "outputOnly"):  # Attempt to be secure
+                        if field is not None and X3dAccessTypesLookup[tag][x] not in ( "initializeOnly", "outputOnly"):  # Attempt to be secure
                                 setattr(x3dout, x, field);
                     except (X3DTypeError, KeyError):
-                        print("Error: %s.%s.%s not found" % (x3dout, x, field))
+                        print(f"Error: {x3dout}.{x}.{field} not found")
                 elif tag is not None and not isinstance(tag, numbers.Real) and not tag.startswith("-") and not tag.startswith("@"):
-                    print("3. Trying to set %s %s %s %s" % (tag, propertyname, x, o))
+                    print(f"3. Trying to set {tag} {propertyname} {x} {o}")
                     if X3dMethodLookup[tag] is not None:
                         print(f"Method lookup enabled, looking for {tag}.{x} in {X3dMethodLookup[tag]}")
                         if X3dMethodLookup[tag][x] is not None:
@@ -103,19 +103,19 @@ def buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent=
                     else:
                         print(f"That class,  {tag}, does not exist in method lookup")
                 else:
-                    print("6. Trying to set %s" % (x))
+                    print(f"6. Trying to set {x}")
                     setattr(x3dout, x, buildX3d(tag, propertyvalue, x, o, indent+2))
             except KeyError:
-                print("KeyError: %s.%s.%s not found" % (parentname, propertyname, x))
+                print(f"KeyError: {parentname}.{propertyname}.{x} not found")
                 raise
     else:
-            print("DUDE, What are you making an object from? %s.%s" % (propertyname, propertyvalue))
-    print("0. Returning %s" % x3dout)
+            print(f"DUDE, What are you making an object from? {propertyname}.{propertyvalue}")
+    print(f"0. Returning {x3dout}")
     return x3dout
 
 
 def buildX3dArray(parentname, parentvalue, propertyname, propertyvalue, indent=0):
-    print("buildX3dArray %s\n--%s\n--%s\n--%s\n" % (parentname, parentvalue, propertyname, propertyvalue[0]))
+    print(f"buildX3dArray {parentname}\n--{parentvalue}\n--{propertyname}\n--{propertyvalue[0]}\n")
     x3dout = []
     if isinstance(propertyvalue[0], str):
         x3dout = propertyvalue
@@ -129,21 +129,21 @@ def buildX3dArray(parentname, parentvalue, propertyname, propertyvalue, indent=0
         #try:
             count = 0
             for count in range(len(propertyvalue)):
-                print("HEY parent %s, count %s, obj %s" % (parentname, str(count), propertyvalue[count]))
+                print(f"HEY parent {parentname}, count {count!s}, obj {propertyvalue[count]}")
                 obj = buildX3d(parentname, parentvalue, count, propertyvalue[count], indent+2)
                 print(f"X3D {x3dout} OBJ {obj}")
                 x3dout.append(obj)
                 count = count + 1
             # setattr(x3dout, propertyname, array)
         #except:
-        #    print("Couldn't find containerField for parent %s\n-- property %s\n-- x %s\n--%s\n--%s\n" % (parentname, propertyname, x, parentvalue, propertyvalue))
+        #    print(f"Couldn't find containerField for parent {parentname}\n-- property {propertyname}\n-- x {x}\n--{parentvalue}\n--{propertyvalue}\n")
     else:
-            print("In buildX3dArray, Unhandled ? %s.%s of type %s" % (propertyname, propertyvalue, type(propertyvalue)))
-    print("A. Returning %s" % x3dout)
+            print(f"In buildX3dArray, Unhandled ? {propertyname}.{propertyvalue} of type {type(propertyvalue)}")
+    print(f"A. Returning {x3dout}")
     return x3dout
 
 def buildX3d(parentname, parentvalue, propertyname, propertyvalue, indent=0):
-    print("buildX3d %s\n--%s\n--%s\n--%s\n" % (parentname, parentvalue, propertyname, propertyvalue))
+    print(f"buildX3d {parentname}\n--{parentvalue}\n--{propertyname}\n--{propertyvalue}\n")
     if isinstance(propertyvalue, str):
         x3dout = propertyvalue
     elif isinstance(propertyvalue, int):
@@ -157,9 +157,9 @@ def buildX3d(parentname, parentvalue, propertyname, propertyvalue, indent=0):
     elif isinstance(propertyvalue, dict):
         x3dout = buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent+2)
     else:
-        print("In buildX3d, Unhandled %s of type %s" % (propertyvalue, type(propertyvalue)))
+        print(f"In buildX3d, Unhandled {propertyvalue} of type {type(propertyvalue)}")
         x3dout = propertyvalue
-    print("D. Returning %s" % x3dout)
+    print(f"D. Returning {x3dout}")
     return x3dout
 
 with open("../data/ball.json") as f:

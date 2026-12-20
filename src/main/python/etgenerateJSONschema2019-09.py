@@ -13,14 +13,9 @@ import xml.etree.ElementTree
 #Neither the names of the Web3D Consortium nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 #THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #"""
-PY3 = sys.version_info[0] >= 3
-
 
 def isString(obj):
-    if PY3:
-        return isinstance(obj, str)
-    else:
-        return isinstance(obj, basestring)
+    return isinstance(obj, str)
 
 
 class ClassPrinter:
@@ -377,12 +372,11 @@ class ClassPrinter:
                     elif field.get('type').startswith("MF"):
                         str += '{\n'
                         str += self.printTypeMinMax(field)
-                        if allTheSame:  # or an exception was thrown
-                            if firstValue is not None:
-                                if field.get("type") == "MFString":
-                                    str += '\t\t\t\t\t\t\t"default":"'+firstValue+'",\n'
-                                else:
-                                    str += '\t\t\t\t\t\t\t"default":'+firstValue+',\n'
+                        if allTheSame and firstValue is not None:  # or an exception was thrown
+                            if field.get("type") == "MFString":
+                                str += '\t\t\t\t\t\t\t"default":"'+firstValue+'",\n'
+                            else:
+                                str += '\t\t\t\t\t\t\t"default":'+firstValue+',\n'
                         str += '\t\t\t\t\t\t}'
         if str[-2] == ',':
             str = str[:-2] + '\n' # strip off comma

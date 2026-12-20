@@ -1,16 +1,6 @@
 #!/usr/bin/env python3
 import json
-import sys
-import xml.etree.ElementTree as ET
-
-PY3 = sys.version_info[0] >= 3
-
-
-def isString(obj):
-    if PY3:
-        return isinstance(obj, str)
-    else:
-        return isinstance(obj, basestring)
+import xml.etree.ElementTree
 
 def recurse(node, parent):
     object = {}
@@ -56,7 +46,7 @@ def recurse(node, parent):
         object["#sourceCode"] = node.tail.strip().split("\n")
     return object
 
-soup = ET.parse("../data/flowers.x3d").getroot()
+soup = xml.etree.ElementTree.parse("../data/flowers.x3d").getroot()
 
 with open('foo.json', 'w') as f:
     json.dump(recurse(soup, None), f, indent=2)
