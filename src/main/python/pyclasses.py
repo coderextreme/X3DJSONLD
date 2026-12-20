@@ -47,7 +47,8 @@ class ClassPrinter:
 
 code = "from x3d import *\n\nX3dClassLookup = {\n"
 
-soup = BeautifulSoup(open("../../specifications/X3dUnifiedObjectModel-4.1.xml"), "xml")
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = BeautifulSoup(sf, "xml")
 
 
 classes = {}
@@ -72,12 +73,12 @@ fts = soup.find_all("FieldType")
 for ft in fts:
     classes[ft['type']] = ClassPrinter(ft, "")
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
 code += '\t"Comment" : Comment,\n'
 code += '\t"ConfigurationProperties" : ConfigurationProperties\n}'
 
-f = open("X3Dautoclass.py", "w")
-f.write(code)
-f.close()
+with open("X3Dautoclass.py", "w") as f:
+    f.write(code)
+    f.close()

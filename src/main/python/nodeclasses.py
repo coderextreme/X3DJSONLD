@@ -98,7 +98,7 @@ with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as fp:
     code += 'let autoclass;\n';
     code += 'try {\n';
     code += 'autoclass = {\n';
-    for k,v in classes.items():
+    for v in classes.values():
         code += v.printClass()
 
 code += '   ConfigurationProperties : java.import("org.web3d.x3d.jsail.ConfigurationProperties"),\n'
@@ -110,6 +110,6 @@ code += '   throw e;\n'
 code += '};\n'
 code += 'export default autoclass;\n';
 
-f = open("../node/X3Dautoclass.js", "w")
-f.write(code)
-f.close()
+with open("../node/X3Dautoclass.js", "w") as f:
+    f.write(code)
+    f.close()

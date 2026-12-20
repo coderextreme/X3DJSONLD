@@ -59,7 +59,8 @@ class ClassPrinter:
 code = ""
 code += 'CommentsBlock = Java.type("org.web3d.x3d.jsail.Core.CommentsBlock")\n'
 
-soup = BeautifulSoup(open("../../specifications/X3dUnifiedObjectModel-4.1.xml"), "xml")
+with open("../../specifications/X3dUnifiedObjectModel-4.1.xml") as sf:
+    soup = BeautifulSoup(sf, "xml")
 
 
 classes = {}
@@ -84,9 +85,9 @@ fts = soup.find_all("FieldType")
 for ft in fts:
     classes[ft['type']] = ClassPrinter(ft, "")
 
-for k,v in classes.items():
+for v in classes.values():
     code += v.printClass()
 
-f = open("../graaljs/net/remove/data/X3DautoclassNew.js", "w")
-f.write(code)
-f.close()
+with open("../graaljs/net/remove/data/X3DautoclassNew.js", "w") as f:
+    f.write(code)
+    f.close()
