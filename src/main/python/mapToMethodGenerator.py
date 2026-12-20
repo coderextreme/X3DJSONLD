@@ -81,7 +81,7 @@ class ClassPrinter:
         if self.node is not None:
             fields = self.node.iter("field")
             for field in fields:
-                if field.get("type") n ("MFNode", "SFNode") and field.get("acceptableNodeTypes"):
+                if field.get("type") in ("MFNode", "SFNode") and field.get("acceptableNodeTypes"):
                     acnts = field.get("acceptableNodeTypes").split("|")
                     for acnt in acnts:
                         str += classes[acnt].listChildren(field.get("name"), field.get("type"))
