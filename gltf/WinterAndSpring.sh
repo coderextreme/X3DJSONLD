@@ -12,5 +12,5 @@ pip install defusedxml
 # ChristmasConverterClaudeChecked.py
 # WinterAndSpringConverter.py
 # ConverterWithSound.py
-python x3d_to_glb_merged10.py WinterAndSpring_wrapper.x3d
+python x3d_to_glb_merged9.py WinterAndSpring_wrapper.x3d
 npx sunrize@latest WinterAndSpring_wrapper.glb
