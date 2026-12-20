@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 method = input()
 while method:
     clazz = input()

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import java
 
 FloatArray = java.type("float[]")

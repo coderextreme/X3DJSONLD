@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Usage:  python3 x3djsonld.py [ file.json ] # optional X3D JSON formatted file, assumes ../data/abox.json if not specified
 print("#", end=" ")   # comment out output created by importing x3d (see below)
 import json

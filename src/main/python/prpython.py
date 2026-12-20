@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import json
 
 # Load the JSON data (assuming it's stored in a file named 'scene.json')

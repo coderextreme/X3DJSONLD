@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # File: scrapespec.py
 '''
 Copyright (c) 2022, John Carlson.

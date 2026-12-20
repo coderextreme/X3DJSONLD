@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from collections import defaultdict
 from xml.etree import ElementTree as ET
 

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import xml.etree.ElementTree as ET
 
 tree = ET.parse("../../specifications/X3dUnifiedObjectModel-4.1.xml")
