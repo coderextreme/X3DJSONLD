@@ -3,7 +3,7 @@ import json
 import sys
 import xml.etree.ElementTree
 
-PY3 = sys.version_info[0] == 3
+PY3 = sys.version_info[0] >= 3
 
 
 def isString(obj):

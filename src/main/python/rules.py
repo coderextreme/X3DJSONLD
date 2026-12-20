@@ -5,7 +5,7 @@ import re
 import datetime
 # childStatements and geoSystem are currently hardcoded.  We want to generated these from X3DUOM
 
-PY3 = sys.version_info[0] == 3
+PY3 = sys.version_info[0] >= 3
 
 rules = ""
 
