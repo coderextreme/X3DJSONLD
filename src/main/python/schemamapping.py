@@ -84,7 +84,7 @@ class ClassPrinter:
                     s += "<tr style='border: 1px solid black;'>"
                     s += self.printProperty(prop, field, schema, soup)
                     s += "</tr>\n"
-                elif prop.startswith("@") or prop.startswith("-") or prop.startswith("#"):
+                elif prop.startswith("@", "-", "#"):
                     pass # Unequal
                 else:
                     # print("Unhandled "+prop+" "+fieldname)
@@ -178,7 +178,7 @@ def printNodeDefs(soup):
     s = ""
     schema = x3duom['$defs']
     for defs in schema:
-        if defs.startswith("-") or defs.startswith("@"):
+        if defs.startswith("-", "@"):
             s += "<tr style='border: 1px solid black;'>"
             s += "<td style='border: 1px solid black;'>"
             s += "<pre>"

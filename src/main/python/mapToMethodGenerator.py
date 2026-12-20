@@ -54,7 +54,7 @@ class ClassPrinter:
 
     def listChildren(self, fieldName, fieldType):
             str = ""
-            if fieldName.startswith("add") or fieldName.startswith("remove"):
+            if fieldName.startswith("add", "remove"):
                 return str
             if fieldType == "SFNode":
                 str += '\t"' + self.name + '" : "set' + fieldName[:1].upper() + fieldName[1:] + '",\n';
@@ -66,7 +66,7 @@ class ClassPrinter:
 
     def listParents(self, fieldName, fieldType):
             str = ""
-            if fieldName.startswith("add") or fieldName.startswith("remove"):
+            if fieldName.startswith("add", "remove"):
                 return str
             if fieldType == "SFNode":
                 str += '\t"' + self.name + '" : "set' + fieldName[:1].upper() + fieldName[1:] + '",\n';

@@ -61,9 +61,9 @@ class ClassPrinter:
             children = []
             for child,b in self.listChildren(doList).items():
                 if child is not None and child != self.name:
-                    if child.startswith("MFNode") or child.startswith("SFNode"):
+                    if child.startswith("MFNode", "SFNode"):
                         children.append(child[:1].lower()+child[1:])
-                    elif child.startswith("MF") or child.startswith("SF"):
+                    elif child.startswith("MF", "SF"):
                         children.append(child)
                     else:
                         children.append(child[:1].lower()+child[1:])

@@ -99,7 +99,7 @@ def parseObject(parent, data,indent):
     # preprcoess this looking for a field
     for k,v in data.items():
         key = k
-        if k.startswith("@") or k.startswith("-"):
+        if k.startswith("@", "-"):
             key = k[1:]
         # This is crappy, don't use this
         if key == "name":
@@ -111,7 +111,7 @@ def parseObject(parent, data,indent):
     # we asssume key type is set for field elements
     for k,v in data.items():
         key = k
-        if k.startswith("@") or k.startswith("-"):
+        if k.startswith("@", "-"):
             key = k[1:]
         if key in ("class", "style", "id", "global"):
             key = key+"_"
@@ -144,7 +144,7 @@ def parseObject(parent, data,indent):
             print("COMMENT WARNING "+str(v), file=sys.stderr)
             out += "\nComment(value=''' " + str(v).replace(r"\n", " '''),\nComment(value=''' ))") + " '''),\n"
             # els = 0
-        elif k.startswith("#sourceCode") or k.startswith("#sourceText"):
+        elif k.startswith("#sourceCode", "#sourceText"):
             out += 'sourceCode="""' + str(v) + '""",'
         elif isinstance(v, dict):  # JSON object is parse as a dict
             out += "\n"+key

@@ -43,7 +43,7 @@ def buildJson(parentprop=None, prop=None, value=None, childprop=None, childvalue
         jsonout = {}
         for j,o in value.items():
             # print(" " * indent, j, ":")
-            if j.startswith("-") or j.startswith("@") or j.startswith("#"):
+            if j.startswith("-", "@", "#"):
                 #j = j[1:]
                 pass
             jsonout[j] = buildJson(prop, j, o, indent+2)
@@ -76,7 +76,7 @@ def buildX3dObject(parentname, parentvalue, propertyname, propertyvalue, indent=
                     x3dout.children = comment
                 elif x in ("JSON schema", "encoding", "@xsd:noNamespaceSchemaLocation"):
                     continue
-                elif x.startswith("-") or x.startswith("@"):
+                elif x.startswith("-", "@"):
                     x = x[1:]
                     field = buildX3d(tag, propertyvalue, x, o, indent+2)
                     print(f"Warning, Field is {x3dout}.{x}.{field} prop {propertyname} value {o}")

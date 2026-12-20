@@ -194,7 +194,7 @@ class JSON_Viewpoint(Viewpoint):
 class JSON_SFNode(SFNode, _X3DNode):
     def parseJSON(self, data):
         for key in data:
-            if key.startswith('-') or key.startswith('#'):
+            if key.startswith('-', '#'):
                 self.value = eval("JSON_"+key[1:2].upper()+key[2:])()
             else:
                 self.value = eval("JSON_"+key)()
