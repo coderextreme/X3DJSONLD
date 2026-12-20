@@ -22,7 +22,7 @@ def parse(lines):
     for ln in lines:
         m = HEADER.match(ln)
         if m:
-            cur = dict(sev=m[1], code=m[2], path=m[3], msg="", exp="", act="", fix="")
+            cur = {"sev": m[1], "code": m[2], "path": m[3], "msg": "", "exp": "", "act": "", "fix": ""}
             entries.append(cur)
         elif cur:
             s = ln.strip()

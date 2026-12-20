@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
-import sys
 import xml.etree.ElementTree
 
-PY3 = sys.version_info[0] >= 3
-
-
 def isString(obj):
-    if PY3:
-        return isinstance(obj, str)
-    else:
-        return isinstance(obj, basestring)
-
+    return isinstance(obj, str)
 
 class ClassPrinter:
     def __init__(self, node, interface):
@@ -89,12 +81,11 @@ class ClassPrinter:
         if self.node is not None:
             fields = self.node.iter("field")
             for field in fields:
-                if field.get("type") == "MFNode" or field.get("type") == "SFNode":
-                    if field.get("acceptableNodeTypes"):
-                        acnts = field.get("acceptableNodeTypes").split("|")
-                        for acnt in acnts:
-                            str += classes[acnt].listChildren(field.get("name"), field.get("type"))
-                            str += classes[acnt].listParents(field.get("name"), field.get("type"))
+                if field.get("type") n ("MFNode", "SFNode") and field.get("acceptableNodeTypes"):
+                    acnts = field.get("acceptableNodeTypes").split("|")
+                    for acnt in acnts:
+                        str += classes[acnt].listChildren(field.get("name"), field.get("type"))
+                        str += classes[acnt].listParents(field.get("name"), field.get("type"))
         str += '},\n'
         self.printed = True
         return str

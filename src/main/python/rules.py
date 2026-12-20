@@ -5,15 +5,10 @@ import re
 import datetime
 # childStatements and geoSystem are currently hardcoded.  We want to generated these from X3DUOM
 
-PY3 = sys.version_info[0] >= 3
-
 rules = ""
 
 def isString(obj):
-    if PY3:
-        return isinstance(obj, str)
-    else:
-        return isinstance(obj, basestring)
+    return isinstance(obj, str)
 
 
 class ClassPrinter:

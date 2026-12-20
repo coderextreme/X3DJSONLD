@@ -56,7 +56,7 @@ class ClassPrinter:
             str += "case New"+self.node.get('name')+" obj -> {\n"
             fields = self.node.iter("field")
             for field in fields:
-                if field.get("type").endswith("MFNode") and not field.get("name").startswith("add") and not field.get("name").startswith("remove") and not field.get("name") == "set_contacts":
+                if field.get("type").endswith("MFNode") and not field.get("name").startswith("add") and not field.get("name").startswith("remove") and field.get("name") != "set_contacts":
                     try:
                         acceptableType = field.get("acceptableNodeTypes")
                         if acceptableType.find("|") >= 0:

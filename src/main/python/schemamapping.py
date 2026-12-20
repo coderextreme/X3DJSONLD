@@ -3,14 +3,8 @@ import json
 import sys
 import xml.etree.ElementTree
 
-PY3 = sys.version_info[0] >= 3
-
-
 def isString(obj):
-    if PY3:
-        return isinstance(obj, str)
-    else:
-        return isinstance(obj, basestring)
+    return isinstance(obj, str)
 
 class ClassPrinter:
     def __init__(self, node, interface, hasIS):
