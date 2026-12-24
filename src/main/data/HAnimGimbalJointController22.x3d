@@ -8,7 +8,7 @@
     <meta name="title" content="HAnimGimbalJointController22.x3d"/>
     <meta name="description" content="Humanoid with unique selectable material per joint, depth-first and hierarchy traversal, and gimbal controller aligned to HAnim Hierarchy.txt. Accessibility: hover (isOver) sounds, per-axis slider tones, spoken announcements, caption line, and keyboard joint/rotate/translate modes (press H)."/>
     <meta name="accessibility" content="Keyboard modes J (joint), R (rotate), T (translate); H help; I status; M sound toggle; V speech toggle. Axis earcons: X low tone 1 pulse, Y mid tone 2 pulses, Z high tone 3 pulses."/>
-    <meta name='identifier' content='https://github.com/coderextreme/X3DJSONLD/gltf/HAnimGimbalJointController.x3d'/>
+    <meta name='identifier' content='https://github.com/coderextreme/X3DJSONLD/src/main/data/HAnimGimbalJointController22.x3d'/>
     <meta name='generator' content='Claude.ai https://claude.ai/'/>
     <meta name='generator' content='ChatGPT https://chatgpt.com/'/>
     <meta name='generator' content='Gemini Flash https://ai.dev/'/>
