@@ -64,8 +64,8 @@
 </Shape>
 </Transform>
 </Transform>
-<Script DEF="DECLx3dconnector_connector1_S1"><field name="startnode" accessType="inputOutput" type="SFNode"></field>
-<field name="endnode" accessType="inputOutput" type="SFNode"></field>
+<Script DEF="DECLx3dconnector_connector1_S1"><field name="starttranslation" accessType="inputOutput" type="SFVec3f" value="0 1 0"></field>
+<field name="endtranslation" accessType="inputOutput" type="SFVec3f" value="0 -1 0"></field>
 <field name="position" accessType="inputOutput" type="SFNode"><Transform USE="DECLx3dconnector_connector1_trans"></Transform>
 </field>
 <field name="rotscale" accessType="inputOutput" type="SFNode"><Transform USE="DECLx3dconnector_connector1_rotscale"></Transform>
@@ -125,13 +125,15 @@
 	      rotscale.scale = trafo.scale;
 	}
         function initialize(){
-            recompute_and_route(startnode.translation,endnode.translation);
+            recompute_and_route(starttranslation,endtranslation);
         }
         function set_startpoint(val,t){
-            recompute_and_route(val,endnode.translation);
+            starttranslation = val;
+            recompute_and_route(starttranslation,endtranslation);
         }
         function set_endpoint(val,t){
-            recompute_and_route(startnode.translation,val);
+            endtranslation = val;
+            recompute_and_route(starttranslation,endtranslation);
         }
 ]]></Script>
 </Group>
