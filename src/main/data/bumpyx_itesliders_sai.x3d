@@ -242,7 +242,7 @@ function set_tdelta(value) {
               <field accessType='inputOutput' name='textString' type='MFString' value='"a="'/>
               <field accessType='inputOutput' name='parameterScale' type='SFFloat' value='30'/>
               <field accessType='inputOutput' name='parameterName' type='SFString' value='a'/>
-	      <field accessType='initializedOnly' name='petNames' type='MFString'/>
+	      <field accessType='initializeOnly' name='petNames' type='MFString'/>
 	      <field accessType='inputOutput' name='shaderNode' type='SFNode'/>
 	  </ProtoInterface>
 	  <ProtoBody>
@@ -413,6 +413,10 @@ function newTranslation (value) {
 	    <Script DEF='HumanoidScript' directOutput="true" mustEvaluate="true">
 		<field accessType='inputOnly' name='avatarData' type='MFString'/>
 <![CDATA[ecmascript:
+
+var nodes = [];
+var hAnimJoints = {};
+var linksShapes = {};
 
 const addHAnimJoint = function(node) {
 	const hAnimJoint = Browser.currentScene.createNode('HAnimJoint');

@@ -525,9 +525,9 @@ class Sessions {
 
 var usersessions = new Sessions();
 
-hAnimJoints = {};
-linksShapes = {};
-nodes = [];
+var hAnimJoints = {};
+var linksShapes = {};
+var nodes = [];
 
 
 class X3DUser {
