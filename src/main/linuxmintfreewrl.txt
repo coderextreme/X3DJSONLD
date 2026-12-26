@@ -1,0 +1,15 @@
+# building and installing on Linux Mint 22.3
+
+git clone git@github.com:Ascendance3D/freewrl
+cd freewrl/
+cd freex3d
+./autogen.sh
+sudo apt update
+sudo apt install libxml2-dev libxaw7-dev libopenal-dev libalut-dev pkg-config
+./configure --with-target=x11 --with-javascript=duk
+pkg-config --modversion openal freealut
+make clean
+make
+sudo make install
+export LD_LIBRARY_PATH=/usr/local/bin
+/usr/local/bin/freewrl /home/yottzumm/X3DJSONLD/src/main/data/freewrlflowers.x3d
