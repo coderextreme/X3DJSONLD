@@ -210,6 +210,9 @@ export default function PascalSerializer() {
 	// registers / memory; raise them for fewer, larger procedures.
 	this.maxStatementsPerProc = 40;
 	this.maxCharsPerProc = 12000;
+	this.layeringInfo = null;
+	this.deferredLayerAttachments = [];
+	this.emittedRoutes = new Set();
 }
 
 const logel = function (node) {
@@ -512,6 +515,9 @@ PascalSerializer.prototype = {
 		this.usesPrototypes = false;
 		this.hanimHumanoids = [];
 		this.usesLinePickGeometry = false;
+		this.layeringInfo = null;
+		this.deferredLayerAttachments = [];
+		this.emittedRoutes = new Set();
 
 		const collectAllProtoFieldTypes = (node, out = {}) => {
 			if (!node || node.nodeType !== 1) return out;
@@ -548,6 +554,8 @@ PascalSerializer.prototype = {
 		this.code.push(this.rootVarName + ": " + rootType + ";");
 		this.statements.push(this.rootVarName + " := " + rootType + ".Create;\n");
 
+		this.layeringInfo = this.analyzeLayering(element);
+
 		this.subSerializeToString(
 			element,
 			mapToMethod || {},
@@ -556,6 +564,7 @@ PascalSerializer.prototype = {
 			[rootId],
 			""
 		);
+		this.flushDeferredLayerAttachments();
 
 		const chunks = this.chunkStatements(
 			this.statements,
@@ -1760,6 +1769,193 @@ PascalSerializer.prototype = {
 		return toPascalStringLiteral(nodeValue);
 	},
 
+	analyzeLayering: function (rootEl) {
+		if (!rootEl || rootEl.nodeType !== 1) return null;
+		const isProtoDef = (n) =>
+			n && (n.nodeName === "ProtoDeclare" || n.nodeName === "ExternProtoDeclare" || n.nodeName === "ProtoBody");
+		const findDirectChildByName = (parent, name) => {
+			for (const ch of Array.from(parent.childNodes || [])) {
+				if (ch.nodeType === 1 && ch.nodeName === name) return ch;
+			}
+			return null;
+		};
+		const sceneEl = rootEl.nodeName === "Scene" ? rootEl : findDirectChildByName(rootEl, "Scene");
+		if (!sceneEl) return null;
+		const layerSetEl = findDirectChildByName(sceneEl, "LayerSet");
+		if (!layerSetEl) return null;
+
+		const layers = Array.from(layerSetEl.childNodes || []).filter(
+			(ch) => ch.nodeType === 1 && (ch.nodeName === "Layer" || ch.nodeName === "LayoutLayer")
+		);
+		if (layers.length === 0) return null;
+
+		const orderAttr = getAttribute(layerSetEl, "order") || "";
+		const orderNums = orderAttr
+			.trim()
+			.split(/[ ,\t\r\n]+/)
+			.filter(Boolean)
+			.map((s) => parseInt(s, 10))
+			.filter((num) => !Number.isNaN(num) && num >= 1 && num <= layers.length);
+		const activeLayerNum = parseInt(getAttribute(layerSetEl, "activeLayer") || "0", 10);
+
+		const baseLayerEl = orderNums.length > 0 ? layers[orderNums[0] - 1] : layers[0];
+		const activeLayerEl =
+			!Number.isNaN(activeLayerNum) && activeLayerNum >= 1 && activeLayerNum <= layers.length
+				? layers[activeLayerNum - 1]
+				: baseLayerEl;
+
+		// Map every DEF inside a Layer (outside prototypes) to its owning Layer element.
+		const defToLayer = new Map();
+		const collectDefs = (node, layerEl) => {
+			if (!node || node.nodeType !== 1 || isProtoDef(node)) return;
+			const defVal = getAttribute(node, "DEF");
+			if (defVal && !defToLayer.has(defVal)) {
+				defToLayer.set(defVal, layerEl);
+			}
+			for (const ch of Array.from(node.childNodes || [])) {
+				if (ch.nodeType === 1) collectDefs(ch, layerEl);
+			}
+		};
+		for (const layerEl of layers) {
+			collectDefs(layerEl, layerEl);
+		}
+
+		// Detect Scripts inside a Layer whose SFNode/MFNode fields USE nodes from a different Layer.
+		// Moving those Scripts to Layer 0 ensures Layer 1 and Layer 2 each keep ownership of their Node.Scene.
+		const crossLayerScripts = new Set();
+		const hasCrossLayerUse = (node, scriptLayer) => {
+			if (!node || node.nodeType !== 1 || isProtoDef(node)) return false;
+			const useVal = getAttribute(node, "USE");
+			if (useVal) {
+				const ownerLayer = defToLayer.get(useVal);
+				if (ownerLayer && ownerLayer !== scriptLayer) return true;
+			}
+			for (const ch of Array.from(node.childNodes || [])) {
+				if (ch.nodeType === 1 && hasCrossLayerUse(ch, scriptLayer)) return true;
+			}
+			return false;
+		};
+		const findScripts = (node, layerEl) => {
+			if (!node || node.nodeType !== 1 || isProtoDef(node)) return;
+			if (node.nodeName === "Script") {
+				for (const ch of Array.from(node.childNodes || [])) {
+					if (ch.nodeType === 1 && ch.nodeName === "field" && hasCrossLayerUse(ch, layerEl)) {
+						crossLayerScripts.add(node);
+						break;
+					}
+				}
+				return;
+			}
+			for (const ch of Array.from(node.childNodes || [])) {
+				if (ch.nodeType === 1) findScripts(ch, layerEl);
+			}
+		};
+		for (const layerEl of layers) {
+			findScripts(layerEl, layerEl);
+		}
+
+		// Hoist NavigationInfo and Background out of hidden Layer 0 (<Scene>), transparent overlay Layers
+		// (Background only), and nested grouping/HAnim nodes inside the base Layer.
+		const hoistedTargets = new Map();
+		const hasDirectChild = (parent, nodeName) =>
+			Array.from(parent.childNodes || []).some((ch) => ch.nodeType === 1 && ch.nodeName === nodeName);
+		let baseHasBackground = hasDirectChild(baseLayerEl, "Background");
+
+		// First hoist Background/NavigationInfo nested inside non-conditional containers in baseLayerEl / activeLayerEl.
+		const skipHoistSubtree = new Set(["Switch", "LOD", "ProtoDeclare", "ExternProtoDeclare", "ProtoBody", "Script"]);
+		const scanNestedBindables = (node, layerEl, isDirectLayerChild) => {
+			if (!node || node.nodeType !== 1 || skipHoistSubtree.has(node.nodeName)) return;
+			if (!isDirectLayerChild) {
+				if (node.nodeName === "Background" && layerEl === baseLayerEl) {
+					hoistedTargets.set(node, baseLayerEl);
+					baseHasBackground = true;
+					return;
+				}
+				if (node.nodeName === "NavigationInfo" && layerEl === activeLayerEl) {
+					hoistedTargets.set(node, activeLayerEl);
+					return;
+				}
+			}
+			for (const ch of Array.from(node.childNodes || [])) {
+				if (ch.nodeType === 1) scanNestedBindables(ch, layerEl, false);
+			}
+		};
+		for (const ch of Array.from(baseLayerEl.childNodes || [])) {
+			if (ch.nodeType === 1) scanNestedBindables(ch, baseLayerEl, true);
+		}
+		if (activeLayerEl !== baseLayerEl) {
+			for (const ch of Array.from(activeLayerEl.childNodes || [])) {
+				if (ch.nodeType === 1) scanNestedBindables(ch, activeLayerEl, true);
+			}
+		}
+
+		for (const ch of Array.from(sceneEl.childNodes || [])) {
+			if (ch.nodeType !== 1) continue;
+			if (ch.nodeName === "NavigationInfo") {
+				hoistedTargets.set(ch, activeLayerEl);
+			} else if (ch.nodeName === "Background" && !baseHasBackground) {
+				hoistedTargets.set(ch, baseLayerEl);
+				baseHasBackground = true;
+			}
+		}
+
+		// Check overlay Layers for Background nodes (CGE renders overlay layers transparent and ignores their Background).
+		for (const layerEl of layers) {
+			if (layerEl === baseLayerEl) continue;
+			for (const ch of Array.from(layerEl.childNodes || [])) {
+				if (ch.nodeType === 1 && ch.nodeName === "Background" && !baseHasBackground) {
+					hoistedTargets.set(ch, baseLayerEl);
+					baseHasBackground = true;
+				}
+			}
+		}
+
+		const sceneNeedsWrapperGroup = (() => {
+			if (getAttribute(sceneEl, "DEF")) return true;
+			if (crossLayerScripts.size > 0) return true;
+			const nonGroupNodes = new Set(["LayerSet", "meta", "component", "unit", "head", "IMPORT", "EXPORT"]);
+			for (const ch of Array.from(sceneEl.childNodes || [])) {
+				if (ch.nodeType !== 1) continue;
+				if (nonGroupNodes.has(ch.nodeName)) continue;
+				if (hoistedTargets.has(ch)) continue;
+				return true;
+			}
+			return false;
+		})();
+
+		const orderWarnsActiveOnTop =
+			orderNums.length >= 2 &&
+			!Number.isNaN(activeLayerNum) &&
+			orderNums[orderNums.length - 1] === activeLayerNum;
+
+		return {
+			sceneEl,
+			layerSetEl,
+			layers,
+			baseLayerEl,
+			activeLayerEl,
+			defToLayer,
+			crossLayerScripts,
+			hoistedTargets,
+			sceneNeedsWrapperGroup,
+			sceneGroupVar: null,
+			orderWarnsActiveOnTop
+		};
+	},
+
+	flushDeferredLayerAttachments: function () {
+		if (!this.deferredLayerAttachments || this.deferredLayerAttachments.length === 0) return;
+		const pending = this.deferredLayerAttachments;
+		this.deferredLayerAttachments = [];
+		for (const item of pending) {
+			const targetVar = this.stackname(item.targetEl);
+			if (item.comment) {
+				this.statements.push(item.comment);
+			}
+			this.statements.push(targetVar + ".FdChildren.Add(" + item.nodeVar + ");\n");
+		}
+	},
+
 	getInterfaceEntry: function (instanceName, fieldName) {
 		const instance = this.protos[instanceName];
 		if (!instance || !instance["$copies$"] || !instance["$copies$"][0]) {
@@ -2460,6 +2656,22 @@ PascalSerializer.prototype = {
 			}
 		}
 
+		if (
+			elName === "LayerSet" &&
+			this.layeringInfo &&
+			element === this.layeringInfo.layerSetEl &&
+			this.layeringInfo.orderWarnsActiveOnTop
+		) {
+			const orderStr = getAttribute(element, "order") || "";
+			const activeStr = getAttribute(element, "activeLayer") || "";
+			console.warn(
+				`PascalSerializer: WARNING: LayerSet order="${orderStr}" renders activeLayer="${activeStr}" last (on top); in X3D/CGE order is bottom-to-top, so later layers draw over earlier ones.`
+			);
+			this.statements.push(
+				`{ WARNING: LayerSet.order is bottom-to-top in X3D/CGE (order="${orderStr}", activeLayer="${activeStr}"); the active layer renders on top and may occlude other layers. }\n`
+			);
+		}
+
 		if (elName === "meta") {
 			this.statements.push(
 				this.rootVarName + ".Meta[" + MetaName + "] := " + MetaContent + ";\n"
@@ -2649,13 +2861,20 @@ PascalSerializer.prototype = {
 				const [isNode, params] = this.getParams(element, node);
 				const nodeEffName = this.effectiveNodeName(node);
 
+				const isOmittedEmptySceneGroup =
+					oldNodeName === "Scene" &&
+					this.layeringInfo &&
+					node === this.layeringInfo.sceneEl &&
+					!this.layeringInfo.sceneNeedsWrapperGroup;
+
 				if (
 					oldNodeName !== "meta" &&
 					oldNodeName !== "component" &&
 					oldNodeName !== "unit" &&
 					oldNodeName !== "head" &&
 					oldNodeName !== "ProtoBody" &&
-					nodeEffName !== "X3DROUTE"
+					nodeEffName !== "X3DROUTE" &&
+					!isOmittedEmptySceneGroup
 				) {
 					const pascalType = this.castleType(node, isNode);
 					const childVar = this.stackname(node);
@@ -2665,6 +2884,9 @@ PascalSerializer.prototype = {
 					} else {
 						const createType = oldNodeName === "GeoViewpoint" ? "TSafeGeoViewpointNode" : pascalType;
 						this.statements.push(childVar + " := " + createType + params + "\n");
+					}
+					if (oldNodeName === "Scene" && this.layeringInfo && node === this.layeringInfo.sceneEl) {
+						this.layeringInfo.sceneGroupVar = childVar;
 					}
 				}
 
@@ -2676,8 +2898,13 @@ PascalSerializer.prototype = {
 					stack,
 					elVar
 				);
-				const method = this.printParentChild(element, node, mapToMethod, n, oldNodeName);
-				this.dealWithMethod(element, node, method);
+				if (nodeEffName === "LayerSet") {
+					this.flushDeferredLayerAttachments();
+				}
+				if (!isOmittedEmptySceneGroup) {
+					const method = this.printParentChild(element, node, mapToMethod, n, oldNodeName);
+					this.dealWithMethod(element, node, method);
+				}
 				stack.shift();
 			} else if (node.nodeType === 8) {
 				const comment = node.nodeValue || "";
@@ -3005,6 +3232,18 @@ PascalSerializer.prototype = {
 			}
 		}
 
+		const isProtoBodyRoute = Boolean(
+			element.parentNode && this.effectiveNodeName(element.parentNode) === "ProtoBody"
+		);
+		const routeKey = (isProtoBodyRoute ? routeParentVar + "::" : "") + fromExpr + "->" + toExpr;
+		if (this.emittedRoutes.has(routeKey)) {
+			this.statements.push(
+				"{ Skipped duplicate ROUTE " + FromNode + "." + rawFromField + " TO " + ToNode + "." + rawToField + " }\n"
+			);
+			return;
+		}
+		this.emittedRoutes.add(routeKey);
+
 		this.statements.push("{ ROUTE " + FromNode + "." + rawFromField + " TO " + ToNode + "." + rawToField + " }\n");
 		this.statements.push(routeParentVar + ".AddRoute(" + fromExpr + ", " + toExpr + ");\n");
 	},
@@ -3035,8 +3274,30 @@ PascalSerializer.prototype = {
 			nodeVar = this.protoInstanceRef(node);
 		}
 
+		if (this.layeringInfo) {
+			if (this.layeringInfo.hoistedTargets.has(node)) {
+				const targetLayerEl = this.layeringInfo.hoistedTargets.get(node);
+				this.deferredLayerAttachments.push({
+					targetEl: targetLayerEl,
+					nodeVar,
+					comment: null
+				});
+				return;
+			}
+			if (this.layeringInfo.crossLayerScripts.has(node) && this.layeringInfo.sceneGroupVar) {
+				this.statements.push(
+					"{ Moved cross-layer Script to Layer 0 so each Layer retains ownership of its Node.Scene }\n"
+				);
+				this.statements.push(this.layeringInfo.sceneGroupVar + ".FdChildren.Add(" + nodeVar + ");\n");
+				return;
+			}
+		}
+
 		if (nodeName === "ProtoDeclare" || nodeName === "ExternProtoDeclare") {
 			this.statements.push(this.rootVarName + ".AddPrototype(" + nodeVar + ");\n");
+		} else if (nodeName === "LayerSet") {
+			// CGE requires TLayerSetNode to be a direct child of TX3DRootNode (X3D0), not wrapped in <Scene>'s Group.
+			this.statements.push(this.rootVarName + ".FdChildren.Add(" + nodeVar + ");\n");
 		} else if (nodeName === "ProtoBody") {
 			// ProtoBody is a structural wrapper for ProtoDeclare.Node
 		} else if (elName === "ProtoBody") {
@@ -3050,8 +3311,6 @@ PascalSerializer.prototype = {
 			this.statements.push(elVar + method + " := " + nodeVar + ";\n");
 		} else if (method.startsWith(".Fd")) {
 			this.statements.push(elVar + method + "(" + nodeVar + ");\n");
-		} else if (nodeName === "LayerSet") {
-			this.statements.push(this.rootVarName + ".FdChildren.Add(" + nodeVar + ");\n");
 		} else if (method === ".InterfaceDeclarations.Add") {
 			this.statements.push(elVar + method + "(" + nodeVar + ");\n");
 		} else if (method.endsWith(".Add") || method.startsWith(".Add")) {
