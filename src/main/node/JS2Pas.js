@@ -3918,9 +3918,107 @@ function isBrowserPrintCall(node) {
   const prop = node.callee.property;
   return !!(obj && obj.type === "Identifier" && (obj.name === "Browser" && (prop === "print" || prop === "println") || obj.name === "console" && ["log", "info", "warn", "error"].includes(prop)));
 }
+function walkAst(n, fn) {
+  if (!n || typeof n !== "object") return;
+  if (Array.isArray(n)) { n.forEach((c) => walkAst(c, fn)); return; }
+  fn(n);
+  for (const k of Object.keys(n)) walkAst(n[k], fn);
+}
+function isCurrentScene(n) {
+  return !!(n && n.type === "Member" && n.property === "currentScene" && n.object.type === "Identifier" && n.object.name === "Browser");
+}
+// "scene = Browser.currentScene" is only a short name: use the real expression everywhere.
+function inlineSceneAliases(ast) {
+  const aliases = new Set();
+  walkAst(ast, (n) => {
+    if (n.type === "VarDecl") for (const d of n.decls) if (isCurrentScene(d.init)) aliases.add(d.name);
+    if (n.type === "Assign" && n.op === "=" && n.left.type === "Identifier" && isCurrentScene(n.right)) aliases.add(n.left.name);
+  });
+  if (!aliases.size) return;
+  const isAlias = (s) => (s.type === "ExprStmt" && s.expr.type === "Assign" && aliases.has(s.expr.left.name) && isCurrentScene(s.expr.right));
+  walkAst(ast, (n) => {
+    if (Array.isArray(n.body)) n.body = n.body.filter((s) => !isAlias(s));
+    if (n.type === "VarDecl") n.decls = n.decls.filter((d) => !aliases.has(d.name));
+    for (const k of Object.keys(n)) {
+      const list = Array.isArray(n[k]) ? n[k] : [n[k]];
+      list.forEach((c) => {
+        if (c && c.type === "Identifier" && aliases.has(c.name)) {
+          Object.assign(c, { type: "Member", object: { type: "Identifier", name: "Browser" }, property: "currentScene" });
+          delete c.name;
+        }
+      });
+    }
+  });
+}
+function isRouteCall(n) {
+  return !!(n && n.type === "Call" && n.callee && n.callee.type === "Member" && (n.callee.property === "addRoute" || n.callee.property === "deleteRoute") && n.callee.object.type === "Identifier" && n.callee.object.name === "Browser" && n.args.length === 4);
+}
+function isFindById(n) {
+  if (!(n && n.type === "Call" && n.callee && n.callee.type === "Member" && n.callee.property === "find" && n.callee.object.type === "Identifier" && n.args.length === 1)) return null;
+  const cb = n.args[0];
+  if (!cb.params || cb.params.length !== 1) return null;
+  const elem = typeof cb.params[0] === "string" ? cb.params[0] : cb.params[0].name;
+  let body = cb.body;
+  if (body && body.type === "Block") body = body.body.length === 1 ? body.body[0].argument || body.body[0].arg || body.body[0].expr : null;
+  else if (body && body.type === "Return") body = body.argument || body.arg || body.expr;
+  if (!body || body.type !== "Binary" || (body.op !== "===" && body.op !== "==")) return null;
+  const { left, right } = body;
+  if (!(left.type === "Member" && left.object.type === "Identifier" && left.object.name === elem)) return null;
+  return { array: n.callee.object.name, prop: left.property, value: right };
+}
+// Plain JavaScript objects ({} records kept in an array) become a Pascal class.
+function analyzePlainObjects(ast) {
+  const fields = new Map();
+  const arrays = new Set();
+  const fnVars = new Map();
+  const params = new Map();
+  const fns = ast.body.filter((s) => s.type === "FunctionDecl");
+  walkAst(ast, (n) => { const f = isFindById(n); if (f) arrays.add(f.array); });
+  if (!arrays.size) return { fields, arrays, params };
+  for (const fn of fns) {
+    const vars = new Set();
+    walkAst(fn.body, (n) => {
+      if (n.type === "VarDecl") for (const d of n.decls) if (d.init && isFindById(d.init)) vars.add(d.name);
+    });
+    fnVars.set(fn.name, vars);
+  }
+  for (let pass = 0; pass < 4; pass++) {
+    for (const fn of fns) {
+      walkAst(fn.body, (n) => {
+        if (n.type !== "Call" || n.callee.type !== "Identifier") return;
+        const target = fns.find((f) => f.name === n.callee.name);
+        if (!target) return;
+        n.args.forEach((a, i) => {
+          if (a.type === "Identifier" && fnVars.get(fn.name).has(a.name)) {
+            const p = target.params[i];
+            fnVars.get(target.name).add(p);
+            if (!params.has(target.name)) params.set(target.name, new Set());
+            params.get(target.name).add(p);
+          }
+        });
+      });
+    }
+  }
+  for (const fn of fns) {
+    walkAst(fn.body, (n) => {
+      if (n.type === "Assign" && n.left.type === "Member" && n.left.object.type === "Identifier" && fnVars.get(fn.name).has(n.left.object.name)) {
+        let numeric = false;
+        walkAst(n.right, (r) => {
+          if (r.type === "Call" && r.callee.type === "Identifier" && /^(parseFloat|parseInt|Number)$/.test(r.callee.name)) numeric = true;
+          if (r.type === "Literal" && r.kind === "number" && r === n.right) numeric = true;
+        });
+        fields.set(n.left.property, numeric ? "Single" : "String");
+      }
+    });
+  }
+  return { fields, arrays, params };
+}
 function isUnsupportedBrowserDomExpr(node, skippedVars) {
   if (!node || typeof node !== "object") return false;
   const n = node;
+  if (isRouteCall(n)) return n.args.some((a) => isUnsupportedBrowserDomExpr(a, skippedVars));
+  const found = isFindById(n);
+  if (found) return isUnsupportedBrowserDomExpr(found.value, skippedVars);
   if (n.type === "FunctionExpr" || n.type === "FunctionDecl") return n.type === "FunctionExpr";
   if (isSceneCall(n)) {
     return n.args.some((a) => isUnsupportedBrowserDomExpr(a, skippedVars));
@@ -4255,6 +4353,8 @@ function transpileECMAScriptToPascal(source, options = {}) {
     if (t === "array of TDOMNode") usesDom = true;
     if (t === "TDOMNode") usesDom = true;
     if (t === "JsInputEvent") return className + "_InputEvent";
+    if (t === JSOBJ) return className + "_JsObject";
+    if (t === "array of " + JSOBJ) return "array of " + className + "_JsObject";
     if (mfDeclTypeMap[t]) {
       usedArrayTypes.add(t);
       return mfDeclTypeMap[t];
@@ -4309,6 +4409,11 @@ function transpileECMAScriptToPascal(source, options = {}) {
       scriptLabel
     )
   );
+  inlineSceneAliases(ast);
+  const jsObj = analyzePlainObjects(ast);
+  let usesRoutes = false;
+  const JSOBJ = "TJsObject";
+  const usedFindProps = /* @__PURE__ */ new Set();
   const fieldMap = /* @__PURE__ */ new Map();
   for (const f of explicitFields) {
     if (f && f.name) {
@@ -4879,6 +4984,17 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
     return false;
   };
+  const usesElementsAsString = (node, paramName) => {
+    if (!node || typeof node !== "object") return false;
+    if (node.type === "Call" && node.callee && node.callee.type === "Member" && isDirectIdent(node.callee.object, paramName) && ["forEach", "map", "filter", "some", "every", "find"].includes(node.callee.property)) {
+      const cb = node.args && node.args[0];
+      if (cb && cb.params && cb.params[0]) {
+        const elem = typeof cb.params[0] === "string" ? cb.params[0] : cb.params[0].name;
+        if (usesAsString(cb.body, elem)) return true;
+      }
+    }
+    return Object.values(node).some((child) => child && typeof child === "object" && usesElementsAsString(child, paramName));
+  };
   const resolveNodeFieldX3DType = (objExpr, propName) => {
     if (propName === "keyValue" || propName === "value_changed") {
       const ident = (objExpr && objExpr.type === "Identifier" ? objExpr.name : getRootIdent(objExpr)) || "";
@@ -5279,6 +5395,14 @@ function transpileECMAScriptToPascal(source, options = {}) {
     }
   };
   const inferPascalType = (expr, localScope, curParamTypeMap, catchParamMap) => {
+    if (jsObj.arrays.size && expr) {
+      if (isFindById(expr)) return JSOBJ;
+      if (expr.type === "Identifier" && jsObj.arrays.has(expr.name)) return "array of " + JSOBJ;
+      if (expr.type === "Member" && expr.object.type === "Identifier" && jsObj.fields.has(expr.property) && inferPascalType(expr.object, localScope, curParamTypeMap, catchParamMap) === JSOBJ) return jsObj.fields.get(expr.property);
+    }
+    if (expr && expr.type === "Call" && expr.callee && expr.callee.type === "Member" && expr.callee.property === "from" && expr.callee.object && expr.callee.object.name === "Array" && expr.args.length === 1) {
+      return inferPascalType(expr.args[0], localScope, curParamTypeMap, catchParamMap);
+    }
     if (!expr || !expr.type) return "Single";
     if (isSceneCall(expr)) return "TX3DNode";
     if (expr.type === "Literal") {
@@ -6275,12 +6399,23 @@ function transpileECMAScriptToPascal(source, options = {}) {
         const perParamOptions = fn.params.map((p, idx) => {
           const callSet = argTypeSets[idx] || /* @__PURE__ */ new Set();
           if (usesAsString(fn.body, p) || callSet.has("String")) return ["String"];
+          if (jsObj.params.has(fnName) && jsObj.params.get(fnName).has(p)) return [JSOBJ];
+          if (usesElementsAsString(fn.body, p)) return ["array of String"];
           const vecFromBody = usesAsVector(fn.body, p);
+	  const arrayCallTypes = Array.from(callSet).filter((t) => t.startsWith("array of "));
+	  if (arrayCallTypes.length > 0) {
+            // A helper may intentionally accept several MF* array types.
+            // Preserve each distinct call-site type so the generated Pascal
+            // helper is overloaded for every compatible array element type.
+            return [...new Set(arrayCallTypes)];
+          }
+	  /*
           const arrayCallTypes = Array.from(callSet).filter((t) => t.startsWith("array of "));
           if (arrayCallTypes.length > 0) {
             if (arrayCallTypes.includes("array of Single")) return ["array of Single"];
             return [arrayCallTypes[0]];
           }
+	  */
           if (usesAsArray(fn.body, p)) return ["array of Single"];
           if (callSet.has("TDOMNode") || usesAsDomNode(fn.body, p)) return ["TDOMNode"];
           if (!vecFromBody && !callSet.has("TVector4") && !callSet.has("TVector3") && !callSet.has("TVector2") && (callSet.has("JsInputEvent") || usesAsInputEvent(fn.body, p))) {
@@ -6558,6 +6693,13 @@ function transpileECMAScriptToPascal(source, options = {}) {
     return stmts;
   };
   const emitBoolExpr = (expr, localScope, curParamMap, curParamTypeMap, fx) => {
+    if (jsObj.arrays.size && expr) {
+      const negated = expr.type === "Unary" && expr.op === "!";
+      const target = negated ? expr.arg : expr;
+      if (target.type !== "Binary" && target.type !== "Logical" && inferPascalType(target, localScope, curParamTypeMap) === JSOBJ) {
+        return `${emitExpr(target, localScope, curParamMap, curParamTypeMap, fx)} ${negated ? "=" : "<>"} nil`;
+      }
+    }
     if (expr && expr.type === "Binary" && (expr.op === "&&" || expr.op === "||")) {
       const opKw = expr.op === "&&" ? "and" : "or";
       const lb = emitBoolExpr(expr.left, localScope, curParamMap, curParamTypeMap, fx);
@@ -7009,6 +7151,19 @@ function transpileECMAScriptToPascal(source, options = {}) {
         return tmpName;
       }
       case "Call": {
+        if (isRouteCall(expr)) {
+          usesRoutes = true;
+          const routeArgs = expr.args.map((a) => emitExpr(a, localScope, curParamMap, curParamTypeMap, fx));
+          return `X3D${expr.callee.property === "addRoute" ? "Add" : "Delete"}Route(${routeArgs.join(", ")})`;
+        }
+        const found = isFindById(expr);
+        if (found) {
+          if (!jsObj.fields.has(found.prop)) throw new Error(`Cannot convert ${found.array}.find(): unknown property '${found.prop}'`);
+          usedFindProps.add(found.prop);
+          const arr = emitExpr(expr.callee.object, localScope, curParamMap, curParamTypeMap, fx);
+          const key = emitExpr(found.value, localScope, curParamMap, curParamTypeMap, fx);
+          return `FindObjectBy_${sanitizeId(found.prop)}(${arr}, ${key})`;
+        }
         const c = expr.callee;
         if (c && c.type === "Member" && c.property === "getTime" && c.object && c.object.type === "New") {
           usedSendHelpers.add("JsNowMs");
@@ -7288,6 +7443,9 @@ function transpileECMAScriptToPascal(source, options = {}) {
         return `${emitExpr(c, localScope, curParamMap, curParamTypeMap, fx)}(${args.join(", ")})`;
       }
       case "Assign": {
+        if (expr.op === "=" && expr.right.type === "ObjectLiteral" && expr.right.props.length === 0 && inferPascalType(expr.left, localScope, curParamTypeMap) === JSOBJ) {
+          return `${emitExpr(expr.left, localScope, curParamMap, curParamTypeMap, fx)} := NewJsObject`;
+        }
         if (expr.op === "=" && expr.left && expr.left.type === "Member" && (expr.left.property === "textContent" || expr.left.property === "nodeValue") && inferPascalType(expr.left.object, localScope, curParamTypeMap) === "TDOMNode") {
           const domObj = emitExpr(expr.left.object, localScope, curParamMap, curParamTypeMap, fx);
           const domVal = toStringCode(
@@ -9658,11 +9816,32 @@ function transpileECMAScriptToPascal(source, options = {}) {
     "  {$endif}"
   );
   detachLines.push("  SetLength(FTimers, 0);");
+  const jsObjectDecls = [];
+  if (jsObj.arrays.size) {
+    const T = className + "_JsObject";
+    jsObjectDecls.push(`${T} = class`, ...Array.from(jsObj.fields, ([k, t]) => `  ${sanitizeId(k)}: ${t};`), "end;");
+    classFields.push(`FJsOwned: array of ${T};`);
+    helperDecls.push(`function NewJsObject: ${T};`);
+    helperImpls.push(`function ${className}.NewJsObject: ${T};`, "begin", `  Result := ${T}.Create;`, "  SetLength(FJsOwned, Length(FJsOwned) + 1);", "  FJsOwned[High(FJsOwned)] := Result;", "end;", "");
+    dtorLines.push("  while Length(FJsOwned) > 0 do", "  begin", "    FJsOwned[High(FJsOwned)].Free;", "    SetLength(FJsOwned, Length(FJsOwned) - 1);", "  end;");
+    for (const prop of usedFindProps) {
+      const f = `FindObjectBy_${sanitizeId(prop)}`;
+      const sig = `(const A: array of ${T}; const V: ${jsObj.fields.get(prop)}): ${T};`;
+      helperDecls.push(`function ${f}${sig}`);
+      helperImpls.push(`function ${className}.${f}${sig}`, "var", "  _i: Integer;", "begin", "  Result := nil;", "  for _i := 0 to High(A) do", `    if A[_i].${sanitizeId(prop)} = V then`, "    begin", "      Result := A[_i];", "      Exit;", "    end;", "end;", "");
+    }
+  }
+  if (usesRoutes) {
+    const sig = "(const AFrom: TX3DNode; const AFromName: String; const ATo: TX3DNode; const AToName: String);";
+    helperDecls.push("procedure X3DAddRoute" + sig, "procedure X3DDeleteRoute" + sig);
+    helperImpls.push(`procedure ${className}.X3DAddRoute${sig}`, "begin", "  X3DDeleteRoute(AFrom, AFromName, ATo, AToName);", "  AFrom.AddRoute(AFrom.AnyEvent(AFromName), ATo.AnyEvent(AToName));", "end;", "", `procedure ${className}.X3DDeleteRoute${sig}`, "var", "  _i: Integer;", "begin", "  for _i := AFrom.RoutesCount - 1 downto 0 do", "    if (AFrom.Routes[_i].SourceEvent = AFrom.AnyEvent(AFromName)) and", "       (AFrom.Routes[_i].DestinationEvent = ATo.AnyEvent(AToName)) then", "      AFrom.RemoveRoute(_i);", "end;", "");
+  }
   const publicHelperDecls = helperDecls.filter((d) => /^(?:procedure Update\(|property )/.test(d));
   const privateHelperDecls = helperDecls.filter((d) => !/^(?:procedure Update\(|property )/.test(d));
   const classInterface = [
     ...typeAliasDecls,
     ...recordDecls,
+    ...jsObjectDecls,
     ...inputRecordDecl,
     `${className} = class`,
     "private",
@@ -9806,10 +9985,13 @@ function transpileECMAScriptToPascal(source, options = {}) {
 function convertECMAScriptToPascal(rawInput, options = {}) {
   const unwrapped = unwrapScriptInput(rawInput);
   const resolvedScriptName = options.scriptName || unwrapped.detectedScriptName || "GeneratedScript";
-  return transpileECMAScriptToPascal(unwrapped.code, {
+  const result = transpileECMAScriptToPascal(unwrapped.code, {
     ...options,
     scriptName: resolvedScriptName
   });
+  const omitted = (result.pascalUnit.match(/\{ Browser\/DOM [^}]*omitted[^}]*\}/g) || []).length;
+  if (omitted) console.warn(`JS2Pas: WARNING: ${omitted} statement(s) NOT converted in ${resolvedScriptName}; search the .pas for "Browser/DOM"`);
+  return result;
 }
 var JS2Pas = class {
   constructor() {

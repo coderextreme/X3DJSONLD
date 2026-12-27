@@ -1675,7 +1675,11 @@ PascalSerializer.prototype = {
 		if (fieldValue === null || typeof fieldValue === "undefined") {
 			return "nil";
 		}
-		const nodeValue = String(fieldValue);
+		let nodeValue = String(fieldValue);
+		// Pascal float literals need a digit before the point (".2" is not valid)
+		if (/^(SF|MF)(Float|Double|Time|Vec|Color|Rotation|Matrix)/.test(attrType)) {
+			nodeValue = nodeValue.replace(/(^|[\s,+-])\.(?=\d)/g, "$10.");
+		}
 		if (nodeValue === "NULL") {
 			return "nil";
 		}

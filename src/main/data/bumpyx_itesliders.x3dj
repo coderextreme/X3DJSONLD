@@ -74,7 +74,7 @@
           },
           {
             "@name":"translated",
-            "@content":"17 December 2026"
+            "@content":"26 December 2026"
           },
           {
             "@name":"generator",
@@ -1241,9 +1241,9 @@
 "",
 "var usersessions = new Sessions();",
 "",
-"hAnimJoints = {};",
-"linksShapes = {};",
-"nodes = [];",
+"var hAnimJoints = {};",
+"var linksShapes = {};",
+"var nodes = [];",
 "",
 "",
 "class X3DUser {",
