@@ -45,7 +45,7 @@
               <ComposedShader DEF='shader'
                   language='GLSL'>
                 <field accessType='inputOnly' type='SFNode' name='cube'/>
-                <field accessType='initializeOnly' type='SFVec3f' name='chromaticDispertion' value='0.98 1 1.033'/>
+                <field accessType='initializeOnly' type='SFVec3f' name='chromaticDispersion' value='0.98 1 1.033'/>
                 <field accessType='inputOnly' type='SFFloat' name='bias'/>
                 <field accessType='inputOnly' type='SFFloat' name='scale'/>
                 <field accessType='inputOnly' type='SFFloat' name='power'/>

@@ -7,7 +7,7 @@ attribute vec2 texcoord;
 uniform mat4 gl_ModelViewMatrix;
 uniform mat4 gl_ProjectionMatrix;
 
-uniform vec3 chromaticDispertion;
+uniform vec3 chromaticDispersion;
 uniform float bias;
 uniform float scale;
 uniform float power;

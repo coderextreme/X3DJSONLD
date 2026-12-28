@@ -15,7 +15,7 @@ uniform mat4 x3d_ModelViewMatrix;
 uniform mat4 x3d_ProjectionMatrix;
 uniform mat3 x3d_NormalMatrix;
 
-uniform vec3  chromaticDispertion;
+uniform vec3  chromaticDispersion;
 uniform float bias;
 uniform float scale;
 uniform float power;
@@ -35,9 +35,9 @@ void main()
   vec3 incident   = normalize ((x3d_ModelViewMatrix * x3d_Vertex) .xyz);
 
   t    = reflect (incident, fragNormal) * x3d_NormalMatrix;
-  tr   = refract (incident, fragNormal, chromaticDispertion .x) * x3d_NormalMatrix;
-  tg   = refract (incident, fragNormal, chromaticDispertion .y) * x3d_NormalMatrix;
-  tb   = refract (incident, fragNormal, chromaticDispertion .z) * x3d_NormalMatrix;
+  tr   = refract (incident, fragNormal, chromaticDispersion .x) * x3d_NormalMatrix;
+  tg   = refract (incident, fragNormal, chromaticDispersion .y) * x3d_NormalMatrix;
+  tb   = refract (incident, fragNormal, chromaticDispersion .z) * x3d_NormalMatrix;
   rfac = bias + scale * pow (clamp (0.5 + 0.5 * dot (incident, fragNormal), 0.0, 1.0), power);
 
   gl_Position = x3d_ProjectionMatrix * x3d_ModelViewMatrix * x3d_Vertex;

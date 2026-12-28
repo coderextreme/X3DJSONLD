@@ -94,7 +94,7 @@
           <Material diffuseColor=".7 .7 .7" specularColor=".5 .5 .5" ></Material>
 	  <!-- Shader for flower shape -->
                 <ComposedShader DEF="x_iteShader" language="GLSL">
-                  <field name='chromaticDispertion' accessType='inputOnly' type='SFVec3f' value='0.98 1.0 1.033'></field>
+                  <field name='chromaticDispersion' accessType='inputOnly' type='SFVec3f' value='0.98 1.0 1.033'></field>
                   <field name='bias' type='SFFloat' accessType='inputOnly' value='0.5'></field>
                   <field name='scale' type='SFFloat' accessType='inputOnly' value='0.5'></field>
                   <field name='power' type='SFFloat' accessType='inputOnly' value='2'></field>

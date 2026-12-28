@@ -11,7 +11,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-uniform vec3 chromaticDispertion;
+uniform vec3 chromaticDispersion;
 uniform float bias;
 uniform float scale;
 uniform float power;
@@ -40,9 +40,9 @@ void main()
     vec4 position = gl_ModelViewProjectionMatrix * gl_Vertex;
     vec3 incident = normalize((gl_ModelViewMatrix * position).xyz);
     t = reflect(incident, fragNormal)*mvm3;
-    tr = refract(incident, fragNormal, chromaticDispertion.x)*mvm3;
-    tg = refract(incident, fragNormal, chromaticDispertion.y)*mvm3;
-    tb = refract(incident, fragNormal, chromaticDispertion.z)*mvm3;
+    tr = refract(incident, fragNormal, chromaticDispersion.x)*mvm3;
+    tg = refract(incident, fragNormal, chromaticDispersion.y)*mvm3;
+    tb = refract(incident, fragNormal, chromaticDispersion.z)*mvm3;
     rfac = bias + scale * pow(0.5+0.5*dot(incident, fragNormal), power);
     
     gl_Position = position;

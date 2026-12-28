@@ -36,7 +36,7 @@
 			    <ImageTexture url='"../resources/images/bTP.png" "https://coderextreme.net/X3DJSONLD/src/main/resources/images/bTP.png"' containerField='topTexture'/>
                     </ComposedCubeMapTexture>
 		    <ComposedShader language='GLSL'>
-			  <field name='chromaticDispertion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>
+			  <field name='chromaticDispersion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>
 			  <field name='cube' type='SFNode' accessType="inputOutput">
 				<ComposedCubeMapTexture USE="texture"></ComposedCubeMapTexture>
 			  </field>
@@ -47,7 +47,7 @@
 			  <ShaderPart DEF="common" url='"../shaders/common.fs" "https://coderextreme.net/X3DJSONLD/src/main/shaders/common.fs"' type='FRAGMENT'></ShaderPart>
 		    </ComposedShader>
 		    <ComposedShader language='GLSL'>
-			  <field name='chromaticDispertion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'></field>
+			  <field name='chromaticDispersion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'></field>
 			  <field name='cube' type='SFNode' accessType="initializeOnly">
 				<ComposedCubeMapTexture USE="texture"></ComposedCubeMapTexture>
 			  </field>

@@ -198,6 +198,7 @@ export default function PascalSerializer() {
 	this.rootVarName = "X3D0";
 	this.usesPrototypes = false;
 	this.usesExternalPrototypes = false;
+	this.usesProtoInstances = false;
 	this.enableCompiledECMAScript = true;
 	this.hanimHumanoids = [];
 	this.usesLinePickGeometry = false;
@@ -513,6 +514,8 @@ PascalSerializer.prototype = {
 		this.usesMatrix4 = false;
 		this.usesMatrix4Double = false;
 		this.usesPrototypes = false;
+		this.usesExternalPrototypes = false;
+		this.usesProtoInstances = false;
 		this.hanimHumanoids = [];
 		this.usesLinePickGeometry = false;
 		this.layeringInfo = null;
@@ -645,6 +648,12 @@ PascalSerializer.prototype = {
 		}
 		if (this.usesExternalPrototypes) {
 			implUses.push("CastleDownload");
+		}
+		if ((this.usesExternalPrototypes || this.usesProtoInstances) && !implUses.includes("SysUtils")) {
+			implUses.push("SysUtils");
+		}
+		if ((this.usesExternalPrototypes || this.usesProtoInstances) && !implUses.includes("CastleLog")) {
+			implUses.push("CastleLog");
 		}
 		str += "uses " + implUses.join(", ") + ";\n\n";
 
@@ -1952,7 +1961,8 @@ PascalSerializer.prototype = {
 			if (item.comment) {
 				this.statements.push(item.comment);
 			}
-			this.statements.push(targetVar + ".FdChildren.Add(" + item.nodeVar + ");\n");
+			const prefix = item.guardNil ? "if " + item.nodeVar + " <> nil then " : "";
+			this.statements.push(prefix + targetVar + ".FdChildren.Add(" + item.nodeVar + ");\n");
 		}
 	},
 
@@ -2181,8 +2191,11 @@ PascalSerializer.prototype = {
 			const path = hash >= 0 ? u.slice(0, hash) : u;
 			const frag = hash >= 0 ? u.slice(hash + 1) : "";
 			const base = path.split(/[\\/]/).pop().replace(/\.[^.]*$/, "");
-			if (units.includes(base)) {
-				return { unit: base, proto: frag || getAttribute(node, "name") };
+			const match = units.find(
+				(uName) => uName.replace(/\.pas$/i, "").toLowerCase() === base.toLowerCase()
+			);
+			if (match) {
+				return { unit: match.replace(/\.pas$/i, ""), proto: frag || getAttribute(node, "name") };
 			}
 		}
 		return null;
@@ -2220,8 +2233,26 @@ PascalSerializer.prototype = {
 				return rawVar;
 			}
 			const instVar = rawVar + "Inst";
+			this.usesProtoInstances = true;
 			this.code.push(instVar + ": TX3DNode;");
-			this.statements.push(instVar + " := " + rawVar + ".Instantiate;\n");
+			if (targetMeta.missingProtoDecl) {
+				this.statements.push(instVar + " := nil;\n");
+			} else {
+				this.statements.push(
+					instVar + " := nil;\n" +
+					"if " + rawVar + " <> nil then\n" +
+					"  try\n" +
+					"    " + instVar + " := " + rawVar + ".Instantiate;\n" +
+					"  except\n" +
+					"    on E: EX3DPrototypeInstantiateError do\n" +
+					"    begin\n" +
+					"      WriteLnWarning('ProtoInstance', E.Message);\n" +
+					"      FreeAndNil(" + rawVar + ");\n" +
+					"      " + instVar + " := nil;\n" +
+					"    end;\n" +
+					"  end;\n"
+				);
+			}
 			targetMeta.instanceVarName = instVar;
 		}
 		return targetMeta.instanceVarName;
@@ -2246,11 +2277,11 @@ PascalSerializer.prototype = {
 					sv = sv.slice(1, -1);
 				}
 				this.statements.push(
-					"if " + fieldExpr + " <> nil then (" + fieldExpr + " as " + pascalType + ").Send(" + sv + ");\n"
+					"if (" + instVar + " <> nil) and (" + fieldExpr + " <> nil) then (" + fieldExpr + " as " + pascalType + ").Send(" + sv + ");\n"
 				);
 			} else {
 				this.statements.push(
-					"if " + fieldExpr + " <> nil then (" + fieldExpr + " as " + pascalType + ").Value := " + sv + ";\n"
+					"if (" + instVar + " <> nil) and (" + fieldExpr + " <> nil) then (" + fieldExpr + " as " + pascalType + ").Value := " + sv + ";\n"
 				);
 			}
 		}
@@ -2329,7 +2360,8 @@ PascalSerializer.prototype = {
 						}
 					}
 					if (!params) {
-						params = "TX3DPrototypeNode.CreatePrototypeNode('', '', nil);";
+						meta.missingProtoDecl = true;
+						params = "nil;";
 					}
 				}
 				break;
@@ -2374,7 +2406,9 @@ PascalSerializer.prototype = {
 		this.code.push(fcVar + ": " + fcType + ";");
 
 		const createExpr =
-			childEl.nodeName === "ProtoInstance" || childEl.nodeName === "ProtoDeclare"
+			childEl.nodeName === "ProtoInstance" ||
+			childEl.nodeName === "ProtoDeclare" ||
+			this.getMeta(childEl).linkedExtern
 				? fcParams
 				: (childEl.nodeName === "GeoViewpoint" ? "TSafeGeoViewpointNode" : fcType) + fcParams;
 		this.statements.push(fcVar + " := " + createExpr + "\n");
@@ -2750,6 +2784,7 @@ PascalSerializer.prototype = {
 					if (defTarget) {
 						this.getMeta(node).varNameOverride = this.stackname(defTarget);
 						this.getMeta(node).isUse = true;
+						this.getMeta(node).isCycle = stack.includes(this.getMeta(defTarget).stacknumber);
 						const method = this.printParentChild(element, node, mapToMethod, n, oldNodeName);
 						this.dealWithMethod(element, node, method);
 					} else {
@@ -2771,16 +2806,18 @@ PascalSerializer.prototype = {
 								if (fc.nodeType === 1) {
 									this.instantiateChildElement(fieldChild, fc, mapToMethod, fieldTypes, n, stack);
 									let fcVar = this.stackname(fc);
-									if (fc.nodeName === "ProtoInstance") {
+									const fcIsProtoInst = fc.nodeName === "ProtoInstance";
+									if (fcIsProtoInst) {
 										fcVar = this.protoInstanceRef(fc);
 									}
+									const fcGuard = fcIsProtoInst ? "if " + fcVar + " <> nil then " : "";
 									if (fType === "SFNode") {
 										if (this.getMeta(fc).isCycle) {
 											this.statements.push(fVar + ".WeakLink := True;\n");
 										}
-										this.statements.push(fVar + ".Value := " + fcVar + ";\n");
+										this.statements.push(fcGuard + fVar + ".Value := " + fcVar + ";\n");
 									} else {
-										this.statements.push(fVar + ".Add(" + fcVar + ");\n");
+										this.statements.push(fcGuard + fVar + ".Add(" + fcVar + ");\n");
 									}
 								}
 							}
@@ -2798,16 +2835,18 @@ PascalSerializer.prototype = {
 						if (fChild.nodeType === 1) {
 							this.instantiateChildElement(node, fChild, mapToMethod, fieldTypes, n, stack);
 							let fChildVar = this.stackname(fChild);
-							if (fChild.nodeName === "ProtoInstance") {
+							const fChildIsProtoInst = fChild.nodeName === "ProtoInstance";
+							if (fChildIsProtoInst) {
 								fChildVar = this.protoInstanceRef(fChild);
 							}
+							const fChildGuard = fChildIsProtoInst ? "if " + fChildVar + " <> nil then " : "";
 							if (fType === "SFNode") {
 								if (this.getMeta(fChild).isCycle) {
 									this.statements.push(fVar + ".WeakLink := True;\n");
 								}
-								this.statements.push(fVar + ".Value := " + fChildVar + ";\n");
+								this.statements.push(fChildGuard + fVar + ".Value := " + fChildVar + ";\n");
 							} else {
-								this.statements.push(fVar + ".Add(" + fChildVar + ");\n");
+								this.statements.push(fChildGuard + fVar + ".Add(" + fChildVar + ");\n");
 							}
 						}
 					}
@@ -2827,28 +2866,33 @@ PascalSerializer.prototype = {
 							if (fvName && fvType) {
 								const instVar = this.stackname(element);
 								const fieldExpr = instVar + ".Field(" + escapePascalString(fvName) + ")";
+								const fvFieldCond = "(" + instVar + " <> nil) and (" + fieldExpr + " <> nil)";
 								if (fvType !== "SFNode" && !fvCleared) {
 									this.statements.push(
-										"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TMFNode).Clear;\n"
+										"if " + fvFieldCond + " then (" + fieldExpr + " as TMFNode).Clear;\n"
 									);
 									fvCleared = true;
 								}
 								let fvChildVar = this.stackname(fvChild);
-								if (fvChild.nodeName === "ProtoInstance") {
+								const fvChildIsProtoInst = fvChild.nodeName === "ProtoInstance";
+								if (fvChildIsProtoInst) {
 									fvChildVar = this.protoInstanceRef(fvChild);
 								}
+								const fvCond = fvChildIsProtoInst
+									? "(" + fvChildVar + " <> nil) and " + fvFieldCond
+									: fvFieldCond;
 								if (fvType === "SFNode") {
 									if (this.getMeta(fvChild).isCycle) {
 										this.statements.push(
-											"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TSFNode).WeakLink := True;\n"
+											"if " + fvFieldCond + " then (" + fieldExpr + " as TSFNode).WeakLink := True;\n"
 										);
 									}
 									this.statements.push(
-										"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TSFNode).Value := " + fvChildVar + ";\n"
+										"if " + fvCond + " then (" + fieldExpr + " as TSFNode).Value := " + fvChildVar + ";\n"
 									);
 								} else {
 									this.statements.push(
-										"if " + fieldExpr + " <> nil then (" + fieldExpr + " as TMFNode).Add(" + fvChildVar + ");\n"
+										"if " + fvCond + " then (" + fieldExpr + " as TMFNode).Add(" + fvChildVar + ");\n"
 									);
 								}
 							}
@@ -3034,7 +3078,14 @@ PascalSerializer.prototype = {
 				elVar + ".BaseUrl := " + this.rootVarName + ".BaseUrl " +
 				"else " + elVar + ".BaseUrl := 'castle-data:/';\n"
 			);
-			this.statements.push(elVar + ".LoadReferenced(" + this.rootVarName + ".ForceVersion);\n");
+			this.statements.push(
+				"try\n" +
+				"  " + elVar + ".LoadReferenced(" + this.rootVarName + ".ForceVersion);\n" +
+				"except\n" +
+				"  on E: Exception do\n" +
+				"    WriteLnWarning('EXTERNPROTO', E.Message);\n" +
+				"end;\n"
+			);
 		}
 
 		if (elName === "LineSet" || elName === "IndexedLineSet") {
@@ -3244,8 +3295,21 @@ PascalSerializer.prototype = {
 		}
 		this.emittedRoutes.add(routeKey);
 
+		const routeChecks = [];
+		if (fromTarget && fromTarget.nodeName === "ProtoInstance") {
+			routeChecks.push(FromDEF + " <> nil");
+		}
+		if (toTarget && toTarget.nodeName === "ProtoInstance") {
+			routeChecks.push(ToDEF + " <> nil");
+		}
+		const routeGuard =
+			routeChecks.length === 1
+				? "if " + routeChecks[0] + " then "
+				: routeChecks.length > 1
+					? "if (" + routeChecks.join(") and (") + ") then "
+					: "";
 		this.statements.push("{ ROUTE " + FromNode + "." + rawFromField + " TO " + ToNode + "." + rawToField + " }\n");
-		this.statements.push(routeParentVar + ".AddRoute(" + fromExpr + ", " + toExpr + ");\n");
+		this.statements.push(routeGuard + routeParentVar + ".AddRoute(" + fromExpr + ", " + toExpr + ");\n");
 	},
 
 	dealWithMethod: function (element, node, method) {
@@ -3270,9 +3334,12 @@ PascalSerializer.prototype = {
 
 		const elVar = this.stackname(element);
 		let nodeVar = this.stackname(node);
-		if (nodeName === "ProtoInstance") {
+		const isProtoInst = nodeName === "ProtoInstance";
+		if (isProtoInst) {
 			nodeVar = this.protoInstanceRef(node);
 		}
+		const nilGuard = isProtoInst ? "if " + nodeVar + " <> nil then " : "";
+		const isCycle = Boolean(this.getMeta(node).isCycle);
 
 		if (this.layeringInfo) {
 			if (this.layeringInfo.hoistedTargets.has(node)) {
@@ -3280,6 +3347,7 @@ PascalSerializer.prototype = {
 				this.deferredLayerAttachments.push({
 					targetEl: targetLayerEl,
 					nodeVar,
+					guardNil: isProtoInst,
 					comment: null
 				});
 				return;
@@ -3288,7 +3356,7 @@ PascalSerializer.prototype = {
 				this.statements.push(
 					"{ Moved cross-layer Script to Layer 0 so each Layer retains ownership of its Node.Scene }\n"
 				);
-				this.statements.push(this.layeringInfo.sceneGroupVar + ".FdChildren.Add(" + nodeVar + ");\n");
+				this.statements.push(nilGuard + this.layeringInfo.sceneGroupVar + ".FdChildren.Add(" + nodeVar + ");\n");
 				return;
 			}
 		}
@@ -3302,30 +3370,42 @@ PascalSerializer.prototype = {
 			// ProtoBody is a structural wrapper for ProtoDeclare.Node
 		} else if (elName === "ProtoBody") {
 			const protoVar = this.stackname(element.parentNode);
-			this.statements.push(protoVar + ".Node.FdChildren.Add(" + nodeVar + ");\n");
+			this.statements.push(nilGuard + protoVar + ".Node.FdChildren.Add(" + nodeVar + ");\n");
 		} else if (method.startsWith(".Fd.AddCustomField") || method === ".Fd.Add") {
-			this.statements.push(elVar + method.slice(3) + "(" + nodeVar + ");\n");
+			this.statements.push(nilGuard + elVar + method.slice(3) + "(" + nodeVar + ");\n");
 		} else if (method === ".Fd.Value") {
-			this.statements.push(elVar + method.slice(3) + " := " + nodeVar + ";\n");
+			if (isCycle) {
+				this.statements.push(elVar + ".WeakLink := True;\n");
+			}
+			this.statements.push(nilGuard + elVar + method.slice(3) + " := " + nodeVar + ";\n");
 		} else if (method.startsWith(".Fd") && method.endsWith(".Value")) {
-			this.statements.push(elVar + method + " := " + nodeVar + ";\n");
+			if (isCycle) {
+				this.statements.push(elVar + method.slice(0, -".Value".length) + ".WeakLink := True;\n");
+			}
+			this.statements.push(nilGuard + elVar + method + " := " + nodeVar + ";\n");
 		} else if (method.startsWith(".Fd")) {
-			this.statements.push(elVar + method + "(" + nodeVar + ");\n");
+			this.statements.push(nilGuard + elVar + method + "(" + nodeVar + ");\n");
 		} else if (method === ".InterfaceDeclarations.Add") {
 			this.statements.push(elVar + method + "(" + nodeVar + ");\n");
 		} else if (method.endsWith(".Add") || method.startsWith(".Add")) {
-			this.statements.push(elVar + method + "([" + nodeVar + "]);\n");
+			this.statements.push(nilGuard + elVar + method + "([" + nodeVar + "]);\n");
 		} else if (method === ".SetSkinCoord") {
-			this.statements.push(elVar + method + "(" + nodeVar + ");\n");
+			this.statements.push(nilGuard + elVar + method + "(" + nodeVar + ");\n");
 		} else if (method.startsWith(".Set")) {
-			if (nodeName === "ProtoInstance") {
-				this.statements.push(elVar + ".Fd" + method.slice(4) + ".Value := " + nodeVar + ";\n");
+			if (isProtoInst) {
+				if (isCycle) {
+					this.statements.push(elVar + ".Fd" + method.slice(4) + ".WeakLink := True;\n");
+				}
+				this.statements.push(nilGuard + elVar + ".Fd" + method.slice(4) + ".Value := " + nodeVar + ";\n");
 			} else {
 				this.statements.push(elVar + "." + method.slice(4) + " := " + nodeVar + ";\n");
 			}
 		} else {
-			if (nodeName === "ProtoInstance") {
-				this.statements.push(elVar + ".Fd" + method.slice(1) + ".Value := " + nodeVar + ";\n");
+			if (isProtoInst) {
+				if (isCycle) {
+					this.statements.push(elVar + ".Fd" + method.slice(1) + ".WeakLink := True;\n");
+				}
+				this.statements.push(nilGuard + elVar + ".Fd" + method.slice(1) + ".Value := " + nodeVar + ";\n");
 			} else {
 				this.statements.push(elVar + method + " := " + nodeVar + ";\n");
 			}

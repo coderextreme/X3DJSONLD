@@ -28,7 +28,7 @@
 </ComposedCubeMapTexture>
 <ComposedShader DEF="x3dom" language="GLSL"><!--TODO VERIFY <field name='cube' type='SFInt32' accessType='inputOutput' value='0'></field>--><field name="cube" accessType="inputOutput" type="SFNode"><ComposedCubeMapTexture USE="texture"></ComposedCubeMapTexture>
 </field>
-<field name="chromaticDispertion" accessType="initializeOnly" type="SFVec3f" value="0.98 1 1.033"></field>
+<field name="chromaticDispersion" accessType="initializeOnly" type="SFVec3f" value="0.98 1 1.033"></field>
 <field name="bias" accessType="inputOutput" type="SFFloat" value="0.5"></field>
 <field name="scale" accessType="inputOutput" type="SFFloat" value="0.5"></field>
 <field name="power" accessType="inputOutput" type="SFFloat" value="2"></field>
@@ -43,7 +43,7 @@
 </ComposedShader>
 <ComposedShader DEF="x_ite" language="GLSL"><field name="cube" accessType="inputOutput" type="SFNode"><ComposedCubeMapTexture USE="texture"></ComposedCubeMapTexture>
 </field>
-<field name="chromaticDispertion" accessType="initializeOnly" type="SFVec3f" value="0.98 1 1.033"></field>
+<field name="chromaticDispersion" accessType="initializeOnly" type="SFVec3f" value="0.98 1 1.033"></field>
 <field name="bias" accessType="inputOnly" type="SFFloat" value="0.5"></field>
 <field name="scale" accessType="inputOnly" type="SFFloat" value="0.5"></field>
 <field name="power" accessType="inputOnly" type="SFFloat" value="2"></field>

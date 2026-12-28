@@ -9,7 +9,7 @@ in vec4 x3d_Vertex;
 uniform mat4 x3d_ModelViewMatrix;
 uniform mat4 x3d_ProjectionMatrix;
 
-uniform vec3 set_chromaticDispertion;
+uniform vec3 set_chromaticDispersion;
 uniform float set_bias;
 uniform float set_scale;
 uniform float set_power;
@@ -82,8 +82,8 @@ void main()
     vec3 fragNormal = mvm3*rose_normal(position);
     vec3 incident = normalize((jwc_ModelViewMatrix * rose_position(position)).xyz);
     t = reflect(incident, fragNormal)*mvm3;
-    tr = refract(incident, fragNormal, set_chromaticDispertion.x)*mvm3;
-    tg = refract(incident, fragNormal, set_chromaticDispertion.y)*mvm3;
-    tb = refract(incident, fragNormal, set_chromaticDispertion.z)*mvm3;
+    tr = refract(incident, fragNormal, set_chromaticDispersion.x)*mvm3;
+    tg = refract(incident, fragNormal, set_chromaticDispersion.y)*mvm3;
+    tb = refract(incident, fragNormal, set_chromaticDispersion.z)*mvm3;
     rfac = set_bias + set_scale * pow(0.5+0.5*dot(incident, fragNormal), set_power);
 }

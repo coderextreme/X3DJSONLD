@@ -15,7 +15,7 @@ THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED
 Modified by Doug Sanden
 */
 
-uniform vec3 chromaticDispertion;
+uniform vec3 chromaticDispersion;
 uniform float bias;
 uniform float scale;
 uniform float power;
@@ -28,11 +28,11 @@ void main()
 {
     vec3 fragNormal = (fw_ModelViewMatrix * vec4(fw_Normal,1.0)).xyz;
     gl_Position = fw_ProjectionMatrix * fw_ModelViewMatrix * fw_Vertex;
-    vec3 incident = normalize((fw_ModelViewMatrix * fw_Vertex).xyz)*chromaticDispertion;
+    vec3 incident = normalize((fw_ModelViewMatrix * fw_Vertex).xyz)*chromaticDispersion;
     t = (vec4(reflect(incident, fragNormal),1.0)*fw_ModelViewMatrix).xyz;
-    tr = (vec4(refract(incident, fragNormal, chromaticDispertion.x),1.0)*fw_ModelViewMatrix).xyz;
-    tg = (vec4(refract(incident, fragNormal, chromaticDispertion.y),1.0)*fw_ModelViewMatrix).xyz;
-    tb = (vec4(refract(incident, fragNormal, chromaticDispertion.z),1.0)*fw_ModelViewMatrix).xyz;
+    tr = (vec4(refract(incident, fragNormal, chromaticDispersion.x),1.0)*fw_ModelViewMatrix).xyz;
+    tg = (vec4(refract(incident, fragNormal, chromaticDispersion.y),1.0)*fw_ModelViewMatrix).xyz;
+    tb = (vec4(refract(incident, fragNormal, chromaticDispersion.z),1.0)*fw_ModelViewMatrix).xyz;
    
     rfac = bias + scale * pow(0.5+0.5*dot(incident, fragNormal), power);    
 }

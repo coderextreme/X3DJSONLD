@@ -52,7 +52,7 @@ containerField='topTexture'/>
 <field accessType='inputOutput' name='cube' type='SFNode'>
 <ComposedCubeMapTexture USE='texture' containerField='texture'/>
 </field>
-<field accessType='initializeOnly' name='chromaticDispertion' type='SFVec3f' value='0.98 1 1.033'/>
+<field accessType='initializeOnly' name='chromaticDispersion' type='SFVec3f' value='0.98 1 1.033'/>
 <field accessType='inputOutput' name='bias' type='SFFloat' value='0.5'/>
 <field accessType='inputOutput' name='scale' type='SFFloat' value='0.5'/>
 <field accessType='inputOutput' name='power' type='SFFloat' value='2'/>
@@ -72,7 +72,7 @@ containerField='parts'/>
 <field accessType='inputOutput' name='cube' type='SFNode'>
 <ComposedCubeMapTexture USE='texture' containerField='texture'/>
 </field>
-<field accessType='initializeOnly' name='chromaticDispertion' type='SFVec3f' value='0.98 1 1.033'/>
+<field accessType='initializeOnly' name='chromaticDispersion' type='SFVec3f' value='0.98 1 1.033'/>
 <field accessType='inputOnly' name='bias' type='SFFloat' value='0.5'/>
 <field accessType='inputOnly' name='scale' type='SFFloat' value='0.5'/>
 <field accessType='inputOnly' name='power' type='SFFloat' value='2'/>

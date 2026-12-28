@@ -58,7 +58,7 @@
 					specularColor="0.5 0.5 0.5" />
 				<ComposedShader
 					language="GLSL">
-					<field accessType="initializeOnly" type="SFVec3f" name="chromaticDispertion" value="0.980000019073486 1 1.03299999237061" />
+					<field accessType="initializeOnly" type="SFVec3f" name="chromaticDispersion" value="0.980000019073486 1 1.03299999237061" />
 					<field accessType="initializeOnly" type="SFNode" name="cube">
 					<ComposedCubeMapTexture>
 						<ImageTexture containerField="backTexture" url='
