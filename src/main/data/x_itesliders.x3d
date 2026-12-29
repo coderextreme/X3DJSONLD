@@ -9,11 +9,13 @@
 	      <!--<component name='Shape' level='4'></component>-->
 	      <component name='Grouping' level='3'></component>
 	      <component name='Core' level='1'></component>
-    <meta content='sliders.x3d' name='title'/>
+    <meta content='x_itesliders.x3d' name='title'/>
     <meta content='8 August 2025' name='created'/>
-    <meta content='*Bumpy flower with prototype sliders*' name='description'/>
+    <meta content='John Carlson' name='creator'/>
+    <meta content='29 December 2026' name='created'/>
+    <meta content='Bumpy flower with prototype sliders' name='description'/>
     <meta content='Doug Sanden, Christoph Valentin, John Carlson' name='creator'/>
-    <meta content='https://www.coderextreme.net/X3DJSONLD/src/main/data/sliders.x3d' name='identifier'/>
+    <meta content='https://www.coderextreme.net/X3DJSONLD/src/main/data/x_itesliders.x3d' name='identifier'/>
     <meta content='license.html' name='license'/>
     <meta name='generator' content='Vim, VI Improved'/>
 </head>
@@ -344,7 +346,7 @@ function newTranslation (value) {
       </ProtoInstance>
     </LayoutLayer>
     <Layer>
-            <Viewpoint description='My Humanoids' fieldOfView='1.570796' position='0 1.75 80' />
+            <Viewpoint description='Bumpy Flower View' fieldOfView='1.570796' position='0 1.75 80' />
     </Layer>
   </LayerSet>
 </Scene>
