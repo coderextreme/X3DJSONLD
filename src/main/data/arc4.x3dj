@@ -28,7 +28,7 @@
           },
           {
             "@name":"translated",
-            "@content":"17 December 2026"
+            "@content":"28 December 2026"
           },
           {
             "@name":"generator",
@@ -331,14 +331,16 @@
                     "@DEF":"DECLx3dconnector_connector1_S1",
                     "field": [
                       {
-                        "@name":"startnode",
+                        "@name":"starttranslation",
                         "@accessType":"inputOutput",
-                        "@type":"SFNode"
+                        "@type":"SFVec3f",
+                        "@value":[0,1,0]
                       },
                       {
-                        "@name":"endnode",
+                        "@name":"endtranslation",
                         "@accessType":"inputOutput",
-                        "@type":"SFNode"
+                        "@type":"SFVec3f",
+                        "@value":[0,-1,0]
                       },
                       {
                         "@name":"position",
@@ -430,13 +432,15 @@
 "\t      rotscale.scale = trafo.scale;",
 "\t}",
 "        function initialize(){",
-"            recompute_and_route(startnode.translation,endnode.translation);",
+"            recompute_and_route(starttranslation,endtranslation);",
 "        }",
 "        function set_startpoint(val,t){",
-"            recompute_and_route(val,endnode.translation);",
+"            starttranslation = val;",
+"            recompute_and_route(starttranslation,endtranslation);",
 "        }",
 "        function set_endpoint(val,t){",
-"            recompute_and_route(startnode.translation,val);",
+"            endtranslation = val;",
+"            recompute_and_route(starttranslation,endtranslation);",
 "        }",
 ""
 ]

@@ -199,6 +199,7 @@ export default function PascalSerializer() {
 	this.usesPrototypes = false;
 	this.usesExternalPrototypes = false;
 	this.usesProtoInstances = false;
+	this.usesSafeAddRoute = false;
 	this.enableCompiledECMAScript = true;
 	this.hanimHumanoids = [];
 	this.usesLinePickGeometry = false;
@@ -516,6 +517,7 @@ PascalSerializer.prototype = {
 		this.usesPrototypes = false;
 		this.usesExternalPrototypes = false;
 		this.usesProtoInstances = false;
+		this.usesSafeAddRoute = false;
 		this.hanimHumanoids = [];
 		this.usesLinePickGeometry = false;
 		this.layeringInfo = null;
@@ -652,10 +654,30 @@ PascalSerializer.prototype = {
 		if ((this.usesExternalPrototypes || this.usesProtoInstances) && !implUses.includes("SysUtils")) {
 			implUses.push("SysUtils");
 		}
-		if ((this.usesExternalPrototypes || this.usesProtoInstances) && !implUses.includes("CastleLog")) {
+		if ((this.usesExternalPrototypes || this.usesProtoInstances || this.usesSafeAddRoute) && !implUses.includes("CastleLog")) {
 			implUses.push("CastleLog");
 		}
 		str += "uses " + implUses.join(", ") + ";\n\n";
+
+		if (this.usesSafeAddRoute) {
+			str += [
+				"procedure SafeAddRoute(const Parent: TX3DNode; const Source, Destination: TX3DFieldOrEvent);",
+				"begin",
+				"  if (Parent = nil) or (Source = nil) or (Destination = nil) then",
+				"  begin",
+				"    WriteLnWarning('ROUTE', 'Skipping route with nil endpoint or parent');",
+				"    Exit;",
+				"  end;",
+				"  if (Source.ParentNode = nil) or (Destination.ParentNode = nil) then",
+				"  begin",
+				"    WriteLnWarning('ROUTE', 'Skipping route with detached endpoint');",
+				"    Exit;",
+				"  end;",
+				"  Parent.AddRoute(Source, Destination);",
+				"end;",
+				""
+			].join("\n") + "\n";
+		}
 
 		if (this.usesPrototypes) {
 			str += [
@@ -3232,7 +3254,7 @@ PascalSerializer.prototype = {
 				// "x_changed" is either a real event (PlaneSensor.EventTranslation_changed, interpolators, ...)
 				// or the implicit output of an exposed field (Transform translation_changed -> FdTranslation.EventOut).
 				// CGE's AnyEvent resolves both, so no per-node table is needed.
-				fromExpr = FromDEF + ".AnyEvent(" + escapePascalString(FromField) + ", True)";
+				fromExpr = FromDEF + ".AnyEvent(" + escapePascalString(FromField) + ", False)";
 			} else if (eventOutFields.has(FromField)) {
 				fromExpr = FromDEF + ".Event" + upperCaseFirst(FromField);
 			} else if (FromField.startsWith("Fd") || FromField.startsWith("Event")) {
@@ -3269,7 +3291,11 @@ PascalSerializer.prototype = {
 			if (inputOnlyEvents.has(ToField) || isExtrusionInputOnly) {
 				toExpr = ToDEF + ".Event" + upperCaseFirst(ToField);
 			} else if (ToField.startsWith("set_")) {
-				toExpr = ToDEF + ".Fd" + upperCaseFirst(ToField.slice(4)) + ".EventIn";
+				// "set_x" can be a standalone inputOnly event (e.g. GeoViewpoint.set_position,
+				// where FdPosition is initializeOnly so FdPosition.EventIn is nil) or the
+				// implicit EventIn of an exposed field. AnyEvent resolves both without returning
+				// a nil EventIn from a non-exposed field.
+				toExpr = ToDEF + ".AnyEvent(" + escapePascalString(ToField) + ", False)";
 			} else if (ToField.startsWith("Set")) {
 				toExpr = ToDEF + ".Event" + ToField;
 			} else if (ToField.startsWith("Fd") || ToField.startsWith("Event")) {
@@ -3308,8 +3334,9 @@ PascalSerializer.prototype = {
 				: routeChecks.length > 1
 					? "if (" + routeChecks.join(") and (") + ") then "
 					: "";
+		this.usesSafeAddRoute = true;
 		this.statements.push("{ ROUTE " + FromNode + "." + rawFromField + " TO " + ToNode + "." + rawToField + " }\n");
-		this.statements.push(routeGuard + routeParentVar + ".AddRoute(" + fromExpr + ", " + toExpr + ");\n");
+		this.statements.push(routeGuard + "SafeAddRoute(" + routeParentVar + ", " + fromExpr + ", " + toExpr + ");\n");
 	},
 
 	dealWithMethod: function (element, node, method) {

@@ -34,7 +34,7 @@
           },
           {
             "@name":"identifier",
-            "@content":"https://github.com/coderextreme/X3DJSONLD/gltf/HAnimGimbalJointController.x3d"
+            "@content":"https://github.com/coderextreme/X3DJSONLD/src/main/data/HAnimGimbalJointController22.x3d"
           },
           {
             "@name":"generator",
@@ -50,7 +50,7 @@
           },
           {
             "@name":"translated",
-            "@content":"17 December 2026"
+            "@content":"28 December 2026"
           },
           {
             "@name":"generator",

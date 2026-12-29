@@ -96,8 +96,8 @@ POSSIBILITY OF SUCH DAMAGE.
   dcterms:creator     "Don Brutzman" ;
   dcterms:creator     "Jakub Flotyński" ;
   dcterms:created     "29 September 2026" ; # originally "17 June 2019" ;
-  dcterms:modified    "29 September 2026" ;
-  dcterms:identifier  "https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.1.ttl" ;
+  dcterms:modified    "20 December 2026" ;
+  dcterms:identifier  "https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology]]></xsl:text><xsl:value-of select="$x3dVersion"/><xsl:text disable-output-escaping="yes"><![CDATA[.ttl" ;
   dcterms:license     "https://www.web3d.org/x3d/content/semantics/license.html" ;
   dcterms:version     "]]></xsl:text><xsl:value-of select="$x3dVersion"/><xsl:text disable-output-escaping="yes"><![CDATA[" .
   # TODO include further provenance information

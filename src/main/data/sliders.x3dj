@@ -67,7 +67,7 @@
           },
           {
             "@name":"translated",
-            "@content":"17 December 2026"
+            "@content":"28 December 2026"
           },
           {
             "@name":"generator",
@@ -656,18 +656,20 @@
                                               ]
                                           },
                                           "-children":[
+                                            { "PlaneSensor":
+                                              {
+                                                "@DEF":"protoSensor",
+                                                "@description":"Grab with mouse to adjust slider",
+                                                "@minPosition":[-2,0],
+                                                "@maxPosition":[2,0],
+                                                "@offset":[0,0,0.1]
+                                              }
+                                            },
                                             { "Transform":
                                               {
                                                 "@DEF":"protoTransform",
                                                 "@translation":[0,0,0.1],
                                                 "-children":[
-                                                  { "PlaneSensor":
-                                                    {
-                                                      "@DEF":"protoSensor",
-                                                      "@description":"Grab with mouse to adjust slider",
-                                                      "@maxPosition":[1,0]
-                                                    }
-                                                  },
                                                   { "Transform":
                                                     {
                                                       "@translation":[0,0.0,0],
@@ -807,7 +809,7 @@
 "}",
 "",
 "function newTranslation(value) {",
-"       \tset_protoValue(value.x * protoScale);",
+"       \tset_protoValue(((value.x + 2.0) / 4.0) * protoScale);",
 "       \tset_protoText(new MFString(protoParameterName+'='+protoValue.toFixed(2)));",
 "\tprotoScript[protoParameterName] = protoValue;",
 "};",

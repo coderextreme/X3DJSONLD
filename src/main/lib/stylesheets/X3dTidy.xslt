@@ -4334,7 +4334,7 @@ Recommended tools:
                       ((local-name()='containerField') and (string(.)='mapping')) or
                       ((local-name()='category' or local-name()='country' or local-name()='domain' or local-name()='extra' or local-name()='kind' or local-name()='specific' or local-name()='subcategory') and (string(.)='0')))" />
         <xsl:variable name="notDefaultGaussianSplats"
-                      select="not(local-name(..)='GaussianSplats' and
+                      select="not((local-name(..)='GaussianSplats') and
                       ((local-name()='containerField' and (string(.)='children')) or
                        ((local-name()='pointerEvents') and (string(.)='true')) or
                        ((local-name()='colorSpace') and (string(.)='SRGB_REC709_DISPLAY' or string(.)='LIN_REC709_DISPLAY'))))" />

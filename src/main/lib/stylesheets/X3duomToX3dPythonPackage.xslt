@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     title       : X3duomToX3dPythonPackage.xslt
-    created     : 6 July 2019
+    created     : 6 July 2019Abstract Node Types (not used by programmers, internal only)
     creator     : Don Brutzman, Loren Peitso and John Carlson
     description : Stylesheet to process X3dUnifiedObjectModel-#.#.xml and convert it to X3D Ontology
     reference   : AllX3dElementsAttributesTextTemplate.xslt
@@ -16,9 +16,10 @@
 
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0"
                 xmlns:xs ="http://www.w3.org/2001/XMLSchema"
-	              xmlns:fn ="http://www.w3.org/2005/xpath-functions">
+	            xmlns:fn ="http://www.w3.org/2005/xpath-functions">
 	<!--  extension-element-prefixes="xs" -->
-	<xsl:param name="X3dPackageDirectory"><xsl:text></xsl:text></xsl:param>
+	<xsl:param name="X3dPythonPackageDirectory"><xsl:text></xsl:text></xsl:param>
+	<xsl:param name="releaseVersion"><xsl:text></xsl:text></xsl:param>
         
     <xsl:output method="text"/> <!-- output methods:  xml html text -->
     
@@ -31,16 +32,23 @@
     <xsl:variable name="x3d.tooltips.document" select="doc($x3d.tooltips.path)"/>
 
 <!-- TODO
-     - is it possible to output metaDiagnostics even if __init__() exception thrown on loading?
+     - is it possible to output metaDiagnostics even if __init__() exception raised on loading?
      - use escaping to handle inclusion of both ' and " in a single string
 -->
     <!-- ======================================================= -->
     
     <xsl:template match="/"> <!-- process root of input document -->
+            <!-- debug -->
+            <xsl:message>
+                <xsl:text>$X3dPythonPackageDirectory=</xsl:text>
+                <xsl:value-of select="$X3dPythonPackageDirectory"/>
+            </xsl:message>
     
-        <xsl:result-document href="{$X3dPackageDirectory}/__init__.py" method="text" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
+        <xsl:result-document href="{$X3dPythonPackageDirectory}/__init__.py" method="text" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         
             <xsl:text># __init__.py needed for properly configuring pypi distribution of x3d.py package
+
+# releaseVersion=</xsl:text><xsl:value-of select="$releaseVersion"/><xsl:text>
 
 # According to _Learning Python_ by Mark Lutz, fifth edition:
 # - Empty __init__.py no longer required as of Python 3.3.  p. 761
@@ -127,10 +135,7 @@ __all__ = [</xsl:text>
                 <xsl:text>, </xsl:text>
             </xsl:for-each>
 
-            <xsl:text>&#10;</xsl:text>
-            <xsl:text>
-    # Utility functions
-    </xsl:text>
+        <xsl:text>&#10;</xsl:text>
             <xsl:for-each select="//FieldTypes/FieldType">
                 <xsl:text>'isValid</xsl:text>
                 <xsl:value-of select="@type"/>
@@ -160,9 +165,10 @@ __all__ = [</xsl:text>
 # Note insertion of period in following incantation for relative import, thanks Vince!
 # https://docs.python.org/3/reference/import.html
 # https://docs.python.org/3/reference/import.html#package-relative-imports
-                
-import re
-""" built-in Python regular expressions library """
+
+import re   # built-in Python regular expressions library
+import math # built-in Python math library
+import sys  # built-in Python system library
 
 # print('====================================', flush=True)
 # print('PyPI x3d package __init__.py diagnostics', flush=True)
@@ -199,7 +205,7 @@ except:
             
         </xsl:result-document>
     
-        <xsl:result-document href="{$X3dPackageDirectory}/x3d.py" method="text" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
+        <xsl:result-document href="{$X3dPythonPackageDirectory}/x3d.py" method="text" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         
 	 <xsl:text disable-output-escaping="yes"><![CDATA[]]></xsl:text>
 
@@ -225,20 +231,29 @@ Latest release available at https://pypi.org/project/x3d
 # https://docs.python.org/3/howto/regex.html#regex-howto
 # https://www.web3d.org/specifications/X3dRegularExpressions.html
 
-import re
+import re   # built-in Python regular expressions library
+import math # built-in Python math library
+import sys  # built-in Python system library
 
 _DEBUG = False       # options True False
 
 ###############################################
 
-# SimpleType Enumerations
+# Utility Functions
+</xsl:text>
+        <xsl:call-template name="UtilityFunctions"/>
+        <xsl:text>
+
+###############################################
+
+# SimpleType Enumerations and corresponding utility functions
 </xsl:text>
 
         <xsl:for-each select="//SimpleTypeEnumerations/SimpleType[count(enumeration) > 0]
                                 [not(starts-with(@name,'containerField')) and not(ends-with(@name,'AccessTypes'))]">
             <xsl:text>&#10;</xsl:text>
             <xsl:if test="(@name = 'componentNameChoices')">
-              <xsl:text># TODO consider making immutable as read-only properties within class component
+              <xsl:text># alternative: consider making these properties immutable as read-only functions within class component
 # https://stackoverflow.com/questions/802578/in-python-how-can-i-make-unassignable-attributes-like-ones-marked-with-final
 
 COMPONENTNAME_Core                 = 'Core'
@@ -336,7 +351,6 @@ def </xsl:text><xsl:value-of select="$assertFunctionName"/><xsl:text>(fieldName,
     if isinstance(value, (SFString, str)) and str(SFString(value).XML()) in ( '1.0', '1.1' ):
         print('*** assertValidHanimVersion warning: ' + fieldName + '=' + str(MFString(value).XML()) + ' is no longer supported by X3D4 and X3DPSAIL x3d.py library, supported values are ' + str(HANIMVERSIONCHOICES), flush=True)
         print('*** loading halted: sys.exit()')
-        import sys # pylint: disable=import-outside-toplevel
         sys.exit("HAnim 1 models not supported, upgrade to HAnim 2")</xsl:text>
         <!-- do not return False since that just pushes the exception verbosely deep within HAnimHumanoid -->
         </xsl:if>
@@ -374,11 +388,6 @@ def </xsl:text><xsl:value-of select="$assertFunctionName"/><xsl:text>(fieldName,
         <xsl:text>&#10;</xsl:text>
         <xsl:text>###############################################
 
-# Utility Functions
-</xsl:text>
-        <xsl:call-template name="UtilityFunctions"/>
-        <xsl:text>###############################################
-
 # Field Validation Functions
 </xsl:text>
         <!-- TODO should Python convention be "__NAME__" ? -->
@@ -406,11 +415,18 @@ class _X3DField:
         <xsl:text>https://www.web3d.org/x3d/tooltips/X3dTooltips.html#FieldTypesTable</xsl:text>
         <xsl:text> """
         return 'https://www.web3d.org/x3d/tooltips/X3dTooltips.html#FieldTypesTable'
-    @property # getter - - - - - - - - - -
-    def value(self):
-        """ Provide value of this field type. """
-        return self.__value
+    def __init__(self, class_="", id_="", style_="", value=None):
+        assertValidSFString(class_)
+        self.class_ = class_
+        assertValidNMTOKEN(id_)
+        self.id_ = id_
+        assertValidSFString(style_)
+        self.style_ = style_
+        self.value = value
+        # if _DEBUG: print('...DEBUG... in X3DNode __init__(' + str(class_) + ',' + str(id_) + ',' + str(style_) + ',' + str(value) + ')', flush=True)
     def __repl__(self):
+        # use of value in Read-Eval-Print-Loop (REPL) means that it must be present in the _X3DField class
+        # PEP 762 – REPL-acing the default REPL https://peps.python.org/pep-0762/
         # if _DEBUG: print('...DEBUG... type(self.value)=' + str(type(self.value)), flush=True)
         if isinstance(self.value, (SFString, str)):
             return "'" + self.value + "'"
@@ -432,6 +448,10 @@ class _X3DField:
         if (self is None) or (self.value is None):
             return None
         return str(self.value)
+    @property # getter - - - - - - - - - -
+    def value(self):
+        """ Provide value of this field type. """
+        return self.value
     def __str__(self):
         if (self is None):
             return None
@@ -439,8 +459,8 @@ class _X3DField:
             return self
         if isinstance(self, bool | int | float):
             return str(self)
-        if 'MFNode' not in str(type(self)): # problematic test
-            return self.__repl__()
+#        if 'MFNode' not in str(type(self)): # problematic test
+#           return self.__repl__()
         return self.__repr__() # not repl (which will recurse) # _X3DField
 
 class _X3DArrayField(_X3DField):
@@ -548,26 +568,28 @@ class FieldType(_X3DField):
         <!-- order matters for class generation, since Python superclass must precede subclass, apparently unaffected by __init__.py predefinitions -->
         <xsl:apply-templates select="//AbstractNodeTypes/AbstractNodeType[    @name = 'X3DNode']"  />     <!-- must go first -->
 
-        <!-- Abstract type sorting is necessary in order for Python dependencies to be defined in correct order -->
+        <!-- Abstract type sorting (in addition to alphabetization) is necessary in order for Python dependencies to be defined in correct order -->
         <xsl:apply-templates select="//AbstractNodeTypes/AbstractNodeType[not(@name = 'X3DNode') and not(@name = 'X3DField')  and not(@name = 'X3DArrayField') and not(@name = 'X3DStatement')]">
             <xsl:sort select="not((@name = 'X3DNode') or (@name = 'X3DBindableNode') or (@name = 'X3DChildNode') or (@name = 'X3DFollowerNode') or 
                                   (@name = 'X3DGeometricPropertyNode') or (@name = 'X3DVolumeRenderStyleNode') or (@name = 'X3DPointingDeviceSensorNode') or 
                                   (@name = 'X3DSensorNode') or (@name = 'X3DTextureNode') or (@name = 'X3DAppearanceChildNode') or 
                                   (@name = 'X3DParametricGeometryNode') or (@name = 'X3DGeometryNode') or 
                                   (@name = 'X3DSoundNode')  or (@name = 'X3DSoundChannelNode') or
-                                  (@name = 'X3DTimeDependentNode') or (@name = 'X3DChildNode'))"/>
+                                  (@name = 'X3DTimeDependentNode'))"/>
             <xsl:sort select="(@name = 'X3DBindableNode')"/>
             <xsl:sort select="(@name = 'X3DFollowerNode')"/>
             <xsl:sort select="(@name = 'X3DGeometricPropertyNode')"/>
             <xsl:sort select="(@name = 'X3DVolumeRenderStyleNode')"/>
             <xsl:sort select="(@name = 'X3DPointingDeviceSensorNode')"/>
             <xsl:sort select="(@name = 'X3DSensorNode')"/>
-            <xsl:sort select="(@name = 'X3DTextureNode')"/>
             <xsl:sort select="(@name = 'X3DTexture2DNode')"/>
+            <xsl:sort select="(@name = 'X3DEnvironmentTextureNode')"/>
             <xsl:sort select="(@name = 'X3DSingleTextureNode')"/>
+            <xsl:sort select="(@name = 'X3DTextureNode')"/>
             <xsl:sort select="(@name = 'X3DSingleTextureCoordinateNode')"/>
             <xsl:sort select="(@name = 'X3DTextureCoordinateNode')"/>
             <xsl:sort select="(@name = 'X3DSingleTextureTransformNode')"/>
+            <xsl:sort select="(@name = 'X3DEnvironmentTextureNode')"/>
             <xsl:sort select="(@name = 'X3DTextureTransformNode')"/>
             <xsl:sort select="(@name = 'X3DAppearanceChildNode')"/>
             <xsl:sort select="(@name = 'X3DParametricGeometryNode')"/>
@@ -601,7 +623,7 @@ class _X3DStatement:
         return '_X3DStatement'
     @classmethod
     def FIELD_DECLARATIONS(cls):
-        """ Field declarations provided for class _X3DStatement: name, defaultValue, type, accessType, inheritedFrom """
+        """ Field declarations are not defined for class _X3DStatement """
         return []
     @classmethod
     def SPECIFICATION_URL(cls):
@@ -613,8 +635,11 @@ class _X3DStatement:
         """ X3D Tooltips provide authoring tips, hints and warnings for each node and field in X3D. https://www.web3d.org/x3d/tooltips/X3dTooltips.html """
         return 'https://www.web3d.org/x3d/tooltips/X3dTooltips.html'
     def __init__(self, class_="", id_="", style_=""):
+        assertValidSFString(class_)
         self.class_ = class_
+        assertValidNMTOKEN(id_)
         self.id_ = id_
+        assertValidSFString(style_)
         self.style_ = style_
         # if _DEBUG: print('...DEBUG... in X3DNode __init__(' + str(class_) + ',' + str(id_) + ',' + str(style_) + ',' + ')', flush=True)
     @property # getter - - - - - - - - - -
@@ -635,7 +660,7 @@ class _X3DStatement:
     def id_(self, id_):
         if  id_ is None:
             id_ = SFString.DEFAULT_VALUE()
-        assertValidSFString(id_)
+        assertValidNMTOKEN(id_)
         self.__id_ = id_
     @property # getter - - - - - - - - - -
     def style_(self):
@@ -688,9 +713,9 @@ class _X3DStatement:
             return self
         if isinstance(self, bool | int | float):
             return str(self)
-        if 'MFNode' not in str(type(self)): # problematic test
+#        if 'MFNode' not in str(type(self)): # problematic test
             # print('...DEBUG... X3DStatement debug #4: str(type(self))=' + str(type(self)), flush=True)
-            return self.__repl__()
+#            return self.__repl__()
         return self.__repr__() # not repl (which will recurse) # _X3DStatement
 
 def isX3DStatement(value):
@@ -728,7 +753,7 @@ class Comment(_X3DStatement):
         return ''
     @classmethod
     def FIELD_DECLARATIONS(cls):
-        """ Field declarations provided for class Comment: name, defaultValue, type, accessType, inheritedFrom """
+        """ Field declarations are not defined for class Comment """
         return []
     @classmethod
     def REGEX_PYTHON(cls):
@@ -740,7 +765,7 @@ class Comment(_X3DStatement):
         return r'(\s|\S)*' # (includes lower-case true, false)
     def __init__(self, value=''):
         super().__init__()
-        self.value = value
+        self.__value = str(value)
     @property # getter - - - - - - - - - -
     def value(self):
         """ Provide list of comment strings. """
@@ -752,7 +777,7 @@ class Comment(_X3DStatement):
             value = SFString.DEFAULT_VALUE()
         self.__value = str(value)
     # output function - - - - - - - - - -
-    def XML(self, indentLevel=0, syntax="XML"): # pylint: disable=unused-argument
+    def XML(self, indentLevel=0, syntax="XML", x3dVersion=X3D_VERSION_4_1): # pylint: disable=unused-argument
         """ <!-- XML comments are wrapped in special delimiters --> """
         result = ''
         indent = '  ' * indentLevel
@@ -760,8 +785,8 @@ class Comment(_X3DStatement):
             result = indent + '<!-- ' + self.value + ' -->' + '\n'
         return result
     # output function - - - - - - - - - -
-    def VRML(self, indentLevel=0, VRML97=False): # pylint: disable=unused-argument
-        """ VRML comments begin with # effective to end of line """
+    def VRML(self, indentLevel=0, VRML97=True): # pylint: disable=unused-argument
+        """ VRML comments begin with hash sign (pound character) # and are effective to end of line, similarly for ClassicVRML encoding """
         result = ''
         indent = '  ' * indentLevel
         if self.value:
@@ -805,10 +830,7 @@ def isX3DNode(value):
 
 # Python x3d Package Loading Complete
 
-# TODO how to introspect the version number at run time from the object. Specifically,
-# get the magic dictionary __dict__ and then perform standard dictionary lookups on that version key.
-
-print("x3d.py package 4.0.65.8.1 loaded, have fun with X3D Graphics!", flush=True)
+print("x3d.py package </xsl:text><xsl:value-of select="$releaseVersion"/><xsl:text> loaded, have fun with X3D Graphics!", flush=True)
 
 ###############################################
 </xsl:text>
@@ -826,7 +848,28 @@ print("x3d.py package 4.0.65.8.1 loaded, have fun with X3D Graphics!", flush=Tru
     <!-- ===================================================== -->
 
     <xsl:template name="UtilityFunctions">
-        <xsl:text>
+        
+        <xsl:text># Utility Functions
+
+X3D_VERSION_3_0 = '3.0'
+X3D_VERSION_3_1 = '3.1'
+X3D_VERSION_3_2 = '3.2'
+X3D_VERSION_3_3 = '3.3'
+X3D_VERSION_4_0 = '4.0' # ISO Standard
+X3D_VERSION_4_1 = '4.1' # Web3D Draft
+
+def isX3dVersionValid(value):
+    """ Whether the value is a legal version for X3D """
+    return value in (X3D_VERSION_3_0,X3D_VERSION_3_1,X3D_VERSION_3_2,X3D_VERSION_3_3,X3D_VERSION_4_0,X3D_VERSION_4_1)
+
+def isX3dVersion3(value):
+    """ Whether the value is a legal version for X3D version 3 (3.0, 3.1, 3.2, or 3.3)"""
+    return value in (X3D_VERSION_3_0,X3D_VERSION_3_1,X3D_VERSION_3_2,X3D_VERSION_3_3)
+
+def isX3dVersion4(value):
+    """ Whether the value is a legal version for X3D version 4 (4.0 or 4.1)"""
+    return value in (X3D_VERSION_4_0,X3D_VERSION_4_1)
+
 def metaDiagnostics(self, headElement=None):
     """
     Utility function to return any meta info, hint, warning, error, TODO values in this model.
@@ -908,18 +951,32 @@ def isValidHAnimDEF(humanoidNode, nodeDEF, nodeName, forceEvaluation=False):
     <!-- ===================================================== -->
 
     <xsl:template name="Exceptions">
+        <!-- https://docs.python.org/3/tutorial/errors.html#user-defined-exceptions -->
+        <!-- https://www.geeksforgeeks.org/python/user-defined-exceptions-python-examples/ -->
         <xsl:text>
-class X3DError(Exception):
+class _X3DError(Exception):
     """ Base class for all exceptions raised by this module.
         Reference: X3D Scene Access Interface (SAI), 5.3 Error types
         https://www.web3d.org/documents/specifications/19775-2/V3.3/Part02/dataRef.html
     """
+    def __init__(self):
+        super().__init__()
 
-class X3DTypeError(X3DError):
+class X3DTypeError(_X3DError):
     """ Type error for simple fields (SFBool, SFInt32, SFVec3f etc.) or contained nodes (SFNode, MFNode) according to content model."""
+    def __init__(self, message):
+        self.message = message
+        super().__init__()
+    def __str__(self):
+        return f"{self.message})"
 
-class X3DValueError(X3DError):
+class X3DValueError(_X3DError):
     """ Value error for a given X3D type."""
+    def __init__(self, message):
+        self.message = message
+        super().__init__()
+    def __str__(self):
+        return f"{self.message})"
 
 </xsl:text>
         
@@ -930,15 +987,17 @@ class X3DValueError(X3DError):
     <!-- functions to check valid values each X3D field type -->
     <xsl:template name="FieldValidationFunctions">
         <xsl:text disable-output-escaping="yes"><![CDATA[
-# Type-specific functions to check for valid values, throw exception if illegal value is found
+# Type-specific functions to check for valid values, raise exception if illegal value is found
 
 def fixBoolean(value, default=None):
     """
     Utility function to convert boolean to corresponding Python value.
     """
+    TRUE_SYNONYMS = ('true', 'True', 'yes', 'Yes', '1', '1.', '1.0')
+    FALSE_SYNONYMS = ('false', 'False', 'No', 'no', '0', '0.', '0.0', '-0', '-0.', '-0.0')
     # if _DEBUG: print('fixBoolean(value=' + str(value) + ', type=' + str(type(value)) + ', default=' + str(default) + ')', flush=True)
     if  value is None:
-        # if _DEBUG: print('...DEBUG... fixBoolean set value to default=' + str(default))
+        ### if _DEBUG: print('...DEBUG... fixBoolean set value to default=' + str(default))
         return default
 #   print('fixBoolean #0a')
 #    if isinstance(value, MFBool):
@@ -946,49 +1005,78 @@ def fixBoolean(value, default=None):
 #       print('fixBoolean #0a dereferenced')
 #   print('fixBoolean #0b')
     if isinstance(value, list) and len(value) == 0:
-        return value
+        return False
 #   print('fixBoolean #1') # debug
-    if isinstance(value, list) and len(value) == 1:
+#   if isinstance(value, list) and len(value) == 1:
         # if _DEBUG: print('fixBoolean downcasting by resetting singleton list value=' + str(value) + ' as value=' + str(value[0]), flush=True)
-        return value[0] # dereference
+#       return value[0] # dereference
     if isinstance(value, SFBool):
         return value.value # dereference
-    if isinstance(value, MFBool) and len(value) == 1:
-        return value.value[0] # dereference
+#   if isinstance(value, MFBool) and len(value) == 1:
+#       return value # do not dereference MFBool
 #   print('fixBoolean #2') # debug
-    if value in ('true', 'True'):
-        return True
-    if value in ('false', 'False'):
-        return False
-#   print('fixBoolean #3') # debug
+    if isinstance(value, SFString):
+        value = str(SFString.value)
+    if isinstance(value, str):
+        if value in TRUE_SYNONYMS:
+            return True
+        if value in FALSE_SYNONYMS : # non-empty strings are True
+            print("*** fixBoolean: '" + value + "' is a non-empty string that evaluates as True")
+            return True
+        return (len(value) > 1)
+    # print('fixBoolean #3') # debug
     if isinstance(value, bool):
         return value
-#   print('fixBoolean #4') # debug
+    # print('fixBoolean #4') # debug
     if isinstance(value, MFBool):
-        value = value.value # dereference value from base type
-#       print('fixBoolean #4a, dereference MFBool') # debug
-    if isinstance(value, list):
-#       print('fixBoolean #4b found list, value=' + str(value), ' length=' + str(len(value))) # debug
+        # print('fixBoolean #4a, fix MFBool via iteration, value=' + str(value)) # debug
         index = 0
-        result = value
-        for each in value:
-            if  each in ('true', 'True'):
+        result = value.value # dereference, replace each element as needed
+        if not isinstance(result, list):
+            result = [ result ]
+        for each in result:
+            if  each in TRUE_SYNONYMS:
                 result[index] = True
-            elif each in ('false', 'False'):
-                result[index] = False
+            elif each in FALSE_SYNONYMS: # non-empty strings are True
+                print("*** fixBoolean: '" + each + "' is a non-empty string that evaluates as True")
+                result[index] = True
             while isinstance(each, list) and len(each) == 1:
                 # if _DEBUG: print('fixBoolean downcasting by extracting singleton list value[' + str(index) + ']=' + str(each) + ' as each[0]=' + str(each[0]), flush=True)
                 result[index] = each[0]
-#           print('fixBoolean #4c found each=' + str(each), 'result=' + str(result), flush=True) # debug
+            # print('fixBoolean #4b found each=' + str(each), 'result=' + str(result), flush=True) # debug
+            if not isinstance(result[index], bool):
+                # print(flush=True)
+                raise X3DTypeError('fixBoolean(value=' + str(value) + ') MFBool value[' + str(index) + ']=' + str(each) + ', result[' + str(index) + ']=' + str(result[index]) + ' with type=' + str(type(value)) + ' is not a valid Python bool expression')
+            index += 1
+        if not isinstance(result, list):
+            result = [ result ]
+        # if _DEBUG: print('...DEBUG...fixBoolean result=' + str(result), flush=True)
+        return MFBool(result)
+    if isinstance(value, (list,tuple)):
+        # print('fixBoolean #4c found type=' + str(type(value)) + ', value=' + str(value)) # debug
+        index = 0
+        result = value # replace each element as needed
+        for each in value:
+            if  each in TRUE_SYNONYMS:
+                result[index] = True
+            elif each in FALSE_SYNONYMS: # non-empty strings are True
+                print("*** fixBoolean: '" + each + "' is a non-empty string that evaluates as True")
+                result[index] = True
+            while isinstance(each, list) and len(each) == 1:
+                # if _DEBUG: print('fixBoolean downcasting by extracting singleton list value[' + str(index) + ']=' + str(each) + ' as each[0]=' + str(each[0]), flush=True)
+                result[index] = each[0]
+            # print('fixBoolean #4d found each=' + str(each), 'result=' + str(result), flush=True) # debug
             if not isinstance(result[index], bool):
                 # print(flush=True)
                 raise X3DTypeError('fixBoolean(value=' + str(value) + ') MFBool value[' + str(index) + ']=' + str(each) + ', result[' + str(index) + ']=' + str(result[index]) + ' with type=' + str(type(value)) + ' is not a valid Python bool expression')
             index += 1
         # if _DEBUG: print('...DEBUG...fixBoolean result=' + str(result), flush=True)
+        if not isinstance(result, list):
+            result = [ result ]
         return result
 #   print('fixBoolean #5, unhandled case: value=' + str(value), ' length=' + str(len(value))) # debug
     print(flush=True)
-    raise X3DTypeError('fixBoolean(value=' + str(value) + ') with type=' + str(type(value)) + ') is not a valid Python bool')
+    raise X3DTypeError('fixBoolean(value=' + str(value) + ') with type=' + str(type(value)) + ') is not a valid Python boolean value')
 
 def isPositive(value):
     """
@@ -1252,7 +1340,7 @@ def isValid</xsl:text>
     except ValueError:
         print('isValid</xsl:text>
             <xsl:value-of select="$fieldTypeName"/>
-            <xsl:text> failed with illegal value=' + str(value))
+            <xsl:text> failed with illegal value=' + str(value)) # pylint:disable=raise-missing-from
         return False</xsl:text>
 
             <xsl:text>
@@ -1389,7 +1477,7 @@ def isValid</xsl:text>
     ### index = 0
     ### for each in value:
     ###     index += 1
-   ###      if len(each) % </xsl:text>
+    ###      if len(each) % </xsl:text>
                         <xsl:value-of select="$fieldTypeName"/>
                         <xsl:text>().TUPLE_SIZE()  != 0:
     ###         # if _DEBUG:
@@ -1452,16 +1540,18 @@ def assertValid</xsl:text>
         </xsl:text>
             <xsl:value-of select="$fieldTypeName"/>
             <xsl:text>(value)
-    except Exception as error: # pylint: disable=broad-exception-caught
+    except Exception as exception:
         # https://stackoverflow.com/questions/66995878/consider-explicitly-re-raising-using-the-from-keyword-pylint-suggestion
         print(flush=True)
         if len(str(value)) > 100:
             ellipsis = ' ...'
         else:
             ellipsis = ''
-        raise X3DTypeError(str(value)[:100] + ellipsis + ' has type ' + str(type(value)) + ' but is not a valid </xsl:text>
+        raise X3DTypeError("assertValid</xsl:text>
             <xsl:value-of select="$fieldTypeName"/>
-            <xsl:text>') from error # pylint: disable=used-before-assignment</xsl:text>
+            <xsl:text> " + str(value)[:100] + ellipsis + ' has type ' + str(type(value)) + ' but is not a valid </xsl:text>
+            <xsl:value-of select="$fieldTypeName"/>
+            <xsl:text>' ) from exception</xsl:text>
 
             <!-- provide special error message if SF type provided for MF field 
             <xsl:if test="starts-with($fieldTypeName, 'MF')">
@@ -1562,19 +1652,19 @@ def assertValid</xsl:text>
     # https://stackoverflow.com/questions/354038/how-do-i-check-if-a-string-is-a-number-float
     ### elif isinstance(value, str):
     ###     try:
-    ###         int(value) # checks but does not set value, may throw exception
+    ###         int(value) # checks but does not set value, may raise exception
     ###     except ValueError:
     ###         print('</xsl:text>
             <xsl:value-of select="$fieldTypeName"/>
             <xsl:text> encountered string with illegal value=' + str(value))
-    ###         raise X3DTypeError(str(value)[:100] + ellipsis + ', type=' + str(type(value)) + ' is not a valid int value for SFInt32')</xsl:text>
+    ###         raise X3DTypeError(str(value)[:100] + ellipsis + ', type=' + str(type(value)) + ' is not a valid int value for SFInt32') # pylint:disable=raise-missing-from</xsl:text>
                         </xsl:when>
                         <xsl:when test="not(contains($fieldTypeName, 'Bool')) and not(contains($fieldTypeName, 'String')) and not(contains($fieldTypeName, 'Node'))">
                             <xsl:text>
     # https://stackoverflow.com/questions/354038/how-do-i-check-if-a-string-is-a-number-float
     ### elif isinstance(value, str):
     ###     try:
-    ###         float(value) # checks but does not set value, may throw exception
+    ###         float(value) # checks but does not set value, may raise exception
     ###     except ValueError:
     ###         if len(str(value)) > 100:
     ###             ellipsis = ' ...'
@@ -1585,7 +1675,7 @@ def assertValid</xsl:text>
             <xsl:text> encountered string with illegal value=' + str(value))
     ###         raise X3DTypeError(str(value)[:100] + ellipsis + ', type=' + str(type(value)) + ' is not a valid float value for </xsl:text>
                         <xsl:value-of select="$fieldTypeName"/>
-                        <xsl:text>')</xsl:text>
+                        <xsl:text>') # pylint:disable=raise-missing-from</xsl:text>
                         </xsl:when>
                     </xsl:choose>
                 </xsl:when>
@@ -1869,7 +1959,7 @@ def assertValid</xsl:text>
                 <xsl:text> + diagnostic</xsl:text>
             </xsl:if>
             <xsl:text>)
-    return True
+    ### return True
 </xsl:text>
 
         </xsl:for-each>
@@ -1888,7 +1978,7 @@ def isValidX3dNMTOKEN(value):
     try:
         SFString(value)
         return True
-    except ValueError:
+    except ValueError: # pylint:disable=raise-missing-from
         print('isValidX3dNMTOKEN checks failed for an illegal SFString value=' + str(value) + '\'')
         return False
 
@@ -2010,7 +2100,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     elif (fieldType == str)   or isinstance(value, str):
         assertValidSFString(value)
     elif str(parent) == 'fieldValue':
-        return True # TODO check further if possible
+        return True
     elif (fieldType == list) or isinstance(value, list):
         try:
             if isinstance(value[0], tuple):
@@ -2019,35 +2109,50 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 else:
                     ellipsis = ''
                 print('*** assertValidFieldInitializationValue TODO validate list fieldType: name=' + name + ', passed fieldType=' + str(fieldType) + ', fieldType(value)=' + str(fieldType(value)) + ', value=' + str(value)[:100] + ellipsis + ', parent=' + parent, flush=True) # pylint: disable=used-before-assignment
-                return True # TODO check further
+                return True
             initialListItemType = fieldType(value[0])
             # https://stackoverflow.com/questions/522563/accessing-the-index-in-for-loops/28072982#28072982
             # https://stackoverflow.com/questions/1952464/in-python-how-do-i-determine-if-an-object-is-iterable
-            for index, each in enumerate(value): # pylint: disable=unused-variable
-                assertValidFieldInitializationValue(name + '[' + str(index) + ']', initialListItemType, value[index], parent)
+            for index, each in enumerate(value):
+                assertValidFieldInitializationValue(name + '[' + str(index) + ']', initialListItemType, each, parent)
             return True
-        except TypeError:
-            return False # TODO check further if possible
+        except TypeError as error:
+            print(error)
+            raise X3DTypeError('assertValidFieldInitializationValue(' + name + ', ' + fieldType + ', ' + value + ', parent=' + parent)
     elif (fieldType == tuple) or isinstance(value, tuple):
         if len(str(value)) > 100:
             ellipsis = ' ...'
         else:
             ellipsis = ''
         print('*** assertValidFieldInitializationValue TODO validate tuple fieldType: name=' + name + ', passed fieldType=' + str(fieldType) + ', fieldType(value)=' + str(fieldType(value)) + ', value=' + str(value)[:100] + ellipsis + ', parent=' + parent, flush=True) # pylint: disable=used-before-assignment
-        return True # TODO check further if possible
+        return True
 #       initialListItemType = fieldType(value[0])
 #       for index, each in enumerate(value):
-#           assertValidFieldInitializationValue(name + '[' + str(index) + '], fieldType(value[index])', value[index], parent)
+#           assertValidFieldInitializationValue(name + '[' + str(index) + '], fieldType(each)', each, parent)
     else:
         if len(str(value)) > 100:
             ellipsis = ' ...'
         else:
             ellipsis = ''
         print('*** assertValidFieldInitializationValue unknown fieldType: name=' + name + ', passed fieldType=' + str(fieldType) + ', fieldType(value)=' + str(fieldType(value)) + ', value=' + str(value)[:100] + ellipsis + ', parent=' + parent, flush=True) # pylint: disable=used-before-assignment
-        return False # TODO check further if possible
+        return False
     return True</xsl:text>
         <xsl:text>&#10;</xsl:text>
         <!-- TODO raise X3DTypeError once fieldType checks are thorough and working -->
+        
+        <!-- https://stackoverflow.com/questions/4202538/escape-special-characters-in-a-python-string -->
+        <xsl:text>def escapeOutputTextString(message):
+    """ takes unescaped input message and produces escaped version for X3D """
+    if message is None:
+        return ""
+    escapedMessage = message
+    re.sub(r'([\"])',    r'\\\1', escapedMessage) # 'it\'s "this"')  # it's \"this\"
+    re.sub(r'([\\])',    r'\\\1', escapedMessage) # escape backslashes
+#   re.sub(r"([\'])",    r'\\\1', escapedMessage) # 'it\'s "this"')  # it\'s "this"
+#   re.sub(r'([\" \'])', r'\\\1', escapedMessage) # 'it\'s "this"')  # it\'s\ \"this\"
+    return escapedMessage
+</xsl:text>
+        <xsl:text>&#10;</xsl:text>
 
     </xsl:template>
 
@@ -2180,14 +2285,14 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:text>
     @classmethod
     def FIELD_DECLARATIONS(cls):
-        """ Field declarations provided for class SFNode: name, defaultValue, type, accessType, inheritedFrom """
+        """ Field declarations provided for class SFNode include: name, defaultValue, type, accessType, inheritedFrom """
         return [('value', 'None', FieldType.SFNode, AccessType.inputOutput, 'SFNode')]</xsl:text>
             </xsl:when>
             <xsl:when test="($fieldTypeName = 'MFNode')">
                 <xsl:text>
     @classmethod
     def FIELD_DECLARATIONS(cls):
-        """ Field declarations provided for class MFNode: name, defaultValue, type, accessType, inheritedFrom """
+        """ Field declarations provided for class MFNode include: name, defaultValue, type, accessType, inheritedFrom """
         return [('value', None, FieldType.MFNode, AccessType.inputOutput, 'MFNode')]</xsl:text>
             </xsl:when>
             <xsl:otherwise>
@@ -2308,7 +2413,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <xsl:choose>
             <xsl:when test="contains(@regex,'true|false')">
                 <xsl:value-of select="substring-before(@regex,'true|false')"/>
-                <xsl:text>true|false|True|False</xsl:text>
+                <xsl:text>True|False</xsl:text>
                 <xsl:value-of select="substring-after (@regex,'true|false')"/>
                 <xsl:value-of select="$regexSuffix"/>
                 <xsl:text>'</xsl:text>
@@ -2345,17 +2450,17 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
 
         <xsl:text>
     # - - - - - - - - - -
-    def __init__(self, value=</xsl:text>
+    def __init__(self, value1=</xsl:text>
         <xsl:choose>
-            <xsl:when test="($tupleSize = 2)">
+            <xsl:when test="(@type = 'SFVec2f') or (@type = 'SFVec2d') or ($tupleSize = 2)">
                 <xsl:text>None,value2=None</xsl:text>
                 <xsl:text>):</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 3)">
+            <xsl:when test="(@type = 'SFVec3f') or (@type = 'SFVec3d') or (@type = 'SFColor') or ($tupleSize = 3)">
                 <xsl:text>None,value2=None,value3=None</xsl:text>
                 <xsl:text>):</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 4)">
+            <xsl:when test="(@type = 'SFVec4f') or (@type = 'SFVec4d') or (@type = 'SFColorRGBA') or (@type = 'SFRotation') or (@type = 'SFQuaternion') or ($tupleSize = 4)">
                 <xsl:text>None,value2=None,value3=None,value4=None</xsl:text>
                 <xsl:text>):</xsl:text>
             </xsl:when>
@@ -2373,42 +2478,268 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 </xsl:if>
             </xsl:otherwise>
         </xsl:choose>
+
+        <!-- convenience debug statement for testing x3d.py -->
+        <xsl:text>
+        # print('*** </xsl:text><xsl:value-of select="$fieldTypeName"/><xsl:text> __init__ value1=' + str(value1),</xsl:text>
+        <xsl:choose>
+            <xsl:when test="(@type = 'SFVec2f') or (@type = 'SFVec2d') or ($tupleSize = 2)">
+                <xsl:text> 'value2=' + str(value2),</xsl:text>
+            </xsl:when>
+            <xsl:when test="(@type = 'SFVec3f') or (@type = 'SFVec3d') or (@type = 'SFColor') or ($tupleSize = 3)">
+                <xsl:text> 'value2=' + str(value2), 'value3=' + str(value3),</xsl:text>
+            </xsl:when>
+            <xsl:when test="(@type = 'SFVec4f') or (@type = 'SFVec4d') or (@type = 'SFColorRGBA') or (@type = 'SFRotation') or (@type = 'SFQuaternion') or ($tupleSize = 4)">
+                <xsl:text> 'value2=' + str(value2), 'value3=' + str(value3), 'value4=' + str(value4),</xsl:text>
+            </xsl:when>
+        </xsl:choose>
+        <xsl:text> 'type=' + str(type(value1))) # debug</xsl:text>
+        
         <!-- watch out for initializing with [] -->
         <!-- https://stackoverflow.com/questions/9526465/best-practice-for-setting-the-default-value-of-a-parameter-thats-supposed-to-be -->
         <!--
         -->
-        <xsl:if test="($defaultValue = '[]')">
+        <xsl:if test="(@type = 'SFBool') or (@type = 'MFBool')">
             <xsl:text>
-        if value is None:
-            value = self.DEFAULT_VALUE()</xsl:text>
+        value  = fixBoolean(value1)
+        if not isinstance(value,list):
+            value = [value]</xsl:text>
         </xsl:if>
-        <xsl:text>
-        # print('*** </xsl:text><xsl:value-of select="$fieldTypeName"/><xsl:text> __init__ value=' + str(value), 'type=' + str(type(value))) # debug</xsl:text>
+        <xsl:if test="(@type = 'SFInt32') or (@type = 'SFDouble') or (@type = 'SFFloat') or (@type = 'SFTime')">
+            <xsl:text>
+        if value1 is None:
+            value1 = self.DEFAULT_VALUE()</xsl:text>
+            <xsl:if test="not(@type = 'SFInt32')">
+                <!-- python integers cannot hold nan; nan is float type -->
+                <xsl:text>
+        if isinstance(value1,float) and math.isnan(value1):
+            raise X3DValueError("</xsl:text>
+            <xsl:value-of select="@type"/>
+            <xsl:text> value1=" + str(value1) + ", found illegal Not A Number (math.nan)")
+        value = value1</xsl:text>
+            </xsl:if>
+        </xsl:if>
+        <xsl:if test="(@type = 'SFString') or (@type = 'SFNode') or (@type = 'MFNode') or contains(@type,'Matrix')">
+            <xsl:text>
+        if value1 is None:
+            value1 = self.DEFAULT_VALUE()
+        value = value1</xsl:text>
+        </xsl:if>
+        <xsl:if test="(@type = 'SFImage')">
+            <xsl:text disable-output-escaping="yes"><![CDATA[
+        if isinstance(value1, list) and (len(value1) < 3):
+            raise X3DValueError("SFImage value " + value1 + " list length is shorter than 3")
+        # TODO check that values are OK in SFImage list (can be a hodgepodge of integer and hexadecimal values)
+        value = value1]]></xsl:text>
+        </xsl:if>
+            
         <xsl:choose>
-            <xsl:when test="ends-with(@type,'SFInt32')">
+            <xsl:when test="(@type = 'SFInt32')">
                 <xsl:text>
-        if isinstance(value,str):
-            value = int(value)</xsl:text>
+        if isinstance(value1,SFInt32):
+            value1 = value1.value
+        try:
+            int(value1) # attempt conversion
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal integer value, value1=" + value1) # pylint:disable=raise-missing-from
+        if value1 is not None:
+            value = int(value1) # possibly converting str
+        else:
+            value = None</xsl:text>
             </xsl:when>
-            <xsl:when test="contains(@type,'SFDouble') or contains(@type,'SFFloat') or contains(@type,'SFColor') or contains(@type,'SFRotation') or contains(@type,'SFVec')">
+            <xsl:when test="(@type = 'SFDouble') or (@type = 'SFFloat') or (@type = 'SFTime')">
                 <xsl:text>
-        if isinstance(value,str):
-            value = float(value)</xsl:text>
+        if isinstance(value1,(SFDouble,SFFloat,SFTime)):
+            value1 = value1.value
+        try:
+            float(value1) # attempt conversion
+            if isinstance(value1,float) and math.isnan(value1):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value1=" + str(value1) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value1=" + value1) # pylint:disable=raise-missing-from
+        if value1 is not None:
+            value1 = float(value1) # possibly converting int or str
+        if value1 is None:
+            self.__value = self.DEFAULT_VALUE()
+            return
+        if value1 is not None:
+            value = float(value1)
+        else:
+            value = None</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 2)">
-                <xsl:text>
+            <xsl:when test="(@type = 'SFVec2f') or (@type = 'SFVec2d') or ($tupleSize = 2)">
+                    <xsl:text>
+        if value1 is None and (value2 is None):
+            self.__value = self.DEFAULT_VALUE()
+            return
+        if isinstance(value1,(SFVec2f, SFVec2d)):
+            temp = value1.value
+            value1 = float(temp[0]) # possibly converting int or str
+            value2 = float(temp[1])
+        elif isinstance(value1, (list,tuple)):
+            if (len(value1) == 2):
+                temp = value1
+                value1 = float(temp[0]) # possibly converting int or str
+                value2 = float(temp[1])
+            else:
+                raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal </xsl:text><xsl:value-of select="@type"/><xsl:text> value with incorrect length=" + len(value1) + ", value1=" + value1)
+        try:
+            float(value1) # attempt conversion
+            if math.isnan(value1):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value1=" + str(value1) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value1=" + value1) # pylint:disable=raise-missing-from
+        if value1 is not None:
+            value1 = float(value1) # possibly converting int or str
+        try:
+            float(value2) # attempt conversion
+            if math.isnan(value2):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value2=" + str(value2) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value2=" + value2) # pylint:disable=raise-missing-from
         if value2 is not None:
-            value = (float(value),float(value2))</xsl:text>
+            value2 = float(value2) # possibly converting int or str
+        if value1 is not None and value2 is not None:
+            value = (float(value1),float(value2))
+        else:
+            value = None</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 3)">
+            <xsl:when test="(@type = 'SFVec3f') or (@type = 'SFVec3d') or (@type = 'SFColor') or ($tupleSize = 3)">
+                    <xsl:text>
+        if value1 is None and (value2 is None) and (value3 is None):
+            self.__value = self.DEFAULT_VALUE()
+            return
+        if isinstance(value1,(SFVec3f, SFVec3d, SFColor)):
+            temp = value1.value
+            value1 = float(temp[0]) # possibly converting int or str
+            value2 = float(temp[1])
+            value3 = float(temp[2])
+        elif isinstance(value1, (list,tuple)):
+            if (len(value1) == 3):
+                temp = value1
+                value1 = float(temp[0]) # possibly converting int or str
+                value2 = float(temp[1])
+                value3 = float(temp[2])
+            else:
+                raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal </xsl:text><xsl:value-of select="@type"/><xsl:text> value with incorrect length=" + len(value1) + ", value1=" + value1)</xsl:text>
                 <xsl:text>
-        if value2 is not None and value3 is not None:
-            value = (float(value),float(value2),float(value3))</xsl:text>
+        try:
+            float(value1) # attempt conversion
+            if math.isnan(value1):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value1=" + str(value1) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value1=" + value1) # pylint:disable=raise-missing-from
+        if value1 is not None:
+            value1 = float(value1) # possibly converting int or str
+        try:
+            float(value2) # attempt conversion
+            if math.isnan(value2):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value2=" + str(value2) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value2=" + value2) # pylint:disable=raise-missing-from
+        if value2 is not None:
+            value2 = float(value2) # possibly converting int or str
+        try:
+            float(value3) # attempt conversion
+            if math.isnan(value3):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value3=" + str(value3) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value3=" + value3) # pylint:disable=raise-missing-from
+        if value3 is not None:
+            value3 = float(value3) # possibly converting int or str
+        if value1 is not None and value2 is not None and value3 is not None:
+            value = (float(value1),float(value2),float(value3))
+        else:
+            value = None</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 4)">
+            <xsl:when test="(@type = 'SFVec4f') or (@type = 'SFVec4d') or (@type = 'SFColorRGBA') or (@type = 'SFRotation') or (@type = 'SFQuaternion') or ($tupleSize = 4)">
+                    <xsl:text>
+        if value1 is None and (value2 is None) and (value3 is None) and (value4 is None):
+            self.__value = self.DEFAULT_VALUE()
+            return
+        if isinstance(value1,(SFVec4f,SFVec4d,SFColorRGBA,SFRotation,SFQuaternion)):
+            temp = value1.value
+            value1 = float(temp[0]) # possibly converting int or str
+            value2 = float(temp[1])
+            value3 = float(temp[2])
+            value4 = float(temp[3])
+        elif isinstance(value1, (list,tuple)):
+            if (len(value1) == 4):
+                temp = value1
+                value1 = float(temp[0]) # possibly converting int or str
+                value2 = float(temp[1])
+                value3 = float(temp[2])
+                value4 = float(temp[3])
+            else:
+                raise X3DValueError("</xsl:text>
+                    <xsl:value-of select="@type"/>
+                    <xsl:text> illegal tuple with incorrect length=" + len(value1) + ", value1=" + value1)</xsl:text>
                 <xsl:text>
-        if value2 is not None and value3 is not None and value4 is not None:
-            value = (float(value),float(value2),float(value3),float(value4))</xsl:text>
+        try:
+            float(value1) # attempt conversion
+            if math.isnan(value1):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value1=" + str(value1) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value1=" + value1) # pylint:disable=raise-missing-from
+        if value1 is not None:
+            value1 = float(value1) # possibly converting int or str
+        try:
+            float(value2) # attempt conversion
+            if math.isnan(value2):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value2=" + str(value2) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value2=" + value2) # pylint:disable=raise-missing-from
+        if value2 is not None:
+            value2 = float(value2) # possibly converting int or str
+        try:
+            float(value3) # attempt conversion
+            if math.isnan(value3):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value3=" + str(value3) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value3=" + value3) # pylint:disable=raise-missing-from
+        if value3 is not None:
+            value3 = float(value3) # possibly converting int or str
+        try:
+            float(value4) # attempt conversion
+            if math.isnan(value4):
+                raise X3DValueError("</xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text> value4=" + str(value4) + ", found illegal Not A Number (math.nan)")
+        except ValueError:
+            raise X3DValueError("</xsl:text><xsl:value-of select="@type"/><xsl:text> illegal float value, value4=" + value4) # pylint:disable=raise-missing-from
+        if value4 is not None:
+            value4 = float(value4) # possibly converting int or str
+        if value1 is not None and value2 is not None and value3 is not None and value4 is not None:
+            value = (float(value1),float(value2),float(value3),float(value4))
+        else:
+            value = None</xsl:text>
+            </xsl:when>
+            <xsl:when test="($defaultValue = '[]') or starts-with(@type, 'MF')">
+            <xsl:text>
+        if value1 is None:
+            self.__value = self.DEFAULT_VALUE()
+            return
+        value = value1
+        if not isinstance(value,list):
+            value = [value]</xsl:text>
             </xsl:when>
         </xsl:choose>
         <xsl:text>
@@ -2416,65 +2747,105 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <!-- directly set value -->
         <!-- goal: use setter to set value so that any utility conversions and validation checks occur -->
         <!-- python property pattern: first entry is a getter -->
+        <xsl:if test="starts-with($fieldTypeName, 'MF')">
+            <xsl:text>
+        self.index = len(value) # iterator support</xsl:text>
+        </xsl:if>
+        <xsl:text>
+        super().__init__(self.value) # initialize parent abstract class now that value is correctly initialized</xsl:text>
+        
+        <xsl:if test="starts-with($fieldTypeName, 'MF')">
+        <xsl:text>
+    # iterator - - - - - - - - - -
+    # https://docs.python.org/3/tutorial/classes.html#iterators
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.index == 0:
+            raise StopIteration
+        self.index = self.index - 1
+        return self.value[self.index]</xsl:text>
+        </xsl:if>
         <xsl:text>
     @property # getter - - - - - - - - - -
     def value(self):
-        """ Provide typed value of this field instance. """
-        return self.__value
-    @value.setter
-    def value(self, value</xsl:text>
+        """ Provide typed value of this field instance. """</xsl:text>
         <xsl:choose>
-            <xsl:when test="($tupleSize = 2)">
+            <xsl:when test="(@type = 'SFBool')">
+                <xsl:text disable-output-escaping="yes"><![CDATA[
+        if not isinstance(self.__value, bool):
+            self.__value = (len(str(self.__value)) > 0)]]></xsl:text>
+            </xsl:when>
+            <xsl:when test="not(@type = 'SFString')">
+                <xsl:text>
+        if isinstance(self.value, str):
+            self.value = </xsl:text>
+                <xsl:value-of select="@type"/>
+                <xsl:text>(self.value).value # create new instance based on string, dereference</xsl:text>
+            </xsl:when>
+        </xsl:choose>
+        <xsl:text>
+        return self.value
+    @value.setter
+    def value(self, value1=None</xsl:text>
+        <xsl:choose>
+            <xsl:when test="starts-with(@type,'MF')">
+                <!-- single parameter only -->
+            </xsl:when>
+            <xsl:when test="(@type = 'SFVec2f') or (@type = 'SFVec2d')">
                 <xsl:text>,value2=None</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 3)">
+            <xsl:when test="(@type = 'SFVec3f') or (@type = 'SFVec3d') or (@type = 'SFColor')">
                 <xsl:text>,value2=None,value3=None</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 4)">
+            <xsl:when test="(@type = 'SFVec4f') or (@type = 'SFVec4d') or (@type = 'SFColorRGBA') or (@type = 'SFRotation') or (@type = 'SFQuaternion')">
                 <xsl:text>,value2=None,value3=None,value4=None</xsl:text>
             </xsl:when>
         </xsl:choose>
-        <xsl:text>):</xsl:text>
+        <xsl:text>): ### here @type=</xsl:text><xsl:value-of select="@type"/><xsl:text> $fieldTypeName=</xsl:text><xsl:value-of select="$fieldTypeName"/>
         <xsl:text>
         """ The value setter only allows correctly typed and sized values. """</xsl:text>
         <!-- utility conversions -->
         <xsl:choose>
-            <xsl:when test="($fieldTypeName = 'SFBool') or ($fieldTypeName = 'MFBool')">
-                <xsl:text>
-        value = fixBoolean(value, default=</xsl:text><xsl:value-of select="$fieldTypeName"/><xsl:text>.DEFAULT_VALUE())</xsl:text>
-                <xsl:if test="($fieldTypeName = 'MFBool')">
+            <xsl:when test="($fieldTypeName = 'SFBool')">
+                <xsl:text disable-output-escaping="yes"><![CDATA[
+        if isinstance(value1, (list,tuple)):
+            value1 = (len(value1) > 0)
+        value1 = fixBoolean(value1, default=]]></xsl:text><xsl:value-of select="$fieldTypeName"/><xsl:text>.DEFAULT_VALUE())</xsl:text>
+            </xsl:when>
+            <xsl:when test="($fieldTypeName = 'MFBool')">
                     <xsl:text>
-        if not isinstance(value,list):
-            _newValue = [ value ]
+        value1 = fixBoolean(value1, default=</xsl:text><xsl:value-of select="$fieldTypeName"/><xsl:text>.DEFAULT_VALUE())
+        if not isinstance(value1,list):
+            _newValue = [ value1 ]
         else:
             _newValue = [] # pylint: disable=dangerous-default-value
-            for each in value:
+            for each in value1:
                 _newValue.append(SFBool(each).value)
         value = _newValue</xsl:text>
-                </xsl:if>
             </xsl:when>
-            <xsl:when test="($tupleSize = 2)">
+            <xsl:when test="(@type = 'SFVec2f') or (@type = 'SFVec2d')">
                 <xsl:text>
-        if value2 is not None:
-            value = (float(value),float(value2))</xsl:text>
+        if value1 is not None and value2 is not None:
+            value = (float(value1),float(value2))</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 3)">
+            <xsl:when test="(@type = 'SFVec3f') or (@type = 'SFVec3d') or (@type = 'SFColor')">
                 <xsl:text>
-        if value2 is not None and value3 is not None:
-            value = (float(value),float(value2),float(value3))</xsl:text>
+        if value1 is not None and value2 is not None and value3 is not None:
+            value = (float(value1),float(value2),float(value3))</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 4)">
+            <xsl:when test="(@type = 'SFVec4f') or (@type = 'SFVec4d') or (@type = 'SFColorRGBA') or (@type = 'SFRotation') or (@type = 'SFQuaternion')">
                 <xsl:text>
-        if value2 is not None and value3 is not None and value4 is not None:
-            value = (float(value),float(value2),float(value3),float(value4))</xsl:text>
+        if value1 is not None and value2 is not None and value3 is not None and value4 is not None:
+            value = (float(value1),float(value2),float(value3),float(value4))</xsl:text>
             </xsl:when>
         </xsl:choose>
         <xsl:text>
-        if isinstance(value,SF</xsl:text>
+        if isinstance(value1,SF</xsl:text>
                 <xsl:value-of select="substring($fieldTypeName,3)"/>
                 <xsl:text>):
-            value = value.value # dereference
-        elif value is None:
+            value1 = value1.value # dereference
+        elif value1 is None:
             value = </xsl:text><xsl:value-of select="$fieldTypeName"/><xsl:text>.DEFAULT_VALUE()
             # if _DEBUG: print('...DEBUG... set value to </xsl:text>
                         <xsl:value-of select="@type"/>
@@ -2484,38 +2855,38 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <!-- tuple-ize list https://stackoverflow.com/questions/48745275/convert-list-of-string-to-list-of-tuples -->
         <!-- https://docs.python.org/3/tutorial/controlflow.html?highlight=break%20continue#break-and-continue-statements-and-else-clauses-on-loops -->
         <xsl:choose>
-            <xsl:when test="($tupleSize = 2)">
+            <xsl:when test="(@type = 'SFVec2f') or (@type = 'SFVec2d')">
                 <xsl:text>
-        elif isinstance(value, list):
-            for each in value: # check that contained elements are not tuples or lists
+        elif isinstance(value1, list):
+            for each in value1: # check that contained elements are not tuples or lists
                 if isinstance(each, tuple):
                     break
-            if len(value) == 2:
-                value = (value[0],value[1])
+            if len(value1) == 2:
+                value = (value1[0],value1[1])
             else: # no tuples found, create 2-tuples
-                value = [(x, y) for x, y, in value]</xsl:text>
+                value = [(x, y) for x, y, in value1] # pylint: disable=unnecessary-comprehension</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 3)">
+            <xsl:when test="(@type = 'SFVec3f') or (@type = 'SFVec3d') or (@type = 'SFColor')">
                 <xsl:text>
-        elif isinstance(value, list):
-            for each in value: # check that contained elements are not tuples or lists
+        elif isinstance(value1, list):
+            for each in value1: # check that contained elements are not tuples or lists
                 if isinstance(each, tuple):
                     break
-            if len(value) == 3:
-                value = (value[0],value[1],value[2])
+            if len(value1) == 3:
+                value = (value1[0],value1[1],value1[2])
             else: # no tuples found, create 3-tuples
-                value = [(x, y, z) for x, y, z in value]</xsl:text>
+                value = [(x, y, z) for x, y, z in value1] # pylint: disable=unnecessary-comprehension</xsl:text>
             </xsl:when>
-            <xsl:when test="($tupleSize = 4)">
+            <xsl:when test="(@type = 'SFVec4f') or (@type = 'SFVec4d') or (@type = 'SFColorRGBA') or (@type = 'SFRotation') or (@type = 'SFQuaternion')">
                 <xsl:text>
-        elif isinstance(value, list):
-            for each in value: # check that contained elements are not tuples or lists
+        elif isinstance(value1, list):
+            for each in value1: # check that contained elements are not tuples or lists
                 if isinstance(each, tuple):
                     break
-            if len(value) == 4:
-                value = (value[0],value[1],value[2],value[3])
+            if len(value1) == 4:
+                value = (value1[0],value1[1],value1[2],value1[3])
             else: # no tuples found, create 4-tuples
-                value = [(x, y, z, w) for x, y, z, w in value]</xsl:text>
+                value = [(x, y, z, w) for x, y, z, w in value1] # pylint: disable=unnecessary-comprehension</xsl:text>
             </xsl:when>
         </xsl:choose>
         <!-- add type-aware valid-value checks -->
@@ -2523,45 +2894,45 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             <xsl:when test="starts-with($fieldTypeName, 'SF')">
                 <!-- downcast singleton to SF type -->
                 <xsl:text>
-        elif isinstance(value, MF</xsl:text><!-- MF corresponding to this SF type -->
+        elif isinstance(value1, MF</xsl:text><!-- MF corresponding to this SF type -->
                 <xsl:value-of select="substring($fieldTypeName,3)"/>
-                <xsl:text>) and isinstance(value.value, list) and len(value.value) == 1:
-            if len(str(value)) > 100:
+                <xsl:text>) and isinstance(value1, list) and len(value1) == 1:
+            if len(str(value1)) > 100:
                 ellipsis = ' ...'
             else:
                 ellipsis = ''
-            print("downcasting by dereferencing simple-list value=" + str(value)[:100] + ellipsis + ", type=" + str(type(value)) + " as " + str(value.value[0])) # pylint: disable=used-before-assignment
-            value = </xsl:text>
-                <xsl:text>value.value[0] # dereference
-        elif isinstance(value, list) and len(value) == 1:
-            value = </xsl:text>
-                <xsl:text>value[0] # dereference</xsl:text>
+            print("downcasting by dereferencing simple-list value=" + str(value1)[:100] + ellipsis + ", type=" + str(type(value1)) + " as " + str(value1.value[0])) # pylint: disable=used-before-assignment
+            value1 = </xsl:text>
+                <xsl:text>value1.value[0] # dereference
+        elif isinstance(value1, list) and len(value) == 1:
+            value1 = </xsl:text>
+                <xsl:text>value1[0] # dereference</xsl:text>
                 <xsl:choose>
                         <xsl:when test="($fieldTypeName = 'SFInt32')">
                             <xsl:text>
         # https://stackoverflow.com/questions/354038/how-do-i-check-if-a-string-is-a-number-float
-        if isinstance(value, str):
+        if isinstance(value1, str):
             try:
-                int(value) # this statement checks but does not set value, may throw exception
-                print('*** string value provided, value=' + str(value) + ', int(value)=' + str(int(value)), flush=True)
-                value = int(value)
+                int(value1)
+                value = int(value1)
             except ValueError as error:
+                print(error)
                 # https://stackoverflow.com/questions/66995878/consider-explicitly-re-raising-using-the-from-keyword-pylint-suggestion
-                raise X3DTypeError('</xsl:text>
+                raise X3DValueError('</xsl:text>
                             <xsl:value-of select="$fieldTypeName"/>
                             <xsl:text> encountered string with illegal value=' + str(value)) from error</xsl:text>
                         </xsl:when>
                         <xsl:when test="not(contains($fieldTypeName, 'Bool')) and not(contains($fieldTypeName, 'String')) and not(contains($fieldTypeName, 'Node'))">
                             <xsl:text>
         # https://stackoverflow.com/questions/354038/how-do-i-check-if-a-string-is-a-number-float
-        if isinstance(value, str):
+        if isinstance(value1, str):
             try:
-                float(value) # this statement checks but does not set value, may throw exception
-                print('*** string value provided, value=' + str(value) + ', float(value)=' + str(float(value)), flush=True)
-                value = float(value)
+                float(value1) # this statement checks but does not set value, may raise exception
+                value = float(value1)
             except ValueError as error:
+                print(error)
                 # https://stackoverflow.com/questions/66995878/consider-explicitly-re-raising-using-the-from-keyword-pylint-suggestion
-                raise X3DTypeError('</xsl:text>
+                raise X3DValueError('</xsl:text>
                             <xsl:value-of select="$fieldTypeName"/>
                             <xsl:text> encountered string with illegal value=' + str(value)) from error</xsl:text>
                         </xsl:when>
@@ -2569,7 +2940,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             </xsl:when>
             <xsl:when test="starts-with($fieldTypeName, 'MF')">
                 <xsl:text>
-    ###     elif not isinstance(value, list) and isValidSF</xsl:text><!-- SF corresponding to this MF type -->
+    ###     elif not isinstance(value1, list) and isValidSF</xsl:text><!-- SF corresponding to this MF type -->
                 <xsl:value-of select="substring($fieldTypeName,3)"/>
                 <!-- upcast to MF type -->
                 <xsl:text>(value):
@@ -2581,37 +2952,34 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:text>(value))</xsl:text>
                 <xsl:if test="starts-with($fieldTypeName, 'MF')">
                     <xsl:text>
-        elif isinstance(value, list):
+        elif isinstance(value1, list):
             if not value is None and not (isinstance(value,list) and len(value) == 0):
                 _newValue = [] # pylint: disable=dangerous-default-value
-                for each in value:
+                for each in value1:
                     _newValue.append(SF</xsl:text>
                     <xsl:value-of select="substring($fieldTypeName,3)"/>
                     <xsl:text>(each).value)
                 # if _DEBUG: print('...DEBUG... assign list, value=' + str(value), ', type=' + str(type(value)), ', _newValue=' + str(_newValue),flush=True)
                 value = _newValue
-        elif isinstance(value, str):
-            value = [ </xsl:text>
+        elif isinstance(value1, str):
+            raise X3DTypeError("Type not known: </xsl:text>
                 <xsl:value-of select="$pythonBaseType"/>
-                <xsl:text>(value) ]</xsl:text>
-                <xsl:if test="($pythonBaseType = 'pythonBaseTypeUnknown')">
-                <xsl:text> # intentionally erroneous # python: disable=undefined-variable</xsl:text>
-                </xsl:if>
+                <xsl:text>")</xsl:text>
                 </xsl:if>
             </xsl:when>
         </xsl:choose>
-        <!-- ch ck value restrictions -->
+        <!-- check value restrictions -->
         <xsl:choose>
             <xsl:when test="contains($fieldTypeName, 'Color')">
                 <xsl:text>
         assertZeroToOne(</xsl:text>
                 <xsl:value-of select="$fieldTypeName"/>
-                <xsl:text>,value)</xsl:text>
+                <xsl:text>,value1)</xsl:text>
             </xsl:when>
         </xsl:choose>
         <!-- ready to save -->
         <xsl:text>
-        self.__value = value</xsl:text>
+        self.__value = value1</xsl:text>
         
         <xsl:choose>
             <!-- string output support -->
@@ -2628,14 +2996,14 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         </xsl:choose>
         <!-- additional methods follow -->
         <xsl:choose>
-            <xsl:when test="starts-with($fieldTypeName, 'SF')">
+            <xsl:when test="($fieldTypeName = 'SFBool') or ($fieldTypeName = 'SFInt32') or ($fieldTypeName = 'SFFloat') or ($fieldTypeName = 'SFDouble') or ($fieldTypeName = 'SFTime')">
                 <xsl:text>
     def __bool__(self):
-        if not isinstance(self.__value,list):
+        if isinstance(self.__value,list):
             print('*** x3d.py internal error, </xsl:text>
                 <xsl:value-of select="$fieldTypeName"/>
-        <xsl:text> self.__value type=' + str(type(self.__value)) + ' is not a list')
-        return len(self.__value) > 0</xsl:text>
+        <xsl:text> self.__value type=' + str(type(self.__value)) + ' is unexepectedly a list')
+        return len(str(self.__value)) > 0</xsl:text>
             </xsl:when>
             <xsl:when test="starts-with($fieldTypeName, 'MF')">
                 <xsl:text>
@@ -2694,8 +3062,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         if not isinstance(self.__value,list):
             print('*** x3d.py internal error, </xsl:text>
                 <xsl:value-of select="$fieldTypeName"/>
-        <xsl:text> self.__value type=' + str(type(self.__value)) + ' is not a list', flush=True)
-        return len(self.__value) > 0
+        <xsl:text> self.__value=' + str(self.__value) + ' type=' + str(type(self.__value)) + ' is unexepectedly not a list', flush=True)
+        return len(str(self.__value)) > 0
     def __len__(self):
         return len(self.__value)</xsl:text>
             </xsl:when>
@@ -2757,8 +3125,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         </xsl:choose>
         
         <xsl:text>
-    def VRML(self):
-        """ Provide VRML value for this field type. """
+    def VRML(self, indentLevel=0, VRML97=True): # pylint: disable=unused-argument
+        """ Provide VRML value for this field type, if VRML97=False then produce ClassicVRML value (which is typically the same). """
         </xsl:text>
         <xsl:choose>
             <!-- TODO covered ?? -->
@@ -2794,7 +3162,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             </xsl:when>
             <xsl:when test="($fieldTypeName = 'SFNode')">
                 <xsl:text>if not self.__value is None:
-            return self.__value.VRML()
+            return self.__value.VRML(indentLevel=indentLevel+1, VRML97=VRML97)
         return None</xsl:text>
             </xsl:when>
             <xsl:when test="($fieldTypeName = 'MFNode')">
@@ -2802,7 +3170,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         if self.__value: # walk each child in list, if any (avoid empty list recursion)
             for each in self.__value:
                 if not self.__value is None:
-                    result += each.VRML() # has line break '\n' at end, which is OK
+                    result += each.VRML(indentLevel=indentLevel+1, VRML97=VRML97) # has line break '\n' at end, which is OK
         result = result.rstrip('\n')
         return result</xsl:text>
             </xsl:when>
@@ -2933,6 +3301,14 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <xsl:value-of select="@name"/>
         <xsl:text>'</xsl:text>
         
+        <xsl:if test="(@name = 'X3DNode')">
+            <xsl:text>
+    @classmethod
+    def FIELD_DECLARATIONS(cls):
+        """ Field declarations are not defined for class _X3DNode """
+        return []</xsl:text>
+        </xsl:if>
+        
         <!-- TODO is there a suggested name or form for documentation url? -->
         <xsl:text>
     @classmethod
@@ -2958,11 +3334,17 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <xsl:text> are performed by implementing node
     def __init__(self, DEF="", USE="", class_="", id_="", style_="", IS=None, metadata=None,</xsl:text>
         <xsl:text>_parentNode=None,_containerField=""):
+        assertValidNMTOKEN(DEF)
         self.DEF = DEF
+        assertValidNMTOKEN(USE)
         self.USE = USE
+        assertValidSFString(class_)
         self.class_ = class_
+        assertValidNMTOKEN(id_)
         self.id_ = id_
+        assertValidSFString(style_)
         self.style_ = style_
+        assertValidSFNode(IS)
         self.IS = IS
         self.metadata = metadata
         # if _DEBUG: print('...DEBUG... in </xsl:text>
@@ -2979,7 +3361,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         assertValidNMTOKEN(DEF,fieldName='DEF')
         self.__DEF = str(DEF)
         if self.__DEF:
-            self.__USE = None # DEF and USE are mutually exclusive
+            self.__USE = SFString.DEFAULT_VALUE() # DEF and USE are mutually exclusive
     @property # getter - - - - - - - - - -
     def USE(self):
         """ Reuse an already DEF-ed node ID, excluding all child nodes and all other attributes. """
@@ -2991,7 +3373,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         assertValidNMTOKEN(USE,'USE')
         self.__USE = str(USE)
         if self.__USE:
-            self.__DEF = None # DEF and USE are mutually exclusive
+            self.__DEF = SFString.DEFAULT_VALUE() # DEF and USE are mutually exclusive
     @property # getter - - - - - - - - - -
     def class_(self):
         """ Space-separated list of classes, reserved for use by Cascading Stylesheets (CSS). Appended underscore to field name to avoid naming collision with Python reserved word. """
@@ -3010,7 +3392,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     def id_(self, id_):
         if  id_ is None:
             id_ = SFString.DEFAULT_VALUE()
-        assertValidSFString(id_)
+        assertValidNMTOKEN(id_)
         self.__id = id_
     @property # getter - - - - - - - - - -
     def style_(self):
@@ -3024,17 +3406,17 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         self.__style_ = style_
     @property # getter - - - - - - - - - -
     def IS(self):
-        """ The IS statement connects node fields defined inside a ProtoBody declaration back to corresponding ProtoInterface fields. """
+        """ The IS statement can hold 'connect' statements for connecting a nodeinside a ProtoBody to a corresponding ProtoInterface field. """
         return self.__IS
     @IS.setter # connect array
-    def IS(self, IS):
-        if  IS is None:
+    def IS(self, newISstatement):
+        """ The IS statement can hold 'connect' statements for connecting a nodeinside a ProtoBody to a corresponding ProtoInterface field. """
+        if newISstatement is None:
             self.__IS = SFNode.DEFAULT_VALUE()
             return
-        assertValidSFNode(IS)
-        if not isinstance(IS, _X3DStatement)  and not isinstance(IS, IS ): # TODO disambiguate IS naming, testing whether instance is member of class
-            # print(flush=True)
-            raise X3DTypeError(str(IS) + ' IS.setter does not have a valid node type object, must be an IS node')
+        assertValidSFNode(newISstatement)
+        if not isinstance(newISstatement, _X3DStatement)  and not isinstance(IS, newISstatement):
+            raise X3DTypeError(str(newISstatement) + ' error: IS.setter does not have a valid node type object, must be an IS statement')
         self.__IS = IS
     @property # getter - - - - - - - - - -
     def metadata(self):
@@ -3056,7 +3438,6 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         self.__metadata = metadata
     def __repl__(self):
         result = self.NAME() + '('
-        # TODO put DEF first, matching canonical form
         if self.FIELD_DECLARATIONS():
             for each in self.FIELD_DECLARATIONS():
                 # if _DEBUG: print(self.NAME() + ' for each in self.FIELD_DECLARATIONS(): each=' + str(each))
@@ -3107,8 +3488,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             return self
         if isinstance(self, bool | int | float):
             return str(self)
-        if 'MFNode' not in str(type(self)): # problematic test
-            return self.__repl__()
+#        if 'MFNode' not in str(type(self)): # problematic test
+#            return self.__repl__()
         return self.__repr__() # not repl (which will recurse) # </xsl:text>
                 <xsl:value-of select="@name"/>
             </xsl:when>
@@ -3350,7 +3731,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     CLASSIC_VRML_HEADER_PREFIX = '#VRML V' # followed by X3D version number
     CLASSIC_VRML_HEADER_SUFFIX = ' utf8'
 
-    # TODO confirm JSON Schema header
+    # TODO include JSON Schema header in JSON documents, once a draft standard is available
     JSON_HEADER = '''{
     "X3D":,
     {
@@ -3472,12 +3853,15 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:text>
     @classmethod
     def FIELD_DECLARATIONS(cls):
-        """ Field declarations provided for class head: name, defaultValue, type, accessType, inheritedFrom """
+        """ Field declarations provided for class head include: name, defaultValue, type, accessType, inheritedFrom """
         return [('children', None, FieldType.MFNode, AccessType.inputOutput, 'head')]
     def __init__(self, class_="", id_="", style_="", children=None):
         super().__init__(class_, id_, style_) # fields for _X3DStatement only
+        assertValidSFString(class_)
         self.class_ = class_
+        assertValidNMTOKEN(id_)
         self.id_ = id_
+        assertValidSFString(style_)
         self.style_ = style_
         self.children = children
     @property # getter - - - - - - - - - -
@@ -3498,7 +3882,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     def id_(self, id_):
         if  id_ is None:
             id_ = SFString.DEFAULT_VALUE()
-        assertValidSFString(id_)
+        assertValidNMTOKEN(id_)
         self.__id = id_
     @property # getter - - - - - - - - - -
     def style_(self):
@@ -3513,13 +3897,13 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     @property # getter - - - - - - - - - -
     def children(self):
         """ The head statement has children consisting of component, unit and meta statements. """
-        return self.__children
+        return self.children
     @children.setter # MFNode
     def children(self, children):
         if  children is None:
             children = MFNode.DEFAULT_VALUE()
         assertValidMFNode(children)
-        self.__children = children</xsl:text>
+        self.children = children</xsl:text>
             </xsl:when>
             <xsl:otherwise>
                 
@@ -3564,7 +3948,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     def FIELD_DECLARATIONS(cls):
         """ Field declarations provided for class </xsl:text>
         <xsl:value-of select="$elementName"/><!-- this object -->
-        <xsl:text>: name, defaultValue, type, accessType, inheritedFrom """
+        <xsl:text> include: name, defaultValue, type, accessType, inheritedFrom """
         return [</xsl:text>
             </xsl:if>
             <!-- avoid duplicate fields problem in X3DUOM, e.g. ParticleSet geometry (TODO fix X3DUOM) -->
@@ -3674,7 +4058,11 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                     <xsl:text>=</xsl:text>
                     <xsl:choose>
                         <!-- avoid pylint (dangerous-default-value) warnings, Pylint W0102: Dangerous default value [] as argument -->
-                        <xsl:when test="(@type='SFNode') or (@type='MFNode')">
+                        <xsl:when test="(@type='SFNode')">
+                            <!-- initialization occurs property getter/setter -->
+                            <xsl:text>None</xsl:text> 
+                        </xsl:when>
+                        <xsl:when test="(@type='MFNode')">
                             <!-- initialization occurs property getter/setter -->
                             <xsl:text>None</xsl:text> 
                         </xsl:when>
@@ -3796,6 +4184,29 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                     <xsl:with-param name="x3dType" select="@type"/>
                 </xsl:call-template>
             </xsl:variable>
+            
+            <!-- ensure values are checked at instantiation, ticket 151.1 https://sourceforge.net/p/x3d/tickets/151 -->
+            <xsl:if test="not($fieldName = 'DEF')      and not($fieldName = 'USE') and
+                          not($fieldName = 'class_')   and
+                          not($fieldName = 'metadata') and not($fieldName = 'IS')">
+                
+                <xsl:text>
+        assertValid</xsl:text>
+                <xsl:choose>
+                    <xsl:when test="($fieldName = 'DEF') or ($fieldName = 'USE') or ($fieldName = 'AS') or ($fieldName = 'name') or 
+                                    ($fieldName = 'id_') or ($fieldName = 'importedDEF') or ($fieldName = 'inlineDEF') or
+                                    ($fieldName = 'nodeField') or ($fieldName = 'protoField') or
+                                    ($fieldName = 'fromNode') or ($fieldName = 'toNode') or ($fieldName = 'fromField') or ($fieldName = 'toField')">
+                        <xsl:text>NMTOKEN</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:value-of select="@type"/>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:text>(</xsl:text>
+                <xsl:value-of select="$fieldName"/>
+                <xsl:text>)</xsl:text>
+            </xsl:if>
             
             <!-- do not redeclare fields included in X3DNode or X3DStatement -->
             <xsl:if test="not($fieldName = 'DEF')      and not($fieldName = 'USE') and
@@ -3973,8 +4384,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         ### try:
         if self is not None and hasattr(self,"_humanoidNode"):
             isValidHAnimDEF(self._humanoidNode, DEF, self.name)
-        ### except Exception: # pylint: disable=broad-exception-caught
-        ###     print("incorrect invocation, throws exception: if self._humanoidNode: 1")
+        ### except Exception as exception:
+        ###     print("incorrect invocation, raises exception: if self._humanoidNode: 1")
         ###     pass</xsl:text>
         </xsl:if>
         -->
@@ -4178,17 +4589,20 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:choose>
                     <xsl:when test="(@type = 'SFNode') or (@type = 'MFNode')">
                         <xsl:text>
+        return self._</xsl:text>
+                        <xsl:value-of select="$fieldName"/>
+                        <!--
+                        <xsl:text>
         try:
             return self._</xsl:text>
                         <xsl:value-of select="$fieldName"/>
-                        <xsl:text>
         # https://docs.python.org/3/library/exceptions.html#BaseExceptionGroup
-        except Exception: # pylint: disable=broad-exception-caught
+        except Exception as exception:
             ### import traceback
             ### traceback.print_exc() # note that many fields are empty, so the current object may not have an existing value for this </xsl:text>
                         <xsl:value-of select="@type"/>
                         <xsl:text> field
-            return None</xsl:text> <!-- ### getter default for type
+            return None</xsl:text> ### getter default for type
                         <xsl:value-of select="@type"/> -->
                     </xsl:when>
                     <xsl:otherwise>
@@ -4248,12 +4662,17 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                         <xsl:text>.DEFAULT_VALUE()))</xsl:text>
                     </xsl:otherwise>
                 </xsl:choose>
+                <xsl:if test="($correctedType = 'MFNode')">
+                    <xsl:text>
+        if isinstance(</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>,SFNode):
+            </xsl:text><xsl:value-of select="$fieldName"/><xsl:text> = MFNode(</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>) # SFNode promotion to MFNode</xsl:text>
+                </xsl:if>
                 <xsl:variable name="parentElementName" select="../../@name"/><!-- if present -->
                 <xsl:choose>
                     <!-- first is MFNode list for field/fieldValue -->
                     <xsl:when test="($fieldName = 'field') or ($fieldName = 'fieldValue')">
                         <xsl:text>
-        # TODO type-aware checks for </xsl:text>
+        # perform type-aware checks for </xsl:text>
                         <xsl:value-of select="$fieldName"/>
                         <!-- trace 
                         <xsl:text> parentElementName=</xsl:text><xsl:value-of select="$parentElementName"/> -->
@@ -4317,8 +4736,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             if not self.USE:
                 self._findHumanoidAncestor() # if still needed
                 isValidHAnimDEF(self._humanoidNode, self.DEF, name)
-        ### except Exception: # pylint: disable=broad-exception-caught
-        ###     print("incorrect invocation, throws exception: if self._humanoidNode: 2")
+        ### except Exception as exception:
+        ###     print("incorrect invocation, raise exception: if self._humanoidNode: 2")
         ###     import traceback
         ###     traceback.print_exc()
         ###     pass</xsl:text>
@@ -4381,7 +4800,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                     <xsl:when test="(@type = 'MFNode')">
                         <xsl:if test="not(local-name() = 'Statement') and not($elementName = 'ProtoInstance')">
                             <xsl:text>
-        if self is not None and </xsl:text><xsl:value-of select="$fieldName"/><xsl:text> is not None and len(</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>) > 0:</xsl:text>
+        if self is not None and </xsl:text><xsl:value-of select="$fieldName"/><xsl:text> is not None and isinstance(</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>,MFNode) and len(</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>) > 0:</xsl:text>
                             <xsl:if test="starts-with($elementName,'HAnim')">
                                 <xsl:text>
             ### print("[debug def] </xsl:text>
@@ -4437,7 +4856,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 ###     DEFvalue = ""
                 ###     if self.DEF:
                 ###         DEFvalue = " DEF='" + self.DEF + "'"
-                ### except Exception: # pylint: disable=broad-exception-caught
+                ### except Exception as exception:
                 ###     DEFvalue = ""
                 ### print("[debug] initialize </xsl:text>
                             <xsl:value-of select="$elementName"/>
@@ -4455,12 +4874,25 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:text> = </xsl:text>
                 <xsl:value-of select="$fieldName"/>
             </xsl:if>
+            
+            <!-- For MFNode fiels, also provide an append method
+            <xsl:if test="(@type = 'MFNode')">
+                <xsl:text>
+    # utility method for MFNode handling
+    def append</xsl:text>
+                < ! - - simple append() method is for children, otherwise insert field name
+                <xsl:if test="not($fieldName = 'children')">
+                </xsl:if> - - >
+                <xsl:value-of select="upper-case(substring($fieldName,1,1))"/>
+                <xsl:value-of select="           substring($fieldName,2)"/>
+    <xsl:text>(self, additionalNodes):
+        """append additional node(s) to the current '</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>' field """
+        self.</xsl:text><xsl:value-of select="$fieldName"/><xsl:text>.append(additionalNodes)</xsl:text>
+            </xsl:if> -->
         
         </xsl:for-each>
             </xsl:otherwise>
         </xsl:choose>
-        
-        <!-- Additional Utility Functions -->
         
         <xsl:if test="($elementName='LoadSensor')">
             <xsl:text>
@@ -4482,16 +4914,19 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
     @property # getter - - - - - - - - - -
     def children(self):
         """ Nodes and statements can contain comments, even if no children field is defined in X3DUOM """
-        return self.__children
+        return self.children
     @children.setter # MFNode
     def children(self, newComment):
-        if newComment and not isinstance(newComment,Comment):
-            # TODO check both singleton and list
-            raise X3DTypeError ("</xsl:text><xsl:value-of select="$elementName"/><xsl:text> children field received class " + str(type(newComment)) + " but only Comment class is allowed.")
         if  newComment is None:
-            self.__children = MFNode.DEFAULT_VALUE()
+            # ignore empty comments
             return
-        self.__children.append(newComment)</xsl:text>
+        # TODO confirm that both singleton string and list of strings can create Comment
+        if isinstance(newComment, (str, list)):
+            self.children.append(Comment(newComment))
+            return
+        if newComment and not isinstance(newComment,Comment):
+            raise X3DTypeError ("</xsl:text><xsl:value-of select="$elementName"/><xsl:text> children field received class " + str(type(newComment)) + " but only Comment class is allowed.")
+        self.children.append(newComment)</xsl:text>
         </xsl:if>
         
         <!-- hasChild() function -->
@@ -4601,16 +5036,28 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <!-- XML() functions -->
         <xsl:text>
     # output function - - - - - - - - - -
-    def XML(self, indentLevel=0, syntax="XML"):
+    def XML(self, indentLevel=0, syntax="XML", x3dVersion=X3D_VERSION_4_1): # pylint: disable=unused-argument
         """ Provide Canonical X3D output serialization for this field using XML encoding (usable for .x3d file suffix). """
         result = ''
         indent = '  ' * indentLevel</xsl:text>
+        <xsl:if test="($elementName = 'Text')">
+            <!-- Text node @string field is type MFString and each individual SFString needs to be escaped -->
+<xsl:text>
+        oldStringField = MFString(self.string)
+        print("*** oldStringField=" + str(oldStringField) + ", type(oldStringField.value)=" + str(type(oldStringField.value)))
+        newStringField = ""
+        for each in oldStringField.value:
+            print("*** each=" + each + ", escapeOutputTextString(each)=" + escapeOutputTextString(each))
+            newStringField += escapeOutputTextString(each) + " "
+        newStringField.rstrip()
+        print("*** self.string=" + str(self.string) + "type(self.string)=" + str(type(self.string)) + ", oldStringField=" + str(oldStringField) + "type(oldStringField)=" + str(type(oldStringField)) + ", newStringField=" + newStringField)</xsl:text>
+        </xsl:if>
         <xsl:choose>
             <xsl:when test="($elementName = 'X3D')">
         <xsl:text>
         # if _DEBUG: result += indent + '# invoked class function </xsl:text>
             <xsl:value-of select="$elementName"/>
-            <xsl:text disable-output-escaping="yes"><![CDATA[.XML(indentLevel=' + str(indentLevel) + '), indent="' + indent + '"' + '\n'
+            <xsl:text disable-output-escaping="yes"><![CDATA[.XML(indentLevel=' + str(indentLevel) + '), indent="' + indent + '"' + x3dVersion=' + str(self.version) + '), '\n'
         result += indent + self.XML_HEADER + '\n'
         if self.version == '3.0':
             result += indent + self.XML_DOCTYPE_X3D_3_0 + '\n'
@@ -4639,9 +5086,9 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             result += self.X3D_XML_SCHEMA_ATTRIBUTES_4_1
         result += '>' + '\n' # finish open tag
         if self.head and self.head.hasChild():
-            result += str(self.head.XML(indentLevel=indentLevel+1, syntax=syntax))
+            result += str(self.head.XML(indentLevel=indentLevel+1, syntax=syntax, x3dVersion=self.version))
         if self.Scene and self.Scene.hasChild():
-            result += str(self.Scene.XML(indentLevel=indentLevel+1, syntax=syntax))
+            result += str(self.Scene.XML(indentLevel=indentLevel+1, syntax=syntax, x3dVersion=self.version))
         result += '</X3D>' + '\n'
 #       print('XML serialization complete.', flush=True)
         return result
@@ -4663,28 +5110,35 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             x3dschema = xmlschema.XMLSchema(x3dSchemaUrl)
             try:
                 from xml.etree import ElementTree # pylint: disable=import-outside-toplevel
-                selfX3dXmlText = self.XML()
+                selfX3dXmlText = self.XML(x3dVersion=validationVersion)
                 selfX3dXmlTree = ElementTree.fromstring(selfX3dXmlText)
-                print("Python-to-XML well-formed XML document test of XML output complete")
+                print("Python-to-XML well-formed XML document  test of XML output complete")
                 x3dschema.is_valid(selfX3dXmlTree)
+                # https://sourceforge.net/p/x3d/tickets/151/#2-xmlvalidate-does-not-report-the-schemas-answer
+                problems = list(x3dschema.iter_errors(selfX3dXmlTree))
+                for problem in problems:
+                    print("*** X3D schema:", problem.path, problem.reason)
                 print("Python-to-XML X3D", str(self.version), "schema validation test of XML output complete")
-            except SyntaxError as err: # Exception
+                return not problems
+            except SyntaxError as error: # Exception
+                print(error)
                 # https://stackoverflow.com/questions/18176602/how-to-get-the-name-of-an-exception-that-was-caught-in-python
                 print("*** Python-to-XML X3D", str(self.version), "schema validation test of XML output failed.")
                 print("    x3dSchemaUrl=", x3dSchemaUrl)
-                if hasattr(err,'position') and err.position[0]: # pylint: disable=no-member
-                    print("   ", type(err).__name__, "(line=" + str(err.lineno) + ')', err)
+                if hasattr(error,'position') and error.position[0]: # pylint: disable=no-member
+                    print("   ", type(error).__name__, "(line=" + str(error.lineno) + ')', error)
                 if selfX3dXmlText: # might have failed to generate
-                    print(prependLineNumbers(selfX3dXmlText,err.lineno))
-        except Exception as err: # pylint: disable=broad-exception-caught
+                    print(prependLineNumbers(selfX3dXmlText,error.lineno))
+                return False
+        except Exception as error: # pylint: disable=broad-exception-caught
             # usually ParseError
             # https://docs.python.org/3/library/xml.etree.elementtree.html#exceptions
             print("*** Python-to-XML well-formed XML document test failed.")
             print("    x3dSchemaUrl=" + x3dSchemaUrl)
-            print("    " + type(err).__name__, err)
-            if hasattr(err,'position') and err.position[0]: # pylint: disable=no-member
-                lineNumber = err.position[0]
-                print('type(err.position)=' + str(type(err.position)), 'lineNumber=' + str(lineNumber))
+            print("    " + type(error).__name__, error)
+            if hasattr(error,'position') and error.position[0]: # pylint: disable=no-member
+                lineNumber = error.position[0]
+                print('type(error.position)=' + str(type(error.position)), 'lineNumber=' + str(lineNumber))
             else:
                 lineNumber = 1
             if selfX3dXmlText: # might have failed to generate
@@ -4692,18 +5146,20 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             # TODO handle xmldsig# namespace error by xmlschema library - otherwise trap/identify this error
             # Submitted bug report: validation problem, xmldsig# namespace for XML digital signature #357
             # https://github.com/sissaschool/xmlschema/issues/357
-    # output function - - - - - - - - - -
-    def VRML97(self, indentLevel=0):
-        """ Provide VRML97 output serialization suitable for .wrl file. """
-        return VRML(self, indentLevel, VRML97=True)
+            return False
     # output function - - - - - - - - - -
     def ClassicVRML(self, indentLevel=0):
         """ Provide ClassicVRML output serialization suitable for .x3dv file. """
-        return VRML(self, indentLevel, VRML97=False)
+        result = ""
+        if head is not None:
+            result += head.VRML(indentLevel, VRML97=False)
+        if Scene is not None:
+            result += Scene.VRML(indentLevel, VRML97=False)
+        return result
     # output function - - - - - - - - - -
 #    def X_ITE(self): # TODO implement
 #        """ Provide X_ITE output serialization suitable for .html file. """
-#        return X3D.X_ITE_HEADER + result + self.XML(indentLevel=0, syntax="XML") + X3D.X_ITE_FOOTER:
+#        return X3D.X_ITE_HEADER + result + self.XML(indentLevel=0, syntax="XML", x3dVersion=self.version) + X3D.X_ITE_FOOTER:
     # output function - - - - - - - - - -
     def X3DOM(self, indentLevel=0):
         """ Provide X3DOM output serialization suitable for .html file. """
@@ -4714,7 +5170,16 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         result = indent ### confirm
         # if _DEBUG: result += indent + '# invoked class function </xsl:text>
                 <xsl:value-of select="$elementName"/>
-                <xsl:text disable-output-escaping="yes"><![CDATA[.XML(self=' + str(self) + ', indentLevel=' + str(indentLevel) + '), indent="' + indent + '"'
+                <xsl:text disable-output-escaping="yes"><![CDATA[.XML(self=' + str(self) + ', indentLevel=' + str(indentLevel) + '), indent="' + indent + ', x3dVersion=' + ]]></xsl:text>
+                <xsl:choose>
+                    <xsl:when test="($elementName = 'X3D')">
+                        <xsl:text>str(self.version) + '"'</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>x3dVersion + '"'</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:text disable-output-escaping="yes"><![CDATA[.
         # print(result)
         result += '<]]></xsl:text>
                 <!-- opening tag is unclosed since followed by attributes -->
@@ -4819,6 +5284,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                             </xsl:otherwise>
                         </xsl:choose>
                         <!-- xsl:text>='" + </xsl:text -->
+
                         <xsl:choose>
                             <xsl:when test="($elementName = 'field') and ($fieldName = 'value')">
                                 <xsl:text>
@@ -4887,7 +5353,23 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 _newValue =  SFVec4d(self.value).XML()
             elif (self.type == 'MFVec4d'):
                 _newValue =  MFVec4d(self.value).XML()
-            # TODO matrices
+
+            elif (self.type == 'SFMatrix3d'):
+                _newValue = SFMatrix3f(self.value).XML()
+            elif (self.type == 'MFMatrix3f'):
+                _newValue = MFMatrix3f(self.value).XML()
+            elif (self.type == 'SFMatrix4f'):
+                _newValue = SFMatrix4f(self.value).XML()
+            elif (self.type == 'MFMatrix4f'):
+                _newValue = MFMatrix4f(self.value).XML()
+            elif (self.type == 'SFMatrix3d'):
+                _newValue = SFMatrix3d(self.value).XML()
+            elif (self.type == 'MFMatrix3d'):
+                _newValue = MFMatrix3d(self.value).XML()
+            elif (self.type == 'SFMatrix4d'):
+                _newValue = SFMatrix4d(self.value).XML()
+            elif (self.type == 'MFMatrix4d'):
+                _newValue = MFMatrix4d(self.value).XML()
             else:
                 _newValue = str(self.value)
                 print("*** warning, field .XML() self.type=" + str(self.type) + " not found for _newValue=" + str(self.value))
@@ -4943,11 +5425,28 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             result += " </xsl:text>
                                 <xsl:value-of select="translate($fieldName,'_','')"/><!-- de-mung class_ id_ and style attributes -->
                                 <xsl:text>='" + </xsl:text>
-                                <xsl:value-of select="$correctedType"/>
-                                <xsl:text>(</xsl:text>
-                                <xsl:text>self.</xsl:text>
-                                <xsl:value-of select="$fieldName"/>
-                                <xsl:text>).XML()</xsl:text>
+                                <xsl:choose>   
+                                    <xsl:when test="($correctedType = 'MFString') and ($fieldName = 'string')">
+                                        <xsl:text>newStringField</xsl:text>
+                                    </xsl:when>
+                                    <xsl:when test="($fieldName = 'content')">
+                                        <xsl:value-of select="$correctedType"/>
+                                        <xsl:text>(</xsl:text>
+                                        <xsl:text>escapeOutputTextString(</xsl:text>
+                                        <!-- meta content is SFString -->
+                                        <xsl:text>self.</xsl:text>
+                                        <xsl:value-of select="$fieldName"/>
+                                        <xsl:text>)</xsl:text>
+                                        <xsl:text>).XML()</xsl:text>
+                                    </xsl:when>
+                                    <xsl:otherwise>
+                                        <xsl:value-of select="$correctedType"/>
+                                        <xsl:text>(</xsl:text>
+                                        <xsl:text>self.</xsl:text>
+                                        <xsl:value-of select="$fieldName"/>
+                                        <xsl:text>).XML()</xsl:text>
+                                    </xsl:otherwise>
+                                </xsl:choose>
                                 <xsl:text> + "'"</xsl:text>
                             </xsl:when>
                             <xsl:otherwise>
@@ -4963,9 +5462,19 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                     </xsl:if>
                 </xsl:for-each>
                 <xsl:if test="not(local-name() = 'Statement') and not($elementName = 'ProtoInstance')">
+                    <xsl:choose>
+                        <xsl:when test="starts-with($elementName, 'Metadata')">
+                    <xsl:text>
+        ## If X3D version 4, default containerField is value. X3D version 3 differs and deserves explicit declaration.
+        if isX3dVersion3(x3dVersion) or (isX3dVersion4(x3dVersion) and self._containerField != self.CONTAINERFIELD_DEFAULT()):
+            result += " containerField='" + self._containerField + "'"</xsl:text>
+                        </xsl:when>
+                        <xsl:otherwise>
                     <xsl:text>
         if self._containerField != self.CONTAINERFIELD_DEFAULT():
             result += " containerField='" + self._containerField + "'"</xsl:text>
+                        </xsl:otherwise>
+                    </xsl:choose>
                 </xsl:if>
                 
                 <xsl:text>
@@ -4982,7 +5491,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             elif syntax.upper() == "XML":
                 result += '/>' + '\n' # singleton element
             else:
-                raise X3DValueError('.toXML(syntax=' + syntax + ') is incorrect, allowed values are "HTML5" and "XML"')
+                raise X3DValueError('.toXML(syntax=' + syntax + ') is incorrect, allowed values for syntax are "HTML5" and "XML"')
         else:
             result += '>' + '\n']]></xsl:text>
                 <!-- output child SFNode/MFNode fields as child XML elements -->
@@ -4998,8 +5507,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 # order is significant for component, unit, meta statements
                 if self.children: # walk each child in list, if any (avoid empty list recursion)
                     for each in self.children:
-                        # TODO check order of output: component unit meta
-                        result += each.XML(indentLevel=indentLevel+1, syntax=syntax)</xsl:text>
+                        # (assumes correct order of elements when creating head: component unit meta)
+                        result += each.XML(indentLevel=indentLevel+1, syntax=syntax, x3dVersion=x3dVersion)</xsl:text>
                     </xsl:when>
                     <xsl:otherwise>
                         <xsl:for-each select="$allFields[contains(@type,'Node')]">
@@ -5043,7 +5552,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                         <xsl:text>: # output this SFNode
                 result += self.</xsl:text>
                         <xsl:value-of select="$fieldName"/>
-                        <xsl:text>.XML(indentLevel=indentLevel+1, syntax=syntax)</xsl:text>
+                        <xsl:text>.XML(indentLevel=indentLevel+1, syntax=syntax, x3dVersion=x3dVersion)</xsl:text>
                                     </xsl:when>
                                     <xsl:otherwise>
                         <!-- ## result += indent + '  ' + 'TODO iterate over each child element' + '\n' -->
@@ -5064,7 +5573,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 for each in self.</xsl:text>
                         <xsl:value-of select="$fieldName"/>
                         <xsl:text>:
-                    result += each.XML(indentLevel=indentLevel+1, syntax=syntax)</xsl:text>
+                    result += each.XML(indentLevel=indentLevel+1, syntax=syntax, x3dVersion=x3dVersion)</xsl:text>
                                     </xsl:otherwise>
                                 </xsl:choose>
                             </xsl:if>
@@ -5293,7 +5802,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
             <!--<xsl:text>  # </xsl:text><xsl:value-of select="$elementName"/><xsl:text> element singleton complete</xsl:text> debug -->
                 <xsl:text>' + '\n'
             else:
-                raise X3DValueError('.toJSON(syntax=' + syntax + ') is incorrect, allowed value is "JSON"')
+                raise X3DValueError('.toJSON(syntax=' + syntax + ') is incorrect, allowed value for syntax is "JSON"')
         else:</xsl:text>
             <!--<xsl:text>
             result += '</xsl:text>
@@ -5314,7 +5823,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 # order is significant for component, unit, meta statements
                 if self.children: # walk each child in list, if any (avoid empty list recursion)
                     for each in self.children:
-                        # TODO check order of output: component unit meta
+                        # (assumes correct order of elements when creating head: component unit meta)
                         result += each.JSON(indentLevel=indentLevel+1, syntax=syntax)</xsl:text>
                         </xsl:when>
                     <xsl:otherwise>
@@ -5405,8 +5914,8 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         <!-- VRML() functions -->
         <xsl:text>
     # output function - - - - - - - - - -
-    def VRML(self, indentLevel=0, VRML97=False): # pylint: disable=unused-argument
-        """ Provide X3D output serialization using ClassicVRML or VRML encoding (usable for .x3dv or .wrl file suffix). """
+    def VRML(self, indentLevel=0, VRML97=True): # pylint: disable=unused-argument
+        """ Provide X3D output serialization using VRML97 encoding (.wrl file suffix) or ClassicVRML encoding (.x3dv file suffix). """
         result = ''</xsl:text>
         <xsl:if test="not($elementName = 'X3D')       and not($elementName = 'head') and not($elementName = 'Scene') and 
                       not($elementName = 'component') and not($elementName = 'unit') and not($elementName = 'meta')">
@@ -5418,10 +5927,10 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                 <xsl:text>
         if VRML97:
             result += self.VRML97_HEADER + '\n'
-            result += '# X3D-to-VRML97 serialization autogenerated by X3DPSAIL x3d.py' + '\n'
+            result += '# X3D-to-VRML97 serialization created by X3DPSAIL x3d.py' + '\n'
         else:
             result += self.CLASSIC_VRML_HEADER_PREFIX + str(self.version) + self.CLASSIC_VRML_HEADER_SUFFIX + '\n'
-        result += '#X3D-to-ClassicVRML serialization autogenerated by X3DPSAIL x3d.py' + '\n'
+        result += '#X3D-to-ClassicVRML serialization created by X3DPSAIL x3d.py' + '\n'
         result += '\n'
         if not VRML97:
             result += 'PROFILE '
@@ -5448,10 +5957,11 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         if self.children: # walk each child in list, if any (avoid empty list recursion)
             ## print('* </xsl:text>
                         <xsl:value-of select="$elementName"/>
-                        <xsl:text> found self.children, now invoking VRML(' + str(indentLevel+1) + ', ' + VRML97 + ')', flush=True)
+                        <!-- do not further indent comment under head -->
+                        <xsl:text> found self.children, now invoking VRML(' + str(indentLevel) + ', ' + VRML97 + ')', flush=True)
             # order is significant for component, unit, meta statements
             for each in self.children:
-                # TODO check order of output: component unit meta
+                # (assumes correct order of elements when creating head: component unit meta)
                 result += each.VRML(indentLevel=indentLevel+1, VRML97=VRML97)</xsl:text>
             </xsl:when>
             <xsl:when test="($elementName = 'component')">
@@ -5657,7 +6167,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
                                 <xsl:text>(</xsl:text>
                                 <xsl:text>self.</xsl:text>
                                 <xsl:value-of select="$fieldName"/>
-                                <xsl:text>).VRML()</xsl:text>
+                                <xsl:text>).VRML(indentLevel=indentLevel+1, VRML97=VRML97)</xsl:text>
                             </xsl:when>
                             <xsl:otherwise>
                                 <xsl:text>str(</xsl:text>
@@ -5763,7 +6273,7 @@ def assertValidFieldInitializationValue(name, fieldType, value, parent=''):
         </xsl:choose>
 
         <xsl:text>
-#       print('VRML serialization complete.', flush=True)
+###     print('VRML serialization complete.', flush=True)
         return result</xsl:text>
         
         <xsl:text>&#10;</xsl:text>

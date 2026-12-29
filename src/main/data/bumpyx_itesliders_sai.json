@@ -74,7 +74,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"27 December 2026"
           },
           {
             "@name":"generator",
@@ -450,7 +450,7 @@
                                                   "@language":"GLSL",
                                                   "field": [
                                                     {
-                                                      "@name":"chromaticDispertion",
+                                                      "@name":"chromaticDispersion",
                                                       "@accessType":"inputOnly",
                                                       "@type":"SFVec3f",
                                                       "@value":[0.98,1.0,1.033]
@@ -566,7 +566,7 @@
                           "field": [
                             {
                               "@name":"coordinates",
-                              "@accessType":"inputOutput",
+                              "@accessType":"outputOnly",
                               "@type":"MFVec3f"
                             },
                             {
@@ -648,6 +648,29 @@
 "    coordIndexes = cis;",
 "}",
 "",
+"function set_a(value) {",
+"\ta = value;",
+"}",
+"",
+"function set_b(value) {",
+"\tb = value;",
+"}",
+"",
+"function set_c(value) {",
+"\tc = value;",
+"}",
+"",
+"function set_d(value) {",
+"\td = value;",
+"}",
+"",
+"function set_pdelta(value) {",
+"\tpdelta = value;",
+"}",
+"",
+"function set_tdelta(value) {",
+"\ttdelta = value;",
+"}",
 ""
 ]
                         }
@@ -805,7 +828,7 @@
                                 },
                                 {
                                   "@name":"petNames",
-                                  "@accessType":"inputOutput",
+                                  "@accessType":"initializeOnly",
                                   "@type":"MFString"
                                 },
                                 {
@@ -859,17 +882,8 @@
                                                       "@maxPosition":[1,0]
                                                     }
                                                   },
-                                                  { "Transform":
-                                                    {
-                                                      "@translation":[0,0.0,0],
-                                                      "-children":[
-                                                        { "TouchSensor":
-                                                          {
-                                                            "@DEF":"protoTS"
-                                                          }
-                                                        }
-                                                      ]
-                                                    }
+                                                  {
+                                                    "#comment":"<Transform translation=\"0 0.0 0\"> <TouchSensor DEF=\"protoTS\"/> </Transform>"
                                                   },
                                                   { "Transform":
                                                     {
@@ -931,7 +945,7 @@
                                             },
                                             {
                                               "@name":"petNames",
-                                              "@accessType":"inputOutput",
+                                              "@accessType":"initializeOnly",
                                               "@type":"MFString"
                                             },
                                             {
@@ -989,6 +1003,19 @@
 "// Slider -> shader parameter, using only the X3D scripting/SAI API.",
 "// protoScale, protoParameterName and shader come from the PROTO via <IS>.",
 "// directOutput=\"true\" lets this script write to the shader node directly.",
+"",
+"function set_protoScale(value) {",
+"\tprotoScale = value;",
+"}",
+"function set_petNames(value) {",
+"\tpetNames = value;",
+"}",
+"function set_protoParameterName(value) {",
+"\tprotoParameterName = value;",
+"}",
+"function set_shader(value) {",
+"\tshader = value;",
+"}",
 "",
 "function newTranslation (value) {",
 "\tvar scaled = value.x * protoScale;",
@@ -1346,6 +1373,10 @@
 "",
 "ecmascript:",
 "",
+"var nodes = [];",
+"var hAnimJoints = {};",
+"var linksShapes = {};",
+"",
 "const addHAnimJoint = function(node) {",
 "\tconst hAnimJoint = Browser.currentScene.createNode('HAnimJoint');",
 "\tBrowser.currentScene.addNamedNode(node.id, hAnimJoint);",
@@ -1593,13 +1624,7 @@
                       },
                       { "Group":
                         {
-                          "@DEF":"humanoidGroup",
-                          "-children":[
-                            { "Group":
-                              {
-                              }
-                            }
-                          ]
+                          "@DEF":"humanoidGroup"
                         }
                       }
                     ]

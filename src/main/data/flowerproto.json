@@ -66,7 +66,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"27 December 2026"
           },
           {
             "@name":"generator",
@@ -183,7 +183,7 @@
                                               ]
                                             },
                                             {
-                                              "@name":"chromaticDispertion",
+                                              "@name":"chromaticDispersion",
                                               "@accessType":"initializeOnly",
                                               "@type":"SFVec3f",
                                               "@value":[0.98,1.0,1.033]

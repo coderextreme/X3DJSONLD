@@ -172,6 +172,7 @@ Additional references of interest:
 			($name = 'ProtoDeclare') or ($name = 'ExternProtoDeclare') or ($name = 'ProtoInstance') or ($name = 'ProtoInterface') or ($name = 'ProtoBody') or
 			($name = 'IMPORT') or ($name = 'EXPORT') or ($name = 'CommentsBlock')"/>
         <!-- returns boolean or string? results seem inconsistent...  :( -->
+        <!-- treat IMPORT as a node for some special cases... -->
 	</xsl:template>
 
 	<!-- ===================================================== -->
@@ -16482,7 +16483,7 @@ setAttribute method invocations).
 	 * @param DEFvalue is value of the name field being searched for in this element and child elements(if any)
 	 * @return object reference to found node, null otherwise
 	 */
-	/* @Override */
+	@Override
 	public X3DConcreteNode findNodeByDEF(String DEFvalue)
 	{
 		if ((DEFvalue == null) || DEFvalue.isEmpty())
@@ -16593,7 +16594,12 @@ setAttribute method invocations).
 	/**
 	 * Recursive method to validate this element plus all contained nodes and statements,
 	 * using both datatype-specification value checks and regular expression (regex) checking of corresponding string values.
-         * TODO document specific validation methods.
+     * TODO document-specific validation methods.</xsl:text>
+                <xsl:if test="(@name = 'ROUTE')">
+                    <xsl:text>
+     * TODO allow IMPORT.hasReferenceToDEF() for importedDEF or AS attributes when checking ROUTE fromNode, toNode values</xsl:text>
+                </xsl:if>
+							<xsl:text>
 	 * @return validation results (if any)
 	 */
 	@Override
@@ -20238,6 +20244,40 @@ public String getAccessType(String fieldName)
 ]]></xsl:text>
             </xsl:if>
 
+			<xsl:if test="($name = 'IMPORT')">
+				<xsl:text disable-output-escaping="yes"><![CDATA[
+	/**
+	 * Determine whether IMPORT node includes importedDEF or AS reference to DEF name of interest.
+	 * <br ><br >
+	 * @see X3DConcreteNode#findNodeByDEF(String)
+	 * @param DEFvalue is value of the name field being searched for in this element and child elements(if any)
+	 * @return whether importedDEF or AS reference is found in this node
+	 */
+	public boolean hasReferenceToDEF(String DEFvalue)
+	{
+		if ((DEFvalue == null) || DEFvalue.isEmpty())
+		{
+			String errorNotice = "*** hasNodeByDEF(\"\") cannot use empty string to find a name";
+			validationResult.append(errorNotice).append("\n");
+			throw new org.web3d.x3d.sai.InvalidFieldValueException(errorNotice);
+		}
+		if (getAS().equals(DEFvalue))
+		{
+            System.out.println("*** hasReferenceToDEF(" + DEFvalue + ") found IMPORT getInlineDEF='" + getInlineDEF() + 
+                    "' getImportedDEF()='" + getImportedDEF() + "' getAS()='" + getAS() + "'");
+            return true; // TODO how to return reference to IMPORTed node?
+        }
+        if (getImportedDEF().equals(DEFvalue) && getAS().isEmpty())
+        {
+            System.out.println("*** hasReferenceToDEF(" + DEFvalue + ") found IMPORT getInlineDEF='" + getInlineDEF() + 
+                    "' getImportedDEF='" + getImportedDEF() + "' getAS='" + getAS() + "'");
+            return true; // TODO how to return reference to IMPORTed node?
+        }
+		return false; // not found
+	}
+]]></xsl:text>
+            </xsl:if>
+            
 			<!-- finished source file definition -->
 			<xsl:if test="($wrapClassBrackets)">
 				<xsl:text>}</xsl:text>
@@ -37711,6 +37751,7 @@ showing default attribute values, and other custom settings.</p>
         public String containerFieldOverride = new String();
 
 	/** Initialize all member variables to default values. */
+    @Override
 	public void initialize()
 	{
 		setParent(null);
@@ -38102,6 +38143,7 @@ ProtoBody nodes.
 	}
 
 	/** Initialize all member variables to default values. */
+    @Override
 	public void initialize()
 	{
 		setParent(null);

@@ -67,7 +67,7 @@
           },
           {
             "@name":"translated",
-            "@content":"17 December 2026"
+            "@content":"28 December 2026"
           },
           {
             "@name":"generator",
@@ -173,7 +173,7 @@
                                         "#comment":"<field name='cube' type='SFInt32' accessType=\"inputOutput\" value='0'/>"
                                       },
                                       {
-                                        "#comment":"<field name='chromaticDispertion' type='SFVec3f' accessType=\"inputOutput\" value='0.98 1.0 1.033'/>"
+                                        "#comment":"<field name='chromaticDispersion' type='SFVec3f' accessType=\"inputOutput\" value='0.98 1.0 1.033'/>"
                                       },
                                       {
                                         "#comment":"<field name='bias' type='SFFloat' accessType=\"inputOutput\" value='0.5'/>"
@@ -200,7 +200,7 @@
                                         "#comment":"<field name='fw_textureCoodGenType' type='SFInt32' accessType=\"inputOutput\" value='0'/>"
                                       },
                                       {
-                                        "#comment":"<field name='chromaticDispertion' type='SFVec3f' accessType=\"inputOutput\" value='0.98 1.0 1.033'/>"
+                                        "#comment":"<field name='chromaticDispersion' type='SFVec3f' accessType=\"inputOutput\" value='0.98 1.0 1.033'/>"
                                       },
                                       {
                                         "#comment":"<field name='bias' type='SFFloat' accessType=\"inputOutput\" value='0.5'/>"
@@ -227,7 +227,7 @@
                                         "#comment":"<field name='cube' type='SFInt32' accessType=\"inputOutput\" value='0'/>"
                                       },
                                       {
-                                        "#comment":"<field name='chromaticDispertion' type='SFVec3f' accessType=\"inputOutput\" value='0.98 1.0 1.033'/>"
+                                        "#comment":"<field name='chromaticDispersion' type='SFVec3f' accessType=\"inputOutput\" value='0.98 1.0 1.033'/>"
                                       },
                                       {
                                         "#comment":"<field name='bias' type='SFFloat' accessType=\"inputOutput\" value='0.5'/>"
@@ -261,7 +261,7 @@
                                               "@value":0
                                             },
                                             {
-                                              "@name":"chromaticDispertion",
+                                              "@name":"chromaticDispersion",
                                               "@type":"SFVec3f",
                                               "@accessType":"inputOutput",
                                               "@value":[0.98,1.0,1.033]
@@ -319,7 +319,7 @@
                                               ]
                                             },
                                             {
-                                              "@name":"chromaticDispertion",
+                                              "@name":"chromaticDispersion",
                                               "@type":"SFVec3f",
                                               "@accessType":"inputOutput",
                                               "@value":[0.98,1.0,1.033]

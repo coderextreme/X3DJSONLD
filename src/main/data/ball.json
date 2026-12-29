@@ -58,7 +58,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"27 December 2026"
           },
           {
             "@name":"generator",
@@ -168,7 +168,7 @@
                               "#comment":"<ShaderProgram url='\"https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl.vs\"' containerField='programs'>"
                             },
                             {
-                              "#comment":"<field name='chromaticDispertion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'/>"
+                              "#comment":"<field name='chromaticDispersion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'/>"
                             },
                             {
                               "#comment":"<field name='bias' accessType='initializeOnly' type='SFFloat' value='0.5'/>"
@@ -192,7 +192,7 @@
                               "#comment":"<ComposedShader language='GLSL'>"
                             },
                             {
-                              "#comment":"<field name='chromaticDispertion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>"
+                              "#comment":"<field name='chromaticDispersion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>"
                             },
                             {
                               "#comment":"<field name='cube' type='SFNode' accessType=\"inputOutput\">"
@@ -225,7 +225,7 @@
                               "#comment":"<ComposedShader language='GLSL'>"
                             },
                             {
-                              "#comment":"<field name='chromaticDispertion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'></field>"
+                              "#comment":"<field name='chromaticDispersion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'></field>"
                             },
                             {
                               "#comment":"<field name='fw_Texture_unit0' type='SFNode' accessType=\"initializeOnly\">"
@@ -258,7 +258,7 @@
                               "#comment":"<ComposedShader language='GLSL'>"
                             },
                             {
-                              "#comment":"<field name='chromaticDispertion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>"
+                              "#comment":"<field name='chromaticDispersion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>"
                             },
                             {
                               "#comment":"<field name='cube' type='SFNode' accessType=\"inputOutput\">"
@@ -291,7 +291,7 @@
                               "#comment":"<ComposedShader language='GLSL'>"
                             },
                             {
-                              "#comment":"<field name='chromaticDispertion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'></field>"
+                              "#comment":"<field name='chromaticDispersion' accessType='initializeOnly' type='SFVec3f' value='0.98 1 1.033'></field>"
                             },
                             {
                               "#comment":"<field name='cube' accessType='initializeOnly' type='SFInt32' value='0'></field>"
@@ -318,7 +318,7 @@
                               "#comment":"<ComposedShader language='GLSL'>"
                             },
                             {
-                              "#comment":"<field name='chromaticDispertion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>"
+                              "#comment":"<field name='chromaticDispersion' accessType='inputOutput' type='SFVec3f' value='0.98 1 1.033'></field>"
                             },
                             {
                               "#comment":"<field name='cube' type='SFNode' accessType=\"inputOutput\">"
@@ -354,7 +354,7 @@
                                 "@language":"GLSL",
                                 "field": [
                                   {
-                                    "@name":"chromaticDispertion",
+                                    "@name":"chromaticDispersion",
                                     "@accessType":"initializeOnly",
                                     "@type":"SFVec3f",
                                     "@value":[0.98,1,1.033]

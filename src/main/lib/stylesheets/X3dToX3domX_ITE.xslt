@@ -1914,10 +1914,10 @@ On 6/19/2013 7:12 AM, Jung, Yvonne wrote:
                       ((local-name()='containerField') and (string(.)='mapping')) or
                       ((local-name()='category' or local-name()='country' or local-name()='domain' or local-name()='extra' or local-name()='kind' or local-name()='specific' or local-name()='subcategory') and (string(.)='0')))" />
         <xsl:variable name="notDefaultGaussianSplats"
-                      select="not(local-name(..)='GaussianSplats') and
+                      select="not((local-name(..)='GaussianSplats') and
                       ((local-name()='containerField' and (string(.)='children')) or
                        ((local-name()='pointerEvents') and (string(.)='true')) or
-                       ((local-name()='colorSpace') and (string(.)='SRGB_REC709_DISPLAY' or string(.)='LIN_REC709_DISPLAY')))" />
+                       ((local-name()='colorSpace') and (string(.)='SRGB_REC709_DISPLAY' or string(.)='LIN_REC709_DISPLAY'))))" />
         <xsl:variable name="notDefaultGeo"
                       select="not((starts-with(local-name(..),'Geo') or (local-name(..)='EspduTransform') or contains(local-name(..),'Pdu')) and
                       ((local-name()='containerField' and (string(.)='children')) or
@@ -2206,6 +2206,7 @@ On 6/19/2013 7:12 AM, Jung, Yvonne wrote:
         <xsl:variable name="notFieldSpace"
                       select="not(local-name(..)='field'  and	(local-name()='space' or local-name()='xml:space')) and
                       not(local-name(..)='Script' and	(local-name()='space' or local-name()='xml:space'))" />
+                    <!-- debug -->
         <xsl:if test="$notImplicitEvent1 and
                 $notImplicitEvent2 and
                 $notImplicitEvent3 and
@@ -2225,7 +2226,6 @@ On 6/19/2013 7:12 AM, Jung, Yvonne wrote:
                 $notDefaultDIS2        and
                 $notDefaultDIS3        and
                 $notDefaultDIS4        and
-                $notDefaultGaussianSplats   and
                 $notDefaultGeo         and
                 $notDefaultHAnim1      and
                 $notDefaultHAnim2      and
@@ -2243,7 +2243,18 @@ On 6/19/2013 7:12 AM, Jung, Yvonne wrote:
                 $notFieldSpace and
                 not(contains(local-name(),'set_')) and
                 not(contains(local-name(),'_changed')) and
-                ." >
+                (string-length(.) gt 0)" >
+        <xsl:message>
+            <xsl:text>found attribute </xsl:text>
+            <xsl:value-of select="local-name(..)"/>
+            <xsl:text> </xsl:text>
+            <xsl:value-of select="local-name()"/>
+            <xsl:text>=</xsl:text>
+            <xsl:value-of select="."/>
+            <xsl:text> </xsl:text>
+            <xsl:text>$notDefaultGaussianSplats=</xsl:text>
+            <xsl:value-of select="$notDefaultGaussianSplats"/>
+        </xsl:message>
 					<!-- if attribute includes an apostrophe but not a quote, handle with non-canonical delimiter. -->
 					<xsl:variable name="attributeDelimiter">
 						<xsl:choose>
