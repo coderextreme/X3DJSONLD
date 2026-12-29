@@ -123,37 +123,30 @@
 			     coordIndexes = cis;
 			}
 			function set_a(value) {
-				a = value;
 				generateCoordinates();
 			}
 
 			function set_b(value) {
-				b = value;
 				generateCoordinates();
 			}
 
 			function set_c(value) {
-				c = value;
 				generateCoordinates();
 			}
 
 			function set_d(value) {
-				d = value;
 				generateCoordinates();
 			}
 
 			function set_pdelta(value) {
-				pdelta = value;
 				generateCoordinates();
 			}
 
 			function set_tdelta(value) {
-				tdelta = value;
 				generateCoordinates();
 			}
 
 			function set_resolution(value) {
-				resolution = value;
 				initialize();
 			}
 
@@ -198,7 +191,7 @@
           <Transform translation="0 0 -20" rotation="0 0 1 0">
           <Shape>
             <Text DEF="equation" string='"r = a + b * cos(c * theta + tdelta) * cos (d * phi + pdelta)"'>
-	     	<FontStyle horizontal="true" size="0.09"/>
+	     	<FontStyle style="BOLD" horizontal="true" size="0.09"/>
 	    </Text>
             <Appearance>
               <Material diffuseColor="1 1 0"/>
@@ -272,19 +265,6 @@
 					<connect nodeField="protoScript" protoField="orbScript"/>
 				</IS>
 <![CDATA[ecmascript:
-function set_protoScale(value) {
-	protoScale = value;
-}
-function set_petNames(value) {
-	petNames = value;
-}
-function set_protoParameterName(value) {
-	protoParameterName = value;
-}
-function set_protoScript(value) {
-	protoScript = value;
-}
-
 function newTranslation (value) {
 	var scaled = value.x * protoScale;
 	currentValue = scaled;
