@@ -12,7 +12,7 @@
     <meta content='x_itesliders.x3d' name='title'/>
     <meta content='8 August 2025' name='created'/>
     <meta content='John Carlson' name='creator'/>
-    <meta content='29 December 2026' name='created'/>
+    <meta content='29 December 2026' name='modified'/>
     <meta content='Bumpy flower with prototype sliders' name='description'/>
     <meta content='Doug Sanden, Christoph Valentin, John Carlson' name='creator'/>
     <meta content='https://www.coderextreme.net/X3DJSONLD/src/main/data/x_itesliders.x3d' name='identifier'/>
@@ -92,85 +92,98 @@
 	</Shape>
         </Transform>
       </Transform>
-			      <Script DEF="OrbitScript">
-				<field name="coordinates" type="MFVec3f" accessType="outputOnly"/>
-				<field name="coordIndexes" type="MFInt32" accessType="outputOnly"/>
-				<field name="a" type="SFFloat" accessType="inputOutput" value="5"/>
-				<field name="b" type="SFFloat" accessType="inputOutput" value="5"/>
-				<field name="c" type="SFFloat" accessType="inputOutput" value="5"/>
-				<field name="d" type="SFFloat" accessType="inputOutput" value="5"/>
-				<field name='pdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
-				<field name='tdelta' type='SFFloat' accessType='inputOutput' value='0'></field>
-				<field name="resolution" type="SFInt32" accessType="inputOutput" value="50"/>
+
+<Script DEF="OrbitScript">
+  <field name="coordinates" type="MFVec3f" accessType="outputOnly"/>
+  <field name="coordIndexes" type="MFInt32" accessType="outputOnly"/>
+  <field name="a" type="SFFloat" accessType="initializeOnly" value="5"/>
+  <field name="b" type="SFFloat" accessType="initializeOnly" value="5"/>
+  <field name="c" type="SFFloat" accessType="initializeOnly" value="5"/>
+  <field name="d" type="SFFloat" accessType="initializeOnly" value="5"/>
+  <field name="pdelta" type="SFFloat" accessType="initializeOnly" value="0"/>
+  <field name="tdelta" type="SFFloat" accessType="initializeOnly" value="0"/>
+  <field name="resolution" type="SFInt32" accessType="initializeOnly" value="50"/>
+  <field name="set_a" type="SFFloat" accessType="inputOnly"/>
+  <field name="set_b" type="SFFloat" accessType="inputOnly"/>
+  <field name="set_c" type="SFFloat" accessType="inputOnly"/>
+  <field name="set_d" type="SFFloat" accessType="inputOnly"/>
+  <field name="set_pdelta" type="SFFloat" accessType="inputOnly"/>
+  <field name="set_tdelta" type="SFFloat" accessType="inputOnly"/>
+  <field name="set_resolution" type="SFInt32" accessType="inputOnly"/>
 <![CDATA[ecmascript:
-			function initialize() {
-			     generateCoordinates();
-			     var cis = new MFInt32();
-			     for (var i = 0; i < resolution-1; i++) {
-				for (var j = 0; j < resolution-1; j++) {
-				     var p0 = i*resolution+j;
-				     var p1 = p0+1;
-				     var p2 = (i+1)*resolution+j+1;
-				     var p3 = (i+1)*resolution+j;
-				     cis.push(p0);
-				     cis.push(p1);
-				     cis.push(p2);
-				     cis.push(-1);
-				     cis.push(p0);
-				     cis.push(p2);
-				     cis.push(p3);
-				     cis.push(-1);
-				}
-			     }
-			     coordIndexes = cis;
-			}
-			function set_a(value) {
-				generateCoordinates();
-			}
+function initialize() {
+  generateCoordinates();
+  generateIndexes();
+}
+function set_a(value) {
+  a = value;
+  generateCoordinates();
+}
+function set_b(value) {
+  b = value;
+  generateCoordinates();
+}
+function set_c(value) {
+  c = value;
+  generateCoordinates();
+}
+function set_d(value) {
+  d = value;
+  generateCoordinates();
+}
+function set_pdelta(value) {
+  pdelta = value;
+  generateCoordinates();
+}
+function set_tdelta(value) {
+  tdelta = value;
+  generateCoordinates();
+}
+function set_resolution(value) {
+  resolution = value;
+  generateIndexes();
+  generateCoordinates();
+}
 
-			function set_b(value) {
-				generateCoordinates();
-			}
+function generateIndexes() {
+  if (resolution < 2) return;
+  var cis = new MFInt32();
+  for (var i = 0; i < resolution - 1; i++) {
+    for (var j = 0; j < resolution - 1; j++) {
+      var p0 = i * resolution + j;
+      var p1 = p0 + 1;
+      var p2 = (i + 1) * resolution + j + 1;
+      var p3 = (i + 1) * resolution + j;
+      cis.push(p0); cis.push(p1); cis.push(p2); cis.push(-1);
+      cis.push(p0); cis.push(p2); cis.push(p3); cis.push(-1);
+    }
+  }
+  coordIndexes = cis;
+}
 
-			function set_c(value) {
-				generateCoordinates();
-			}
-
-			function set_d(value) {
-				generateCoordinates();
-			}
-
-			function set_pdelta(value) {
-				generateCoordinates();
-			}
-
-			function set_tdelta(value) {
-				generateCoordinates();
-			}
-
-			function set_resolution(value) {
-				initialize();
-			}
-
-			function generateCoordinates() {
-			     var theta = 0.0;
-			     var phi = 0.0;
-			     var delta = (2 * 3.141592653) / (resolution-1);
-			     var crds = new MFVec3f();
-			     for (var i = 0; i < resolution; i++) {
-				for (var j = 0; j < resolution; j++) {
-					var rho = a + b * Math.cos(c * theta + tdelta) * Math.cos(d * phi + pdelta);
-					crds.push(new SFVec3f(
-						rho * Math.cos(phi) * Math.cos(theta),
-						rho * Math.cos(phi) * Math.sin(theta),
-						rho * Math.sin(phi)
-					));
-					theta += delta;
-				}
-				phi += delta;
-			     }
-			     coordinates = crds;
-			}
+function generateCoordinates() {
+  if (resolution < 2) return;
+  var phi = 0.0;
+  var delta = (2.0 * 3.141592653) / (resolution - 1);
+  var crds = new MFVec3f();
+  for (var i = 0; i < resolution; i++) {
+    var cosPhi = Math.cos(phi);
+    var sinPhi = Math.sin(phi);
+    var ampPhi = b * Math.cos(d * phi + pdelta);
+    var theta = 0.0;
+    for (var j = 0; j < resolution; j++) {
+      var rho = a + ampPhi * Math.cos(c * theta + tdelta);
+      crds.push(new SFVec3f(
+        rho * cosPhi * Math.cos(theta),
+        rho * cosPhi * Math.sin(theta),
+        rho * sinPhi
+      ));
+      theta += delta;
+    }
+    phi += delta;
+  }
+  coordinates = crds;
+}
 
 ]]></Script>
         <ROUTE fromField="coordIndexes" fromNode="OrbitScript"
@@ -212,6 +225,7 @@
               <field accessType='inputOutput' name='parameterName' type='SFString' value='a'/>
 	      <field accessType='initializeOnly' name='petNames' type='MFString'/>
 	      <field accessType='inputOutput' name='orbScript' type='SFNode'/>
+              <field accessType='initializeOnly' name='targetEvent' type='SFString' value='set_a'/>
 	  </ProtoInterface>
 	  <ProtoBody>
 	    <Group>
@@ -250,21 +264,21 @@
 		  <field accessType='inputOutput' name='protoScript' type='SFNode'/>
 
 		  <field accessType='inputOnly' name='newTranslation' type='SFVec3f'/>
-		  <field accessType='outputOnly' name='protoValue_changed' type='SFFloat'/>
+		  <field accessType='initializeOnly' name='protoTargetEvent' type='SFString'/>
 		  <field accessType='outputOnly' name='protoText_changed' type='MFString'/>
 				<IS>
 					<connect nodeField="protoScale" protoField="parameterScale"/>
 					<connect nodeField="petNames" protoField="petNames"/>
 					<connect nodeField="protoParameterName" protoField="parameterName"/>
 					<connect nodeField="protoScript" protoField="orbScript"/>
+    					<connect nodeField="protoTargetEvent" protoField="targetEvent"/>
 				</IS>
 <![CDATA[ecmascript:
 function newTranslation (value) {
 	var scaled = value.x * protoScale;
-	protoValue_changed = scaled;
 	protoText_changed  = new MFString (protoParameterName + '=' + scaled.toFixed (2));
 	if (protoScript) {
-		protoScript[protoParameterName] = scaled;
+		protoScript[protoTargetEvent] = scaled;
 	} else {
 		Browser.print ('SliderProto: no orbScript for ' + protoParameterName);
 	}
@@ -284,6 +298,7 @@ function newTranslation (value) {
 	      <fieldValue name='parameterScale' value='30'/>
 	      <fieldValue name='parameterName' value='a'/>
 	      <fieldValue name='petNames' value='"yottzumm" "group1-petname"'/>
+	      <fieldValue name='targetEvent' value='set_a'/>
 	      <fieldValue name='orbScript'>
 		      <Script USE="OrbitScript"/>
 	      </fieldValue>
@@ -296,6 +311,7 @@ function newTranslation (value) {
 	      <fieldValue name='parameterScale' value='30'/>
 	      <fieldValue name='parameterName' value='b'/>
 	      <fieldValue name='petNames' value='"yottzumm" "group1-petname"'/>
+	      <fieldValue name='targetEvent' value='set_b'/>
 	      <fieldValue name='orbScript'>
 		      <Script USE="OrbitScript"/>
 	      </fieldValue>
@@ -307,6 +323,7 @@ function newTranslation (value) {
 	      <fieldValue name='parameterScale' value='20'/>
 	      <fieldValue name='parameterName' value='c'/>
 	      <fieldValue name='petNames' value='"yottzumm" "yottzumm2" "group1-petname"'/>
+	      <fieldValue name='targetEvent' value='set_c'/>
 	      <fieldValue name='orbScript'>
 		      <Script USE="OrbitScript"/>
 	      </fieldValue>
@@ -318,6 +335,7 @@ function newTranslation (value) {
 	      <fieldValue name='parameterScale' value='20'/>
 	      <fieldValue name='parameterName' value='d'/>
 	      <fieldValue name='petNames' value='"yottzumm" "yottzumm2" "group1-petname"'/>
+	      <fieldValue name='targetEvent' value='set_d'/>
 	      <fieldValue name='orbScript'>
 		      <Script USE="OrbitScript"/>
 	      </fieldValue>
@@ -329,6 +347,7 @@ function newTranslation (value) {
 	      <fieldValue name='parameterScale' value='6.28'/>
 	      <fieldValue name='parameterName' value='tdelta'/>
 	      <fieldValue name='petNames' value='"yottzumm2" "group1-petname"'/>
+	      <fieldValue name='targetEvent' value='set_tdelta'/>
 	      <fieldValue name='orbScript'>
 		      <Script USE="OrbitScript"/>
 	      </fieldValue>
@@ -340,6 +359,7 @@ function newTranslation (value) {
 	      <fieldValue name='parameterScale' value='6.28'/>
 	      <fieldValue name='parameterName' value='pdelta'/>
 	      <fieldValue name='petNames' value='"yottzumm2" "group1-petname"'/>
+	      <fieldValue name='targetEvent' value='set_pdelta'/>
 	      <fieldValue name='orbScript'>
 		      <Script USE="OrbitScript"/>
 	      </fieldValue>
