@@ -90,7 +90,7 @@
           },
           {
             "@name":"translated",
-            "@content":"28 December 2026"
+            "@content":"29 December 2026"
           },
           {
             "@name":"generator",
@@ -921,7 +921,7 @@
                     "@mass":5.0,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"TorsoBodyShape",
@@ -949,6 +949,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -957,7 +958,7 @@
                     "@position":[0.004500,1.425000,-0.042400],
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"HeadBodyShape",
@@ -985,6 +986,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -993,7 +995,7 @@
                     "@position":[0.203286,1.109688,-0.011238],
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"LUpperBodyShape",
@@ -1021,6 +1023,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1029,7 +1032,7 @@
                     "@position":[-0.194231,1.109575,-0.011207],
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"RUpperBodyShape",
@@ -1057,6 +1060,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1066,7 +1070,7 @@
                     "@mass":0.7,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"LForeBodyShape",
@@ -1094,6 +1098,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1103,7 +1108,7 @@
                     "@mass":0.7,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"RForeBodyShape",
@@ -1131,6 +1136,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1140,7 +1146,7 @@
                     "@mass":0.25,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"LHandBodyShape",
@@ -1168,6 +1174,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1177,7 +1184,7 @@
                     "@mass":0.25,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"RHandBodyShape",
@@ -1205,6 +1212,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1214,7 +1222,7 @@
                     "@mass":2.5,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"LThighBodyShape",
@@ -1242,6 +1250,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1251,7 +1260,7 @@
                     "@mass":2.5,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"RThighBodyShape",
@@ -1279,6 +1288,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1288,7 +1298,7 @@
                     "@mass":1.5,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"LShankBodyShape",
@@ -1316,6 +1326,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1325,7 +1336,7 @@
                     "@mass":1.5,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"RShankBodyShape",
@@ -1353,6 +1364,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1362,7 +1374,7 @@
                     "@mass":0.4,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"LFootBodyShape",
@@ -1390,6 +1402,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1399,7 +1412,7 @@
                     "@mass":0.4,
                     "@linearDampingFactor":0.03,
                     "@angularDampingFactor":0.12,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"RFootBodyShape",
@@ -1427,6 +1440,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1434,7 +1448,7 @@
                     "@DEF":"GroundBody",
                     "@position":[0,-0.06,0],
                     "@fixed":true,
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"GroundShape",
@@ -1462,6 +1476,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 }
               ],

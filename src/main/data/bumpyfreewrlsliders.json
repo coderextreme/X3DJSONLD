@@ -70,7 +70,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"28 December 2026"
           },
           {
             "@name":"generator",
@@ -370,17 +370,6 @@
                                             "@radius":5
                                           }
                                         },
-                                      "-children":[
-                                        {
-                                          "#comment":"<IndexedFaceSet convex=\"false\" DEF=\"Orbit\" creaseAngle=\"0\">"
-                                        },
-                                        {
-                                          "#comment":"<Coordinate DEF=\"OrbitCoordinates\"/>"
-                                        },
-                                        {
-                                          "#comment":"</IndexedFaceSet>"
-                                        }
-                                      ],
                                       "-appearance":
                                         { "Appearance":
                                           {
@@ -394,41 +383,41 @@
                                             "-texture":
                                               { "ComposedCubeMapTexture":
                                                 {
-                                                  "@DEF":"texture",
-                                                  "-backTexture":
+                                                  "@DEF":"freewrlTexture",
+                                                  "-back":
                                                     { "ImageTexture":
                                                       {
-                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_back.png","https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_back.png"]
+                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_back.png","https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_back.png"]
                                                       }
                                                     },
-                                                  "-bottomTexture":
+                                                  "-bottom":
                                                     { "ImageTexture":
                                                       {
-                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_bottom.png","https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_bottom.png"]
+                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_bottom.png","https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_bottom.png"]
                                                       }
                                                     },
-                                                  "-frontTexture":
+                                                  "-front":
                                                     { "ImageTexture":
                                                       {
-                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_front.png","https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_front.png"]
+                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_front.png","https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_front.png"]
                                                       }
                                                     },
-                                                  "-leftTexture":
+                                                  "-left":
                                                     { "ImageTexture":
                                                       {
-                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_left.png","https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_left.png"]
+                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_left.png","https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_left.png"]
                                                       }
                                                     },
-                                                  "-rightTexture":
+                                                  "-right":
                                                     { "ImageTexture":
                                                       {
-                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_right.png","https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_right.png"]
+                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_right.png","https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_right.png"]
                                                       }
                                                     },
-                                                  "-topTexture":
+                                                  "-top":
                                                     { "ImageTexture":
                                                       {
-                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_top.png","https://coderextreme.net/src/main/resources/images/all_probes/stpeters_cross/stpeters_top.png"]
+                                                        "@url":["../resources/images/all_probes/stpeters_cross/stpeters_top.png","https://coderextreme.net/X3DJSONLD/src/main/resources/images/all_probes/stpeters_cross/stpeters_top.png"]
                                                       }
                                                     }
                                                 }
@@ -440,32 +429,32 @@
                                                   "@language":"GLSL",
                                                   "field": [
                                                     {
-                                                      "@name":"fw_textureCoordGenType",
-                                                      "@accessType":"inputOutput",
-                                                      "@type":"SFInt32",
-                                                      "@value":0
-                                                    },
-                                                    {
-                                                      "@name":"chromaticDispertion",
+                                                      "@name":"chromaticDispersion",
                                                       "@accessType":"initializeOnly",
                                                       "@type":"SFVec3f",
                                                       "@value":[0.98,1.0,1.033]
                                                     },
                                                     {
+                                                      "@name":"fw_textureCoordGenType",
+                                                      "@accessType":"initializeOnly",
+                                                      "@type":"SFInt32",
+                                                      "@value":0
+                                                    },
+                                                    {
                                                       "@name":"bias",
-                                                      "@accessType":"inputOutput",
+                                                      "@accessType":"initializeOnly",
                                                       "@type":"SFFloat",
                                                       "@value":0.5
                                                     },
                                                     {
                                                       "@name":"scale",
-                                                      "@accessType":"inputOutput",
+                                                      "@accessType":"initializeOnly",
                                                       "@type":"SFFloat",
                                                       "@value":0.5
                                                     },
                                                     {
                                                       "@name":"power",
-                                                      "@accessType":"inputOutput",
+                                                      "@accessType":"initializeOnly",
                                                       "@type":"SFFloat",
                                                       "@value":2
                                                     },
@@ -473,25 +462,25 @@
                                                       "@name":"a",
                                                       "@accessType":"inputOutput",
                                                       "@type":"SFFloat",
-                                                      "@value":15
+                                                      "@value":10
                                                     },
                                                     {
                                                       "@name":"b",
                                                       "@accessType":"inputOutput",
                                                       "@type":"SFFloat",
-                                                      "@value":5
+                                                      "@value":1
                                                     },
                                                     {
                                                       "@name":"c",
                                                       "@accessType":"inputOutput",
                                                       "@type":"SFFloat",
-                                                      "@value":20
+                                                      "@value":5
                                                     },
                                                     {
                                                       "@name":"d",
                                                       "@accessType":"inputOutput",
                                                       "@type":"SFFloat",
-                                                      "@value":20
+                                                      "@value":5
                                                     },
                                                     {
                                                       "@name":"tdelta",
@@ -506,117 +495,21 @@
                                                       "@value":0
                                                     }
                                                   ],
-                                                  "-children":[
-                                                    {
-                                                      "#comment":"<field name='cube' type='SFNode' accessType=\"inputOutput\">"
-                                                    },
-                                                    {
-                                                      "#comment":"<ComposedCubeMapTexture USE=\"texture\"/>"
-                                                    },
-                                                    {
-                                                      "#comment":"</field>"
-                                                    }
-                                                  ],
                                                   "-parts":[
                                                     { "ShaderPart":
                                                       {
                                                         "@type":"VERTEX",
-                                                        "IS": {
-                                                            "connect": [
-                                                              {
-                                                                "@nodeField":"url",
-                                                                "@protoField":"vertex"
-                                                              }
-                                                            ]
-                                                        }
+                                                        "@url":["../shaders/freewrl_flowers_chromatic2.vs","https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl_flowers_chromatic.vs"]
                                                       }
                                                     },
                                                     { "ShaderPart":
                                                       {
                                                         "@type":"FRAGMENT",
-                                                        "IS": {
-                                                            "connect": [
-                                                              {
-                                                                "@nodeField":"url",
-                                                                "@protoField":"fragment"
-                                                              }
-                                                            ]
-                                                        }
+                                                        "@url":["../shaders/freewrl.fs","https://coderextreme.net/X3DJSONLD/src/main/shaders/freewrl.fs"]
                                                       }
                                                     }
                                                   ]
                                                 }
-                                              }
-                                            ],
-                                            "-children":[
-                                              {
-                                                "#comment":"<ComposedShader DEF=\"freewrlShader\" language=\"GLSL\">"
-                                              },
-                                              {
-                                                "#comment":"<field name='fw_textureCoordGenType' accessType='inputOutput' type='SFInt32' value='0'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='chromaticDispertion' accessType='initializeOnly' type='SFVec3f' value='0.98 1.0 1.033'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='bias' type='SFFloat' accessType='inputOutput' value='0.5'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='scale' type='SFFloat' accessType='inputOutput' value='0.5'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='power' type='SFFloat' accessType='inputOutput' value='2'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='a' type='SFFloat' accessType='inputOutput' value='15'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='b' type='SFFloat' accessType='inputOutput' value='5'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='c' type='SFFloat' accessType='inputOutput' value='20'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='d' type='SFFloat' accessType='inputOutput' value='20'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='tdelta' type='SFFloat' accessType='inputOutput' value='0'></field>"
-                                              },
-                                              {
-                                                "#comment":"<field name='pdelta' type='SFFloat' accessType='inputOutput' value='0'></field>"
-                                              },
-                                              {
-                                                "#comment":"<ShaderPart type='VERTEX'>"
-                                              },
-                                              {
-                                                "#comment":"<IS>"
-                                              },
-                                              {
-                                                "#comment":"<connect nodeField=\"url\" protoField=\"vertex\"/>"
-                                              },
-                                              {
-                                                "#comment":"</IS>"
-                                              },
-                                              {
-                                                "#comment":"</ShaderPart>"
-                                              },
-                                              {
-                                                "#comment":"<ShaderPart type='FRAGMENT'>"
-                                              },
-                                              {
-                                                "#comment":"<IS>"
-                                              },
-                                              {
-                                                "#comment":"<connect nodeField=\"url\" protoField=\"fragment\"/>"
-                                              },
-                                              {
-                                                "#comment":"</IS>"
-                                              },
-                                              {
-                                                "#comment":"</ShaderPart>"
-                                              },
-                                              {
-                                                "#comment":"</ComposedShader>"
                                               }
                                             ]
                                           }
@@ -628,42 +521,6 @@
                             }
                           ]
                         }
-                      },
-                      {
-                        "#comment":"<Script DEF=\"OrbitScript\">"
-                      },
-                      {
-                        "#comment":"<field accessType=\"inputOutput\" name=\"coordinates\" type=\"MFVec3f\"/>"
-                      },
-                      {
-                        "#comment":"<field accessType=\"outputOnly\" name=\"coordIndexes\" type=\"MFInt32\"/>"
-                      },
-                      {
-                        "#comment":"<field name='a' type='SFFloat' accessType='inputOutput' value='10'></field>"
-                      },
-                      {
-                        "#comment":"<field name='b' type='SFFloat' accessType='inputOutput' value='10'></field>"
-                      },
-                      {
-                        "#comment":"<field name='c' type='SFFloat' accessType='inputOutput' value='2'></field>"
-                      },
-                      {
-                        "#comment":"<field name='d' type='SFFloat' accessType='inputOutput' value='2'></field>"
-                      },
-                      {
-                        "#comment":"<field name='pdelta' type='SFFloat' accessType='inputOutput' value='0'></field>"
-                      },
-                      {
-                        "#comment":"<field name='tdelta' type='SFFloat' accessType='inputOutput' value='0'></field>"
-                      },
-                      {
-                        "#comment":"<![CDATA[ecmascript: function initialize() { var resolution = 300; var theta = 0.0; var phi = 0.0; var delta = (2 * 3.141592653) / (resolution-1); var crds = new MFVec3f(); for ( i = 0; i < resolution; i++) { for ( j = 0; j < resolution; j++) { var rho = a + b * Math.cos(c * theta + tdelta) * Math.cos(d * phi + pdelta); crds.push(new SFVec3f( rho * Math.cos(phi) * Math.cos(theta), rho * Math.cos(phi) * Math.sin(theta), rho * Math.sin(phi) )); theta += delta; } phi += delta; } coordinates = crds; var cis = new MFInt32(); for ( i = 0; i < resolution-1; i++) { for ( j = 0; j < resolution-1; j++) { cis.push(i*resolution+j); cis.push(i*resolution+j+1); cis.push((i+1)*resolution+j+1); cis.push((i+1)*resolution+j); cis.push(-1); } } coordIndexes = cis; } ]]></Script>"
-                      },
-                      {
-                        "#comment":"<ROUTE fromField=\"coordIndexes\" fromNode=\"OrbitScript\" toField=\"set_coordIndex\" toNode=\"Orbit\"/>"
-                      },
-                      {
-                        "#comment":"<ROUTE fromField=\"coordinates\" fromNode=\"OrbitScript\" toField=\"set_point\" toNode=\"OrbitCoordinates\"/>"
                       },
                       {
                         "#comment":"DIS multiuser facilities"
@@ -869,9 +726,9 @@
                                   "@value":30
                                 },
                                 {
-                                  "@name":"shaderNode",
-                                  "@accessType":"inputOutput",
-                                  "@type":"SFNode"
+                                  "@name":"value_changed",
+                                  "@accessType":"outputOnly",
+                                  "@type":"SFFloat"
                                 }
                               ]
                           },
@@ -895,7 +752,6 @@
                                           "-children":[
                                             { "Transform":
                                               {
-                                                "@DEF":"protoTransform",
                                                 "@translation":[0,0,0.1],
                                                 "IS": {
                                                     "connect": [
@@ -903,94 +759,62 @@
                                                         "@nodeField":"translation",
                                                         "@protoField":"transformTranslation"
                                                       }
-                                                    ],
-                                                    "connect": [
-                                                      {
-                                                        "@nodeField":"translation",
-                                                        "@protoField":"sensorTranslation"
-                                                      }
                                                     ]
                                                 },
                                                 "-children":[
                                                   { "PlaneSensor":
                                                     {
                                                       "@DEF":"protoSensor",
-                                                      "@maxPosition":[2,0]
+                                                      "@maxPosition":[2,0],
+                                                      "IS": {
+                                                          "connect": [
+                                                            {
+                                                              "@nodeField":"offset",
+                                                              "@protoField":"sensorTranslation"
+                                                            }
+                                                          ]
+                                                      }
                                                     }
                                                   },
                                                   { "Transform":
                                                     {
-                                                      "@translation":[0,0.0,0],
+                                                      "@DEF":"protoTransform",
                                                       "-children":[
-                                                        { "TouchSensor":
+                                                        { "Transform":
                                                           {
-                                                            "@DEF":"protoTS"
-                                                          }
-                                                        }
-                                                      ]
-                                                    }
-                                                  },
-                                                  { "Transform":
-                                                    {
-                                                      "-children":[
-                                                        { "Shape":
-                                                          {
-                                                            "-geometry":
-                                                              { "Text":
+                                                            "@translation":[0,0.0,0],
+                                                            "-children":[
+                                                              { "TouchSensor":
                                                                 {
-                                                                  "@DEF":"protoText",
-                                                                  "@string":["a="],
-                                                                  "IS": {
-                                                                      "connect": [
-                                                                        {
-                                                                          "@nodeField":"string",
-                                                                          "@protoField":"textString"
-                                                                        }
-                                                                      ]
-                                                                  },
-                                                                  "-fontStyle":
-                                                                    { "FontStyle":
-                                                                      {
-                                                                        "@size":0.20
-                                                                      }
-                                                                    }
-                                                                }
-                                                              },
-                                                            "-appearance":
-                                                              { "Appearance":
-                                                                {
-                                                                  "-material":
-                                                                    { "Material":
-                                                                      {
-                                                                        "@diffuseColor":[1,1,1]
-                                                                      }
-                                                                    }
+                                                                  "@DEF":"protoTS"
                                                                 }
                                                               }
+                                                            ]
                                                           }
                                                         },
                                                         { "Transform":
                                                           {
-                                                            "IS": {
-                                                                "connect": [
-                                                                  {
-                                                                    "@nodeField":"translation",
-                                                                    "@protoField":"numberTranslation"
-                                                                  }
-                                                                ]
-                                                            },
                                                             "-children":[
                                                               { "Shape":
                                                                 {
                                                                   "-geometry":
                                                                     { "Text":
                                                                       {
-                                                                        "@DEF":"protoNumber",
-                                                                        "@string":["0"],
+                                                                        "@DEF":"protoText",
+                                                                        "@string":["a="],
+                                                                        "IS": {
+                                                                            "connect": [
+                                                                              {
+                                                                                "@nodeField":"string",
+                                                                                "@protoField":"textString"
+                                                                              }
+                                                                            ]
+                                                                        },
                                                                         "-fontStyle":
                                                                           { "FontStyle":
                                                                             {
-                                                                              "@size":0.20
+                                                                              "@size":0.20,
+                                                                              "@style":"BOLD"
                                                                             }
                                                                           }
                                                                       }
@@ -1006,6 +830,49 @@
                                                                           }
                                                                       }
                                                                     }
+                                                                }
+                                                              },
+                                                              { "Transform":
+                                                                {
+                                                                  "IS": {
+                                                                      "connect": [
+                                                                        {
+                                                                          "@nodeField":"translation",
+                                                                          "@protoField":"numberTranslation"
+                                                                        }
+                                                                      ]
+                                                                  },
+                                                                  "-children":[
+                                                                    { "Shape":
+                                                                      {
+                                                                        "-geometry":
+                                                                          { "Text":
+                                                                            {
+                                                                              "@DEF":"protoNumber",
+                                                                              "@string":["0"],
+                                                                              "-fontStyle":
+                                                                                { "FontStyle":
+                                                                                  {
+                                                                                    "@size":0.20,
+                                                                                    "@style":"BOLD"
+                                                                                  }
+                                                                                }
+                                                                            }
+                                                                          },
+                                                                        "-appearance":
+                                                                          { "Appearance":
+                                                                            {
+                                                                              "-material":
+                                                                                { "Material":
+                                                                                  {
+                                                                                    "@diffuseColor":[1,1,1]
+                                                                                  }
+                                                                                }
+                                                                            }
+                                                                          }
+                                                                      }
+                                                                    }
+                                                                  ]
                                                                 }
                                                               }
                                                             ]
@@ -1023,76 +890,108 @@
                                       { "Script":
                                         {
                                           "@DEF":"protoValueTransformerScript",
-                                          "@directOutput":true,
-                                          "@mustEvaluate":true,
                                           "field": [
                                             {
-                                              "@name":"protoScale",
+                                              "@name":"parameterScale",
                                               "@accessType":"inputOutput",
                                               "@type":"SFFloat",
                                               "@value":30
                                             },
                                             {
-                                              "@name":"shader",
-                                              "@accessType":"inputOutput",
-                                              "@type":"SFNode"
-                                            },
-                                            {
                                               "@name":"newTranslation",
-                                              "@accessType":"inputOutput",
-                                              "@type":"SFVec3f",
-                                              "@value":[1.0,1.0,1.0]
+                                              "@accessType":"inputOnly",
+                                              "@type":"SFVec3f"
                                             },
                                             {
                                               "@name":"protoValue_changed",
-                                              "@accessType":"inputOutput",
-                                              "@type":"SFFloat",
-                                              "@value":1.0
+                                              "@accessType":"outputOnly",
+                                              "@type":"SFFloat"
                                             },
                                             {
                                               "@name":"protoNumber_changed",
-                                              "@accessType":"inputOutput",
-                                              "@type":"MFString",
-                                              "@value":["0.0"]
+                                              "@accessType":"outputOnly",
+                                              "@type":"MFString"
                                             },
                                             {
-                                              "@name":"protoParameterName",
+                                              "@name":"parameterName",
                                               "@accessType":"inputOutput",
-                                              "@type":"SFString",
-                                              "@value":"a"
+                                              "@type":"SFString"
+                                            },
+                                            {
+                                              "@name":"a",
+                                              "@accessType":"inputOutput",
+                                              "@type":"SFFloat",
+                                              "@value":10
+                                            },
+                                            {
+                                              "@name":"b",
+                                              "@accessType":"inputOutput",
+                                              "@type":"SFFloat",
+                                              "@value":1
+                                            },
+                                            {
+                                              "@name":"c",
+                                              "@accessType":"inputOutput",
+                                              "@type":"SFFloat",
+                                              "@value":5
+                                            },
+                                            {
+                                              "@name":"d",
+                                              "@accessType":"inputOutput",
+                                              "@type":"SFFloat",
+                                              "@value":5
+                                            },
+                                            {
+                                              "@name":"tdelta",
+                                              "@accessType":"inputOutput",
+                                              "@type":"SFFloat",
+                                              "@value":0
+                                            },
+                                            {
+                                              "@name":"pdelta",
+                                              "@accessType":"inputOutput",
+                                              "@type":"SFFloat",
+                                              "@value":0
                                             }
                                           ],
                                           "IS": {
                                               "connect": [
                                                 {
-                                                  "@nodeField":"protoScale",
+                                                  "@nodeField":"parameterScale",
                                                   "@protoField":"parameterScale"
                                                 },
                                                 {
-                                                  "@nodeField":"protoParameterName",
+                                                  "@nodeField":"parameterName",
                                                   "@protoField":"parameterName"
                                                 },
                                                 {
-                                                  "@nodeField":"shader",
-                                                  "@protoField":"shaderNode"
+                                                  "@nodeField":"protoValue_changed",
+                                                  "@protoField":"value_changed"
                                                 }
                                               ]
                                           },
                                           "#sourceCode":[
 "",
 "ecmascript:",
-"\tconst newTranslation = function(Value) {",
-"\t    protoValue_changed = Value[0] * protoScale;",
-"\t    protoNumber_changed = new MFString(protoValue_changed.toFixed(2).toString());",
-"\t    Browser.println(\"In newTranslation:\");",
-"\t    Browser.println(shader);",
-"\t    Browser.println(Value[0]);",
-"\t    Browser.println(Value.x);",
-"\t    Browser.println(protoScale);",
-"\t    Browser.println(Value[0] * protoScale);",
-"\t    Browser.println(protoParameterName);",
-"\t\t\t\t\t// shader[protoParameterName] = Value[0] * protoScale;",
-"\t};",
+"function newTranslation(value) {",
+"    var v = value.x * parameterScale;",
+"    Browser.println(v, value.x, parameterScale, parameterName);",
+"    if (parameterName === 'a') {",
+"\t  a = v;",
+"    } else if (parameterName === 'b') {",
+"\t  b = v;",
+"    } else if (parameterName === 'c') {",
+"\t  c = v;",
+"    } else if (parameterName === 'd') {",
+"\t  d = v;",
+"    } else if (parameterName === 'pdelta') {",
+"\t  pdelta = v;",
+"    } else if (parameterName === 'tdelta') {",
+"\t  tdelta = v;",
+"    }",
+"    protoValue_changed = v;",
+"    protoNumber_changed = new MFString(v.toFixed(2));",
+"}",
 "",
 "\t      "
 ]
@@ -1161,16 +1060,6 @@
                             {
                               "@name":"parameterScale",
                               "@value":30
-                            },
-                            {
-                              "@name":"shaderNode",
-                              "-children":[
-                                { "ComposedShader":
-                                  {
-                                    "@USE":"freewrlShader"
-                                  }
-                                }
-                              ]
                             }
                           ]
                         }
@@ -1207,16 +1096,6 @@
                             {
                               "@name":"parameterScale",
                               "@value":30
-                            },
-                            {
-                              "@name":"shaderNode",
-                              "-children":[
-                                { "ComposedShader":
-                                  {
-                                    "@USE":"freewrlShader"
-                                  }
-                                }
-                              ]
                             }
                           ]
                         }
@@ -1253,16 +1132,6 @@
                             {
                               "@name":"parameterScale",
                               "@value":20
-                            },
-                            {
-                              "@name":"shaderNode",
-                              "-children":[
-                                { "ComposedShader":
-                                  {
-                                    "@USE":"freewrlShader"
-                                  }
-                                }
-                              ]
                             }
                           ]
                         }
@@ -1299,16 +1168,6 @@
                             {
                               "@name":"parameterScale",
                               "@value":20
-                            },
-                            {
-                              "@name":"shaderNode",
-                              "-children":[
-                                { "ComposedShader":
-                                  {
-                                    "@USE":"freewrlShader"
-                                  }
-                                }
-                              ]
                             }
                           ]
                         }
@@ -1345,16 +1204,6 @@
                             {
                               "@name":"parameterScale",
                               "@value":6.28
-                            },
-                            {
-                              "@name":"shaderNode",
-                              "-children":[
-                                { "ComposedShader":
-                                  {
-                                    "@USE":"freewrlShader"
-                                  }
-                                }
-                              ]
                             }
                           ]
                         }
@@ -1391,18 +1240,56 @@
                             {
                               "@name":"parameterScale",
                               "@value":6.28
-                            },
-                            {
-                              "@name":"shaderNode",
-                              "-children":[
-                                { "ComposedShader":
-                                  {
-                                    "@USE":"freewrlShader"
-                                  }
-                                }
-                              ]
                             }
                           ]
+                        }
+                      },
+                      { "ROUTE":
+                        {
+                          "@fromField":"value_changed",
+                          "@fromNode":"aPI",
+                          "@toField":"a",
+                          "@toNode":"freewrlShader"
+                        }
+                      },
+                      { "ROUTE":
+                        {
+                          "@fromField":"value_changed",
+                          "@fromNode":"bPI",
+                          "@toField":"b",
+                          "@toNode":"freewrlShader"
+                        }
+                      },
+                      { "ROUTE":
+                        {
+                          "@fromField":"value_changed",
+                          "@fromNode":"cPI",
+                          "@toField":"c",
+                          "@toNode":"freewrlShader"
+                        }
+                      },
+                      { "ROUTE":
+                        {
+                          "@fromField":"value_changed",
+                          "@fromNode":"dPI",
+                          "@toField":"d",
+                          "@toNode":"freewrlShader"
+                        }
+                      },
+                      { "ROUTE":
+                        {
+                          "@fromField":"value_changed",
+                          "@fromNode":"tdeltaPI",
+                          "@toField":"tdelta",
+                          "@toNode":"freewrlShader"
+                        }
+                      },
+                      { "ROUTE":
+                        {
+                          "@fromField":"value_changed",
+                          "@fromNode":"pdeltaPI",
+                          "@toField":"pdelta",
+                          "@toNode":"freewrlShader"
                         }
                       }
                     ],

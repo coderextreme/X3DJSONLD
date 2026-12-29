@@ -1101,8 +1101,9 @@ PascalSerializer.prototype = {
 			str += "var\n";
 			str += "  _i: Integer;\n";
 			str += "begin\n";
+			str += "  if Scene = nil then Exit;\n";
 			str += "  Randomize;\n";
-			str += "  if Scene <> nil then Scene.ListenPressRelease := True;\n";
+			str += "  Scene.ListenPressRelease := True;\n";
 			for (const cs of this.compiledScripts) {
 				str += "  for _i := 0 to High(" + cs.listVar + ") do\n";
 				str += "  begin\n";

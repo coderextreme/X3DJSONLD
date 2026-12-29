@@ -114,7 +114,7 @@
           },
           {
             "@name":"translated",
-            "@content":"28 December 2026"
+            "@content":"29 December 2026"
           },
           {
             "@name":"generator",
@@ -1596,7 +1596,7 @@
                     "@mass":12,
                     "@position":[0,0.79763,-0.01688],
                     "@inertia":[0.0616916,0,0,0,0.0919806,0,0,0,0.0967191],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_humanoid_root",
@@ -1613,6 +1613,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1623,7 +1624,7 @@
                     "@mass":8,
                     "@position":[0.09225,0.549,-0.01575],
                     "@inertia":[0.0718335,0,0,0,0.0219375,0,0,0,0.060696],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_hip",
@@ -1640,6 +1641,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1650,7 +1652,7 @@
                     "@mass":3.5,
                     "@position":[0.09225,0.24187,-0.018],
                     "@inertia":[0.0229295,0,0,0,0.00510891,0,0,0,0.0212344],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_knee",
@@ -1667,6 +1669,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1677,7 +1680,7 @@
                     "@mass":1.2,
                     "@position":[0.08775,0.0495,-0.0315],
                     "@inertia":[0.00162,0,0,0,0.0019764,0,0,0,0.0019764],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_talocrural",
@@ -1694,6 +1697,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1704,7 +1708,7 @@
                     "@mass":0.8,
                     "@position":[0.08775,0.04275,0.0765],
                     "@inertia":[0.00116775,0,0,0,0.0015552,0,0,0,0.00116775],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_metatarsophalangeal_2",
@@ -1721,6 +1725,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1731,7 +1736,7 @@
                     "@mass":8,
                     "@position":[-0.09225,0.549,-0.01575],
                     "@inertia":[0.0718335,0,0,0,0.0219375,0,0,0,0.060696],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_hip",
@@ -1748,6 +1753,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1758,7 +1764,7 @@
                     "@mass":3.5,
                     "@position":[-0.09225,0.24187,-0.018],
                     "@inertia":[0.0229295,0,0,0,0.00510891,0,0,0,0.0212344],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_knee",
@@ -1775,6 +1781,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1785,7 +1792,7 @@
                     "@mass":1.2,
                     "@position":[-0.08775,0.0495,-0.0315],
                     "@inertia":[0.00162,0,0,0,0.0019764,0,0,0,0.0019764],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_talocrural",
@@ -1802,6 +1809,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1812,7 +1820,7 @@
                     "@mass":0.8,
                     "@position":[-0.08775,0.04275,0.0765],
                     "@inertia":[0.00116775,0,0,0,0.0015552,0,0,0,0.00116775],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_metatarsophalangeal_2",
@@ -1829,6 +1837,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1839,7 +1848,7 @@
                     "@mass":22,
                     "@position":[0,1.0935,-0.02025],
                     "@inertia":[0.294067,0,0,0,0.164724,0,0,0,0.345856],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_vl5",
@@ -1856,6 +1865,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1866,7 +1876,7 @@
                     "@mass":5,
                     "@position":[0,1.4445,-0.03375],
                     "@inertia":[0.0717188,0,0,0,0.0717188,0,0,0,0.06075],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_skullbase",
@@ -1883,6 +1893,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1893,7 +1904,7 @@
                     "@mass":2,
                     "@position":[0.18338,1.04287,-0.00225],
                     "@inertia":[0.0101697,0,0,0,0.00202922,0,0,0,0.00976219],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_shoulder",
@@ -1910,6 +1921,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1920,7 +1932,7 @@
                     "@mass":1.2,
                     "@position":[0.18225,0.80775,-0.00337],
                     "@inertia":[0.00299346,0,0,0,0.000660656,0,0,0,0.002916],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_elbow",
@@ -1937,6 +1949,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1947,7 +1960,7 @@
                     "@mass":0.6,
                     "@position":[0.17775,0.66262,-0.00225],
                     "@inertia":[0.000505491,0,0,0,0.000463725,0,0,0,0.000383991],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_l_radiocarpal",
@@ -1964,6 +1977,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -1974,7 +1988,7 @@
                     "@mass":2,
                     "@position":[-0.18338,1.04287,-0.00225],
                     "@inertia":[0.0101697,0,0,0,0.00202922,0,0,0,0.00976219],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_shoulder",
@@ -1991,6 +2005,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -2001,7 +2016,7 @@
                     "@mass":1.2,
                     "@position":[-0.18225,0.80775,-0.00337],
                     "@inertia":[0.00299346,0,0,0,0.000660656,0,0,0,0.002916],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_elbow",
@@ -2018,6 +2033,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -2028,7 +2044,7 @@
                     "@mass":0.6,
                     "@position":[-0.17775,0.66262,-0.00225],
                     "@inertia":[0.000505491,0,0,0,0.000463725,0,0,0,0.000383991],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_r_radiocarpal",
@@ -2045,6 +2061,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 },
                 { "RigidBody":
@@ -2052,7 +2069,7 @@
                     "@DEF":"b_ground",
                     "@fixed":true,
                     "@position":[0,-0.0955,0],
-                    "-geometry":
+                    "-geometry":[
                       { "CollidableShape":
                         {
                           "@DEF":"cs_ground",
@@ -2069,6 +2086,7 @@
                             }
                         }
                       }
+                    ]
                   }
                 }
               ],
