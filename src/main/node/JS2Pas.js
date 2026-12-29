@@ -6589,6 +6589,57 @@ function transpileECMAScriptToPascal(source, options = {}) {
   for (const fnName of functions.keys()) {
     methodNames.set(fnName, upperCaseFirst(sanitizeId(fnName)));
   }
+  const calledHandlersWithArgs = /* @__PURE__ */ new Set();
+  const scanHandlerCalls = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "Call" && node.callee && node.callee.type === "Identifier") {
+      const fnName = node.callee.name;
+      if (functions.has(fnName) && isHandlerName(fnName) && Array.isArray(node.args) && node.args.length > 0) {
+        calledHandlersWithArgs.add(fnName);
+      }
+    }
+    for (const k of Object.keys(node)) {
+      const child = node[k];
+      if (Array.isArray(child)) child.forEach(scanHandlerCalls);
+      else if (child && typeof child === "object") scanHandlerCalls(child);
+    }
+  };
+  for (const st of topLevelStmts) scanHandlerCalls(st);
+  for (const fn of functions.values()) scanHandlerCalls(fn.body);
+  const usedMethodNamesLower = new Set([...methodNames.values()].map((n) => n.toLowerCase()));
+  const handlerDirectMethods = /* @__PURE__ */ new Map();
+  for (const fnName of calledHandlersWithArgs) {
+    const fn = functions.get(fnName);
+    if (!fn || fn.params.length === 0) continue;
+    const fInfo = fieldMap.get(fnName) || (fnName.startsWith("set_") ? fieldMap.get(fnName.slice(4)) : null);
+    let paramType = null;
+    let isMF = false;
+    let fieldType = null;
+    if (fInfo) {
+      paramType = fInfo.pascalType;
+      isMF = !!fInfo.isMF;
+      fieldType = fInfo.type;
+    } else if (autoHandlerParamTypes.has(fnName)) {
+      const x3dT = autoHandlerParamTypes.get(fnName);
+      paramType = X3D_TYPE_TO_PASCAL[x3dT] || "Single";
+      isMF = x3dT.startsWith("MF");
+      fieldType = x3dT;
+    }
+    if (!paramType) continue;
+    let directName = methodNames.get(fnName) + "_Value";
+    let suffix = 2;
+    while (usedMethodNamesLower.has(directName.toLowerCase())) {
+      directName = methodNames.get(fnName) + "_Value" + suffix++;
+    }
+    usedMethodNamesLower.add(directName.toLowerCase());
+    handlerDirectMethods.set(fnName, {
+      name: directName,
+      paramType,
+      paramName: fn.params[0],
+      isMF,
+      fieldType
+    });
+  }
   const usedSendHelpers = /* @__PURE__ */ new Set();
   const createNodeNames = /* @__PURE__ */ new Set();
   let usesSceneNames = false;
@@ -7392,7 +7443,27 @@ function transpileECMAScriptToPascal(source, options = {}) {
           }
           if (functions.has(c.name)) {
             const mName = methodNames.get(c.name);
-            if (isHandlerName(c.name)) return `${mName}(nil, Time)`;
+            if (isHandlerName(c.name)) {
+              const directInfo = handlerDirectMethods.get(c.name);
+              if (directInfo) {
+                const pType = directInfo.paramType;
+                let argCode;
+                if (args.length > 0) {
+                  const aNode = expr.args[0];
+                  if (aNode && aNode.type === "Literal" && (aNode.kind === "null" || aNode.kind === "undefined") && !isNullablePascalType(pType)) {
+                    argCode = pascalDefaultForType(pType);
+                  } else if (pType === "String") {
+                    argCode = toStringCode(aNode, args[0], localScope, curParamTypeMap);
+                  } else {
+                    argCode = adaptArrayRhs(aNode, args[0], pType, localScope, curParamTypeMap);
+                  }
+                } else {
+                  argCode = pascalDefaultForType(pType);
+                }
+                return `${directInfo.name}(${argCode}, Time)`;
+              }
+              return `${mName}(nil, Time)`;
+            }
             const fnDecl = functions.get(c.name);
             const variants = helperParamVariants.get(c.name) || [[]];
             let pTypes = variants[0] || [];
@@ -8311,12 +8382,12 @@ function transpileECMAScriptToPascal(source, options = {}) {
       fieldBindArgs.push(fm.varName);
       nodeLookupArgs.push(`AScriptNode.FieldOrEvent(${escapePascalString(fm.name)}) as T${fm.type}`);
     } else if (fm.accessType === "inputOutput") {
-      classFields.push(`FField_${fm.name}: T${fm.type};`, `FBack_${fm.name}: T${fm.type};`, `FDirty_${fm.name}: Boolean;`);
+      classFields.push(`FField_${fm.name}: T${fm.type};`, `FBack_${fm.name}: T${fm.type};`, `FDirty_${fm.name}: Boolean;`, `FFlushing_${fm.name}: Boolean;`);
       ctorLines.push(`FField_${fm.name} := nil;`);
       ctorLines.push(
         fm.isMF || fm.type === "SFNode" ? `FBack_${fm.name} := T${fm.type}.CreateUndefined(nil, False, ${escapePascalString(fm.name)});` : `FBack_${fm.name} := T${fm.type}.Create(nil, False, ${escapePascalString(fm.name)}, ${fm.defaultVal});`
       );
-      ctorLines.push(`FDirty_${fm.name} := False;`);
+      ctorLines.push(`FDirty_${fm.name} := False;`, `FFlushing_${fm.name} := False;`);
       dtorLines.push(`FreeAndNil(FBack_${fm.name});`);
       if (fm.type === "MFNode") {
         flushNeedsLoopIdx = true;
@@ -8333,10 +8404,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
           `        FField_${fm.name}.Add(${fFieldName}[_i]);`,
           `        FBack_${fm.name}.Add(${fFieldName}[_i]);`,
           "      end;",
-          `      if (FField_${fm.name}.ParentNode is TX3DNode) and (TX3DNode(FField_${fm.name}.ParentNode).Scene <> nil) then`,
-          `        FField_${fm.name}.EventOut.Send(FBack_${fm.name}, TX3DNode(FField_${fm.name}.ParentNode).Scene.NextEventTime)`,
-          "      else",
-          `        FField_${fm.name}.EventOut.Send(FBack_${fm.name}, Time);`,
+          `      FFlushing_${fm.name} := True;`,
+          "      try",
+          `        if (FField_${fm.name}.ParentNode is TX3DNode) and (TX3DNode(FField_${fm.name}.ParentNode).Scene <> nil) then`,
+          `          FField_${fm.name}.EventOut.Send(FBack_${fm.name}, TX3DNode(FField_${fm.name}.ParentNode).Scene.NextEventTime)`,
+          "        else",
+          `          FField_${fm.name}.EventOut.Send(FBack_${fm.name}, Time);`,
+          "      finally",
+          `        FFlushing_${fm.name} := False;`,
+          "      end;",
           "    end;",
           "  end;"
         );
@@ -8355,10 +8431,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
           `        FField_${fm.name}.Items.Add(${fFieldName}[_i]);`,
           `        FBack_${fm.name}.Items.Add(${fFieldName}[_i]);`,
           "      end;",
-          `      if (FField_${fm.name}.ParentNode is TX3DNode) and (TX3DNode(FField_${fm.name}.ParentNode).Scene <> nil) then`,
-          `        FField_${fm.name}.EventOut.Send(FBack_${fm.name}, TX3DNode(FField_${fm.name}.ParentNode).Scene.NextEventTime)`,
-          "      else",
-          `        FField_${fm.name}.EventOut.Send(FBack_${fm.name}, Time);`,
+          `      FFlushing_${fm.name} := True;`,
+          "      try",
+          `        if (FField_${fm.name}.ParentNode is TX3DNode) and (TX3DNode(FField_${fm.name}.ParentNode).Scene <> nil) then`,
+          `          FField_${fm.name}.EventOut.Send(FBack_${fm.name}, TX3DNode(FField_${fm.name}.ParentNode).Scene.NextEventTime)`,
+          "        else",
+          `          FField_${fm.name}.EventOut.Send(FBack_${fm.name}, Time);`,
+          "      finally",
+          `        FFlushing_${fm.name} := False;`,
+          "      end;",
           "    end;",
           "  end;"
         );
@@ -8371,10 +8452,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
           "    begin",
           `      FField_${fm.name}.Value := ${fFieldName};`,
           `      FBack_${fm.name}.Value := ${fFieldName};`,
-          `      if (FField_${fm.name}.ParentNode is TX3DNode) and (TX3DNode(FField_${fm.name}.ParentNode).Scene <> nil) then`,
-          `        FField_${fm.name}.EventOut.Send(FBack_${fm.name}, TX3DNode(FField_${fm.name}.ParentNode).Scene.NextEventTime)`,
-          "      else",
-          `        FField_${fm.name}.EventOut.Send(FBack_${fm.name}, Time);`,
+          `      FFlushing_${fm.name} := True;`,
+          "      try",
+          `        if (FField_${fm.name}.ParentNode is TX3DNode) and (TX3DNode(FField_${fm.name}.ParentNode).Scene <> nil) then`,
+          `          FField_${fm.name}.EventOut.Send(FBack_${fm.name}, TX3DNode(FField_${fm.name}.ParentNode).Scene.NextEventTime)`,
+          "        else",
+          `          FField_${fm.name}.EventOut.Send(FBack_${fm.name}, Time);`,
+          "      finally",
+          `        FFlushing_${fm.name} := False;`,
+          "      end;",
           "    end;",
           "  end;"
         );
@@ -8517,14 +8603,29 @@ function transpileECMAScriptToPascal(source, options = {}) {
       const sig = `procedure ${mName}(Value: TX3DField; const Time: TX3DTime);`;
       methodDecls.push(sig);
       const fInfo = fieldMap.get(fnName) || (fnName.startsWith("set_") ? fieldMap.get(fnName.slice(4)) : null);
+      const directInfo = handlerDirectMethods.get(fnName) || null;
       let mfArgInitLine = null;
-      if (fn.params.length > 0) {
+      let valueGuardLine = null;
+      if (directInfo) {
+        const paramNm = directInfo.paramName;
+        const mut = isParamMutated(fn.body, paramNm);
+        const declParamType = toPascalDeclType(directInfo.paramType);
+        const directSig = `procedure ${directInfo.name}(${mut ? "" : "const "}${sanitizeId(paramNm)}: ${declParamType}; const Time: TX3DTime);`;
+        methodDecls.push(directSig);
+        curParamTypeMap.set(paramNm, directInfo.paramType);
+        if (fInfo && fInfo.isMF) {
+          usedSendHelpers.add(mfFieldHelperMap[fInfo.type] || "FieldToMFFloat");
+        }
+      } else if (fn.params.length > 0) {
         const paramNm = fn.params[0];
         if (fInfo) {
           if (!fInfo.isMF) {
             const pType = "T" + fInfo.type;
             curParamMap.set(paramNm, `(${pType}(Value)).Value`);
             curParamTypeMap.set(paramNm, fInfo.pascalType);
+            if (exprMentionsIdent(fn.body, paramNm)) {
+              valueGuardLine = `  if not (Value is ${pType}) then Exit;`;
+            }
           } else {
             const mfHelper = mfFieldHelperMap[fInfo.type] || "FieldToMFFloat";
             usedSendHelpers.add(mfHelper);
@@ -8557,6 +8658,7 @@ function transpileECMAScriptToPascal(source, options = {}) {
       refineParentLocalsFromNested(fn.body, locals, emptyArrayVars, emptyMapVars, curParamTypeMap);
       const nestedLines = emitNestedFunctions(fn, locals, curParamTypeMap, curParamMap);
       const bodyLines = [];
+      const wrapperLines = [];
       if (fnName === "initialize") bodyLines.push("  FScriptInitialized := True;");
       if (fInfo && fInfo.accessType === "inputOutput") {
         const lastTimeVar = "FLastTime_" + sanitizeId(fnName);
@@ -8582,11 +8684,15 @@ function transpileECMAScriptToPascal(source, options = {}) {
           "end;",
           ""
         );
-        bodyLines.push(
+        const timeGuard = [
+          `  if FFlushing_${fInfo.name} then Exit;`,
           `  if (Time.Seconds = ${lastTimeVar}.Seconds) and (Time.PlusTicks = ${lastTimeVar}.PlusTicks) then Exit;`,
           `  ${lastTimeVar} := Time;`
-        );
+        ];
+        if (directInfo) wrapperLines.push(...timeGuard);
+        else bodyLines.push(...timeGuard);
       }
+      if (valueGuardLine) bodyLines.push(valueGuardLine);
       if (mfArgInitLine) bodyLines.push(mfArgInitLine);
       const fnTemps = /* @__PURE__ */ new Map();
       const catchRef = { count: 0 };
@@ -8603,15 +8709,51 @@ function transpileECMAScriptToPascal(source, options = {}) {
       for (const [tName, tType] of fnTemps.entries()) {
         localVarLines.push(`  ${tName}: ${toPascalDeclType(tType)};`);
       }
-      methodImpls.push(
-        `procedure ${className}.${mName}(Value: TX3DField; const Time: TX3DTime);`,
-        ...localVarLines.length > 0 ? ["var", ...localVarLines] : [],
-        ...nestedLines,
-        "begin",
-        ...bodyLines,
-        "end;",
-        ""
-      );
+      if (directInfo) {
+        const paramNm = directInfo.paramName;
+        const mut = isParamMutated(fn.body, paramNm);
+        const declParamType = toPascalDeclType(directInfo.paramType);
+        methodImpls.push(
+          `procedure ${className}.${directInfo.name}(${mut ? "" : "const "}${sanitizeId(paramNm)}: ${declParamType}; const Time: TX3DTime);`,
+          ...localVarLines.length > 0 ? ["var", ...localVarLines] : [],
+          ...nestedLines,
+          "begin",
+          ...bodyLines,
+          "end;",
+          ""
+        );
+        if (fInfo) {
+          if (!fInfo.isMF) {
+            const pType = "T" + fInfo.type;
+            wrapperLines.push(`  if not (Value is ${pType}) then Exit;`);
+            wrapperLines.push(`  ${directInfo.name}(${pType}(Value).Value, Time);`);
+          } else {
+            const mfHelper = mfFieldHelperMap[fInfo.type] || "FieldToMFFloat";
+            wrapperLines.push(`  ${directInfo.name}(${mfHelper}(Value), Time);`);
+          }
+        } else if (autoHandlerParamTypes.has(fnName)) {
+          const x3dT = autoHandlerParamTypes.get(fnName);
+          const pType = "T" + x3dT;
+          wrapperLines.push(`  if Value is ${pType} then ${directInfo.name}(${pType}(Value).Value, Time) else ${directInfo.name}(${X3D_DEFAULT_VALUE[x3dT] || "0"}, Time);`);
+        }
+        methodImpls.push(
+          `procedure ${className}.${mName}(Value: TX3DField; const Time: TX3DTime);`,
+          "begin",
+          ...wrapperLines,
+          "end;",
+          ""
+        );
+      } else {
+        methodImpls.push(
+          `procedure ${className}.${mName}(Value: TX3DField; const Time: TX3DTime);`,
+          ...localVarLines.length > 0 ? ["var", ...localVarLines] : [],
+          ...nestedLines,
+          "begin",
+          ...bodyLines,
+          "end;",
+          ""
+        );
+      }
       const keysToRegister = [fnName];
       if (fInfo && fInfo.accessType === "inputOutput") {
         const baseName = fInfo.name;
