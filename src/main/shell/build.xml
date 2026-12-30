@@ -190,7 +190,7 @@ absolute paths. Paths are relative to this folder.
        calls      : none
        tools      : basename, dirname, grep, ls, sed
        files      : net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java, org.web3d.x3d -->
-  <target name="createjson" depends="init-selection" description="3 Convert .x3d to .json using X3DJSAIL's CommandLine  [-Dinput=PATTERN ...]">
+  <target name="createjson" depends="init-selection" description="Convert .x3d to .json using X3DJSAIL's CommandLine  [-Dinput=PATTERN ...]">
     <run-script script="createjson.sh"/>
   </target>
 
