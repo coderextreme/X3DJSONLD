@@ -59,3 +59,11 @@ cp $HOME/Downloads/jruby-complete-10.1.3.1.jar $HOME/X3DJSONLD/
 ```
 
 Select ant target x3djsonld (serializers) or x3djsail (CommandLine, stylesheets), specify dir (folder, relative to $HOME/src/main/shell) and includes properties, and hit run!
+
+# Will talk about local webapp later, perhaps soon.   Essentially, start the server:
+
+```
+node app.js
+```
+
+There's a client in tests.
