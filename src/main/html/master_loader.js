@@ -8,6 +8,7 @@ import JavaSerializer from '../node/JavaSerializer.js';
 import GraalPySerializer from '../node/GraalPySerializer.js';
 import JRubySerializer from '../node/JRubySerializer.js';
 import TruffleRubySerializer from '../node/TruffleRubySerializer.js';
+import PascalSerializer from '../node/PascalSerializer.js';
 import GuraSerializer from '../node/GuraSerializer.js';
 import convertJsonToStl from '../node/convertJsonToStl.js';
 import convertStlToJson from '../node/convertStlToJson.js';
@@ -105,6 +106,13 @@ async function updateOthersFromJsonObj(jsonObj, element, mapToMethod, fieldTypes
         $('#truffleruby').val(truffleRubySerializer.serializeToString(jsonObj, element, baseFileName, mapToMethod, fieldTypes));
     } catch (e) {
 	    $('#truffleruby').val("Error generating TruffleRuby: " + e.message);
+	    console.trace(e);
+    }
+    try {
+        let pascalSerializer = new PascalSerializer();
+        $('#pascal').val(pascalSerializer.serializeToString(jsonObj, element, baseFileName, mapToMethod, fieldTypes));
+    } catch (e) {
+	    $('#pascal').val("Error generating Pascal: " + e.message);
 	    console.trace(e);
     }
 
