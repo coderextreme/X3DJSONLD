@@ -334,7 +334,7 @@ const io = new SocketIOServer(server, {
     },
     maxHttpBufferSize: 1e9,
     pingTimeout: 60000,
-    transports: [ "polling", "websocket" ]
+    transports: [ "polling", "websocket", "webtransport" ]
 });
 
 io.on("connection", (socket) => {
@@ -355,6 +355,7 @@ new Multiplayer(io, metaServer);
 server.listen(port, '127.0.0.1', function () {
   console.log('Example app listening on port', port, "!");
   console.log("Go to http://127.0.0.1:"+port+"/src/main/html/localhost.html");
+  console.log("Go to http://127.0.0.1:"+port+"/src/main/html/x_itegimbal.html");
   console.log("Go to http://127.0.0.1:"+port+"/src/main/html/main_viewer.html");
   console.log("Go to http://127.0.0.1:"+port+"/src/main/html/responsive.html");
   console.log("Go to http://127.0.0.1:"+port+"/src/main/html/sliders.html");

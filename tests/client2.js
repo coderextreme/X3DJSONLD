@@ -11,7 +11,7 @@ const socket = io("http://127.0.0.1:3000", {
     },
     maxHttpBufferSize: 1e9,
     pingTimeout: 60000,
-    transports: [ "polling", "websocket" ]
+    transports: [ "polling", "websocket", "webtransport" ]
 });
 
 async function dosearch(data) {
