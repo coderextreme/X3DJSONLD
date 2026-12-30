@@ -1,5 +1,11 @@
 # Quick start for X3DJSONLD
 
+# Currently runs on Linux Mint 27, hopefully, it will run on Debian and Ubuntu
+
+X3DJSONLD supports many languages so there's a lot to install.
+
+cd $HOME
+
 git clone git@github.com:coderextreme/X3DJSONLD
 cd X3DJSONLD
 # Download X3DJSAIL as ~/Downloads/X3DJSAIL.4.0.full.jar
@@ -7,7 +13,7 @@ cp ~/Downloads/X3DJSAIL.4.0.full.jar .
 
 # install nvm, nodejs, and npm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
-nvm install --lts
+nvm install --lts   # latest verison, currently v26
 npm install --package-lock-only
 npm ci
 
@@ -26,6 +32,17 @@ mvn dependency:build-classpath -Dmdep.outputFile=cp.txt
 sudo apt install python3.14-venv
 python3 -m venv src/main/python/venv
 
+
+# Download JRuby from https://www.jruby.org/download.  I got:
+
+# install JRuby in $HOME/X3DJSONLD/
+
+cp $HOME/Downloads/jruby-complete-10.1.3.1.jar $HOME/X3DJSONLD/
+
+Put your .x3d files in $PHOME/X3DJSONLD/src/main/data
+
+edit $HOME/src/main/classpath to suit
+
 ./antform src/main/shell/build.xml
 
-# ### sudo apt-get update && sudo apt-get install build-essential zlib1g-dev
+Select ant target x3djsonld (serializers) or x3djsail (CommandLine, stylesheets), specify folder and includes properties, and hit run!
