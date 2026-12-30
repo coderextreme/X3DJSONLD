@@ -43,7 +43,7 @@ python3 -m venv src/main/python/venv
 ```
 
 
-# Download JRuby from https://www.jruby.org/download.  I got:
+# Download JRuby from https://www.jruby.org/download.  I got: jruby-complete-10.1.3.1.jar.
 
 # install JRuby in $HOME/X3DJSONLD/
 
