@@ -57,7 +57,10 @@ cp $HOME/Downloads/jruby-complete-10.1.3.1.jar $HOME/X3DJSONLD/
 ```
 ./antform src/main/shell/build.xml
 ```
-
+or, for the JavaSwing app:
+```
+java -jar antform.jar src/main/shell/build.xml
+```
 Select ant target x3djsonld (serializers) or x3djsail (CommandLine, stylesheets), specify dir (folder, relative to $HOME/src/main/shell) and includes properties, and hit run!
 
 # Will talk about local webapp later, perhaps soon.   Essentially, start the server:
