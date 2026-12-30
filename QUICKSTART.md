@@ -25,7 +25,7 @@ npm install --package-lock-only
 npm ci
 ```
 
-# install Java, Ant and GRAALVM, Graal languages, maven
+# install Java, Ant and GRAALVM, Graal languages, maven, lein
 ```
 sudo apt update
 sudo apt install openjdk-25-jdk maven leiningen
