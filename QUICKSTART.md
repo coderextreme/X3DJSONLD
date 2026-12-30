@@ -6,6 +6,8 @@ X3DJSONLD supports many languages so there's a lot to install.
 
 cd $HOME
 
+# install git, then clone my repoistory
+
 git clone git@github.com:coderextreme/X3DJSONLD
 cd X3DJSONLD
 # Download X3DJSAIL as ~/Downloads/X3DJSAIL.4.0.full.jar
@@ -45,4 +47,4 @@ edit $HOME/src/main/classpath to suit
 
 ./antform src/main/shell/build.xml
 
-Select ant target x3djsonld (serializers) or x3djsail (CommandLine, stylesheets), specify folder and includes properties, and hit run!
+Select ant target x3djsonld (serializers) or x3djsail (CommandLine, stylesheets), specify dir (folder, relative to $HOME/src/main/shell) and includes properties, and hit run!
