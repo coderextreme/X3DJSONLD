@@ -51,7 +51,7 @@ python3 -m venv src/main/python/venv
 cp $HOME/Downloads/jruby-complete-10.1.3.1.jar $HOME/X3DJSONLD/
 ```
 
-# Put your .x3d files in $PHOME/X3DJSONLD/src/main/data
+# Put your .x3d files in $HOME/X3DJSONLD/src/main/data
 
 # edit $HOME/src/main/classpath to suit
 ```
