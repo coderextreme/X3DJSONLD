@@ -61,8 +61,8 @@ for FILE in "${X3DFILES[@]}"; do
 		echo "find ./$FOLDER -name ${BASE}.java | xargs -L 1 -P $PROCESSORS "${JAVAC} -cp $CLASSPATH -proc:full -J-Xss1g -J-Xmx4g"
 		find ./"$FOLDER" -name "${BASE}.java" | xargs -L 1 -P "$PROCESSORS" "${JAVAC} -cp "$CLASSPATH" -proc:full -J-Xss1g -J-Xmx4g
 		echo "running java: TODO, VRML broken"
-		echo ""${JAVA}" -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}.${BASE}"
-		"${JAVA}" -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"."${BASE}"
+		echo ""${JAVA}" -cp $CLASSPATH -Xss1g -Xmx4g ${FOLDER}.${BASE}.java"
+		"${JAVA}" -cp "$CLASSPATH" -Xss1g -Xmx4g "${FOLDER}"/"${BASE}.java"
 	popd
 	pushd ../python
 		mkdir -p ./"$FOLDER"

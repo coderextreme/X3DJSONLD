@@ -2,7 +2,7 @@
 # Run a X3DJSONLD Serializer test suite.  Compares input XML to X3DJSONLD .x3d.new files, Generates many outputs, runs them
 # requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
 IFS=$'\n\t'
-# set -euo pipefail
+set -euo pipefail
 
 
 # Run the Test Suite
@@ -28,6 +28,7 @@ export BATCH_SIZE=1
 GRAALJSNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.js/'))
 GRAALPYNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.py/'))
 GRAALRBNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.rb/'))
+JRUBYNAMES=($(printf '%s\n' ${X3DJFILES[@]} | sed -e 's/\.x3d[jv]*$/.rb/'))
 
 #if false
 #then
@@ -104,5 +105,21 @@ then
 	pushd ../truffleruby
 	echo "Running TruffleRuby..."
 	printf '%s\n' "${GRAALRBNAMES[@]}" | sed -e "$EXTOGRAALRB" -e "$DATATOGRAALRB" -e "$ROOTTOGRAALRB" -e "$PERSONALTOGRAALJS" -e "$PHYSICSTOGRAALRB" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALRB}"
+	popd
+fi
+
+
+export DATATOJRUBY="s/\/data\//\/jruby\/${QUOTEOUTPUTFOLDER}\/data\//"
+export PERSONALTOJRUBY="s/\/personal\//\/jruby\/${QUOTEOUTPUTFOLDER}\/personal\//"
+export PHYSICSTOJRUBY="s/\/physics\//\/jruby\/${QUOTEOUTPUTFOLDER}\/physics\//"
+export EXTOJRUBY="s/\/Library\//\/jruby\/${QUOTEOUTPUTFOLDER}\/Library\//" 
+export ROOTTOJRUBY="s/\/x3d_code\/www.web3d.org\//\/jruby\/${QUOTEOUTPUTFOLDER}\/x3d_code\/www_web3d_org\//"
+
+if [ $# -gt 0 ]
+then
+	pushd ../jruby
+	echo "Running JRuby..."
+	echo "printf '%s\n' ${JRUBYNAMES[@]} | sed -e $EXTOJRUBY -e $DATATOJRUBY -e $ROOTTOJRUBY -e $PERSONALTOJRUBY -e $PHYSICSTOJRUBY | xargs -L ${BATCH_SIZE} -P $PROCESSORS ${JAVA} -cp "${X3DJSONLD}/X3DJSAIL.4.0.full.jar" -Xss1g -Xmx4g -jar ${JRUBY}"
+	printf '%s\n' "${JRUBYNAMES[@]}" | sed -e "$EXTOJRUBY" -e "$DATATOJRUBY" -e "$ROOTTOJRUBY" -e "$PERSONALTOJRUBY" -e "$PHYSICSTOJRUBY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${JAVA}" -cp "${X3DJSONLD}/X3DJSAIL.4.0.full.jar" -Xss1g -Xmx4g -jar "${JRUBY}"
 	popd
 fi

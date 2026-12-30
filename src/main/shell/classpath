@@ -7,19 +7,19 @@ if uname | grep -q "Linux"; then
   export OUTPUTFOLDER=net/coderextreme
   export NODE=node
   export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
-  export JAVA=${HOMESFOLDER}/$USERNAME/Downloads/graalvm-community-25.6.5.1+2.1/bin/java
-  export JAVAC=${HOMESFOLDER}/$USERNAME/Downloads/graalvm-community-25.6.5.1+2.1/bin/javac
   export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD
+  export GRAALVM_HOME=${X3DJSONLD}/tools/graalvm
+  export JAVA=${GRAALVM_HOME}/bin/java
+  export JAVAC=${GRAALVM_HOME}/bin/javac
   export GRAALREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/graalvm
   export WEB3DREPO=${HOMESFOLDER}/$USERNAME/.m2/repository/org/web3d/x3d/X3DJSAIL
-  export CLASSPATH="${X3DJSONLD}/X3DJSAIL.4.0.full.jar:${WEB3DREPO}/4.0.full/X3DJSAIL.4.0.full.jar:${WEB3DREPO}/4.0-full/X3DJSAIL.4.0-full.jar:.:../../..:../java:${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar"
+  export CLASSPATH=".:${X3DJSONLD}/X3DJSAIL.4.0.full.jar:${WEB3DREPO}/4.0.full/X3DJSAIL.4.0.full.jar:${WEB3DREPO}/4.0-full/X3DJSAIL.4.0-full.jar:../../..:../java:${X3DJSONLD}/target/X3DJSONLD-14.0-SNAPSHOT.jar"
   export GRAAL_CLASSPATH="${CLASSPATH}:$(cat ../../../cp.txt)"
   export GRAALPY=../shell/graalall.sh
   export GRAALJS=../shell/graalall.sh
   export GRAALRB=../shell/graalall.sh
   export TRUFFLERUBY=../shell/graalall.sh
-
-  export JRUBY="${DOWNLOADS}/jruby-complete-10.1.3.1.jar"
+  export JRUBY="${X3DJSONLD}/jruby-complete-10.1.3.1.jar"
   export CLOJURE="clojure"
   source ${X3DJSONLD}/src/main/python/venv/bin/activate
 else
