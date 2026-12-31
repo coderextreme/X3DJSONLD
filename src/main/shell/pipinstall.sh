@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install needed python packages
 IFS=$'\n\t'
-set -euo pipefail
+# set -euo pipefail
 
 . ../shell/classpath
 

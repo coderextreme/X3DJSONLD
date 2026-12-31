@@ -43,27 +43,33 @@ echo Running Clojure
 OLDCLASSPATH=${CLASSPATH}
 unset CLASSPATH
 FILES=($(ls -1d "$@" | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d[jv]*$/.clj/' | sed -e "$EXTOCLOJURE" -e "$DATATOCLOJURE" -e "$ROOTTOCLOJURE" -e "$PERSONALTOCLOJURE" | sed -e 's/\(data\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e 's/\(personal\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e "$MAINTODOTDOT" ))
-for i in "${FILES[@]}"
+for DIVIDEDFOLDER in net/divided "${OUTPUTFOLDER}"
 do
-	echo "file $i"
-	MODEL=`basename "$i" .clj`
-	echo "Creating model $MODEL"
-	CHILDPATH=`dirname "$i"`
-	PARENTFOLDER=`basename "$CHILDPATH"`
-	APPSFOLDER="../clojure/${OUTPUTFOLDER}/${PARENTFOLDER}"
-	echo "Creating appsfolder $APPSFOLDER"
-	mkdir -p "$APPSFOLDER"
-	pushd "$APPSFOLDER"
-	echo "lein new app $MODEL --force"
-	lein new app "$MODEL" --force
-	popd
+	echo "${FILES[@]}"
+	for i in "${FILES[@]}"
+	do
+		echo "file $i"
+		MODEL=`basename "$i" .clj`
+		echo "Creating model $MODEL"
+		CHILDPATH=`dirname "$i"`
+		PARENTFOLDER=`basename "$CHILDPATH"`
+		APPSFOLDER="../clojure/${DIVIDEDFOLDER}/${PARENTFOLDER}"
+		echo "Creating appsfolder $APPSFOLDER"
+		mkdir -p "$APPSFOLDER"
+		pushd "$APPSFOLDER"
+		echo "lein new app $MODEL --force"
+		lein new app "$MODEL" --force
+		popd
 
-	echo "cat ../resources/project.clj.template | sed s/{{MODEL}}/${MODEL}/g > $APPSFOLDER/$MODEL/project.clj"
-	cat ../resources/project.clj.template | sed s/{{MODEL}}/"${MODEL}"/g > "$APPSFOLDER/$MODEL/project.clj"
-	echo "cp $i  $APPSFOLDER/$MODEL/src/$MODEL/$MODEL.clj"
-	cp "$i"  "$APPSFOLDER/$MODEL/src/$MODEL/$MODEL.clj"
-	pushd "$APPSFOLDER/$MODEL"
-	echo "lein run"
-	lein run
-	popd
+		echo "cat ../resources/project.clj.template | sed s/{{MODEL}}/${MODEL}/g > $APPSFOLDER/$MODEL/project.clj"
+		cat ../resources/project.clj.template | sed s/{{MODEL}}/"${MODEL}"/g > "$APPSFOLDER/$MODEL/project.clj"
+		# echo "cp $i  $APPSFOLDER/$MODEL/src/$MODEL/$MODEL.clj"
+		# cp "$i"  "$APPSFOLDER/$MODEL/src/$MODEL/$MODEL.clj"
+		echo "cp $APPSFOLDER/$MODEL/data/$MODEL.clj $APPSFOLDER/$MODEL/src/$MODEL/$MODEL.clj"
+		cp "$APPSFOLDER/$MODEL/data/$MODEL.clj" "$APPSFOLDER/$MODEL/src/$MODEL/$MODEL.clj"
+		pushd "$APPSFOLDER/$MODEL"
+		echo "lein run"
+		lein run
+		popd
+	done
 done
