@@ -33,6 +33,12 @@ convertJSON([
 	codeOutput : "../"
 	},
 	{ 
+	serializer : "JavaDividedSerializer",
+	folder : "./",
+	extension : ".java",
+	codeOutput : "../"
+	},
+	{ 
 	serializer : 'DOMSerializer',
 	folder : "./",
 	extension : ".x3d.new"

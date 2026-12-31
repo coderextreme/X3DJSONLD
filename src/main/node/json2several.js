@@ -7,7 +7,7 @@ import convertJSON from "./convertJSON.js";
 process.argv.shift();
 process.argv.shift();
 
-let serializers = "TruffleRuby,JRuby,Gura,Java,Dart,ECMAScript,DOM,VRMLScript,Node,C,Cpp,CppFunctionBody,Quarter,GraalJS,Clojure,GraalJSNew,Python,GraalPy,Pascal,Go";
+let serializers = "TruffleRuby,JRuby,Gura,Java,JavaDivided,Dart,ECMAScript,DOM,VRMLScript,Node,C,Cpp,CppFunctionBody,Quarter,GraalJS,Clojure,GraalJSNew,Python,GraalPy,Pascal,Go";
 if (process.argv.length > 0 && process.argv[0] === "-serializers") {
 	if (process.argv.length > 1) {
 		serializers = process.argv[1];
@@ -47,6 +47,13 @@ const serializer_choices = {
 	{ 
 	serializer : "JavaSerializer",
 	folder : "../java/net/coderextreme/",
+	extension : ".java",
+	codeOutput : "../"
+	},
+"JavaDivided":
+	{
+	serializer : "JavaDividedSerializer",
+	folder : "../java/net/divided/",
 	extension : ".java",
 	codeOutput : "../"
 	},

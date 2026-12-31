@@ -26,6 +26,7 @@ import GoSerializer from './GoSerializer.js';
 import JavaScriptSerializer from './JavaScriptSerializer.js';
 import JavaScriptSerializerNew from './JavaScriptSerializerNew.js';
 import JavaSerializer from './JavaSerializer.js';
+import JavaDividedSerializer from './JavaDividedSerializer.js';
 import NodeSerializer from './NodeSerializer.js';
 import PascalSerializer from './PascalSerializer.js';
 import PythonSerializer from './PythonSerializer.js';

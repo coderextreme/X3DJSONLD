@@ -14,7 +14,6 @@ IFS=$'\n\t'
 pushd ../java
 "${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
 popd
-export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
 export X3DJSAIL_JSONEXT=json
 export OVERWRITE=---overwrite
 export STYLESHEETDIR=../lib/stylesheets
@@ -22,23 +21,27 @@ export BATCH_SIZE=1
 
 . ../shell/x3d2json
 
-for FILE in "${X3DJFILES[@]}"; do
-	echo "$FILE"
-	[[ "$FILE" != *.x3dj ]] && continue
-	BASE=`basename "$FILE" .x3dj`
-	X3DNEW="../data/${BASE}.x3d.new"
-	X3D="../data/${BASE}.x3d"
-	CHILDPATH=`dirname "$FILE"`
-	PARENTFOLDER=`basename "$CHILDPATH"`
-	FOLDER="${OUTPUTFOLDER}/${PARENTFOLDER}"
-	#PACKAGE=`echo "${FOLDER}" | sed 's/\//./g'`
-	PACKAGE="${FOLDER}"
-	echo "package $PACKAGE"
 
-	pushd ../java
-		# mkdir -p ./"$FOLDER"
-		echo "running java"
-		echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}/${BASE}.java"
-		java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"/"${BASE}.java"
-	popd
+for JAVAFOLDER in net/divided "${OUTPUTFOLDER}"
+do
+	for FILE in "${X3DJFILES[@]}"; do
+		echo "$FILE"
+		[[ "$FILE" != *.x3dj ]] && continue
+		BASE=`basename "$FILE" .x3dj`
+		X3DNEW="../data/${BASE}.x3d.new"
+		X3D="../data/${BASE}.x3d"
+		CHILDPATH=`dirname "$FILE"`
+		PARENTFOLDER=`basename "$CHILDPATH"`
+		FOLDER="${JAVAFOLDER}/${PARENTFOLDER}"
+		#PACKAGE=`echo "${FOLDER}" | sed 's/\//./g'`
+		PACKAGE="${FOLDER}"
+		echo "package $PACKAGE"
+
+		pushd ../java
+			# mkdir -p ./"$FOLDER"
+			echo "running java"
+			echo "java -cp $CLASSPATH -Xss1g -Xmx4g ${PACKAGE}/${BASE}.java"
+			java -cp "$CLASSPATH" -Xss1g -Xmx4g "${PACKAGE}"/"${BASE}.java"
+		popd
+	done
 done

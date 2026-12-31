@@ -17,7 +17,7 @@
         ],
         "meta": [
           {
-            "@name":"title",
+            "@name":"old_title",
             "@content":"C:\\X3D_LB_CS\\X3D_CS_LB_DEV\\Assets\\StreamingAssets\\Jin_LOA1_OneMesh.x3d"
           },
           {
@@ -25,7 +25,7 @@
             "@content":"Min Joo Lee"
           },
           {
-            "@name":"one-mesh model creator",
+            "@name":"one_mesh_model_creator",
             "@content":"Yujin Jung"
           },
           {
@@ -45,7 +45,7 @@
             "@content":"2026-11-11"
           },
           {
-            "@name":"description",
+            "@name":"old_description",
             "@content":"Articulated 3D game character designed with a general graphics tool, then converted into an X3D HAnim model."
           },
           {
@@ -90,7 +90,7 @@
           },
           {
             "@name":"translated",
-            "@content":"29 December 2026"
+            "@content":"30 December 2026"
           },
           {
             "@name":"generator",

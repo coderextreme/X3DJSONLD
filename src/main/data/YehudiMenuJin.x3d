@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
-<X3D profile='Immersive' version='4.0' xmlns:xsd='https://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-4.0.xsd'>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd"><X3D profile="Immersive" version="4.0">
 <head>
 <component name="HAnim" level="3" />
 <meta name="title" content="YehudiMenuJin.x3d" />
@@ -71,7 +70,7 @@
     <ScalarInterpolator DEF="AnimationAdapter_JinWink" key="0 0.25 0.5 0.75 1" keyValue="0 0.5 1 0.5 0" />
     <Switch DEF="SceneSwitcher" whichChoice="0">
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim0_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim0_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim0_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim0_sacrum" name="sacrum">
 </HAnimSegment>
@@ -656,7 +655,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim1_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim1_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim1_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim1_sacrum" name="sacrum">
 </HAnimSegment>
@@ -1241,7 +1240,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim2_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim2_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim2_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim2_sacrum" name="sacrum">
 </HAnimSegment>
@@ -1826,7 +1825,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim3_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim3_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim3_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim3_sacrum" name="sacrum">
 </HAnimSegment>
@@ -2412,7 +2411,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim4_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim4_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim4_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim4_sacrum" name="sacrum">
 </HAnimSegment>
@@ -2997,7 +2996,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim5_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim5_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim5_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim5_sacrum" name="sacrum">
 </HAnimSegment>
@@ -3582,7 +3581,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim6_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim6_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim6_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim6_sacrum" name="sacrum">
 </HAnimSegment>
@@ -4167,7 +4166,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim7_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim7_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim7_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim7_sacrum" name="sacrum">
 </HAnimSegment>
@@ -4752,7 +4751,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim8_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim8_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim8_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim8_sacrum" name="sacrum">
 </HAnimSegment>
@@ -5337,7 +5336,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim9_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim9_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim9_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim9_sacrum" name="sacrum">
 </HAnimSegment>
@@ -5922,7 +5921,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim10_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim10_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim10_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim10_sacrum" name="sacrum">
 </HAnimSegment>
@@ -6507,7 +6506,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim11_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim11_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim11_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim11_sacrum" name="sacrum">
 </HAnimSegment>
@@ -7092,7 +7091,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim12_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim12_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim12_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim12_sacrum" name="sacrum">
 </HAnimSegment>
@@ -7688,7 +7687,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim13_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim13_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim13_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim13_sacrum" name="sacrum">
 </HAnimSegment>
@@ -8273,7 +8272,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim14_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim14_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim14_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim14_sacrum" name="sacrum">
 </HAnimSegment>
@@ -8858,7 +8857,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim15_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim15_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim15_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim15_sacrum" name="sacrum">
 </HAnimSegment>
@@ -9442,7 +9441,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim16_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim16_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim16_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim16_sacrum" name="sacrum">
 </HAnimSegment>
@@ -10028,7 +10027,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim17_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim17_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim17_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim17_sacrum" name="sacrum">
 </HAnimSegment>
@@ -10613,7 +10612,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim18_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim18_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim18_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim18_sacrum" name="sacrum">
 </HAnimSegment>
@@ -11198,7 +11197,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim19_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim19_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim19_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim19_sacrum" name="sacrum">
 </HAnimSegment>
@@ -11783,7 +11782,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim20_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim20_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim20_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim20_sacrum" name="sacrum">
 </HAnimSegment>
@@ -12368,7 +12367,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim21_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim21_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim21_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim21_sacrum" name="sacrum">
 </HAnimSegment>
@@ -12953,7 +12952,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim22_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim22_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim22_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim22_sacrum" name="sacrum">
 </HAnimSegment>
@@ -13538,7 +13537,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim23_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim23_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim23_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim23_sacrum" name="sacrum">
 </HAnimSegment>
@@ -14123,7 +14122,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim24_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim24_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim24_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim24_sacrum" name="sacrum">
 </HAnimSegment>
@@ -14708,7 +14707,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim25_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim25_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim25_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim25_sacrum" name="sacrum">
 </HAnimSegment>
@@ -15293,7 +15292,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim26_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim26_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim26_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim26_sacrum" name="sacrum">
 </HAnimSegment>
@@ -15878,7 +15877,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim27_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim27_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim27_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim27_sacrum" name="sacrum">
 </HAnimSegment>
@@ -16463,7 +16462,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim28_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim28_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim28_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim28_sacrum" name="sacrum">
 </HAnimSegment>
@@ -17048,7 +17047,7 @@
 </HAnimHumanoid>
 </Group>
 <Group>
-<HAnimHumanoid version="2.0" DEF="hanim29_humanoid" name="humanoid">
+<HAnimHumanoid DEF="hanim29_humanoid" version="2.0" name="humanoid">
 <HAnimJoint DEF="hanim29_humanoid_root" name="humanoid_root" containerField="skeleton">
 <HAnimSegment DEF="hanim29_sacrum" name="sacrum">
 </HAnimSegment>
@@ -19005,7 +19004,8 @@
     <Script DEF="Choice0">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 0;
       }
@@ -19042,7 +19042,8 @@
     <Script DEF="Choice1">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 1;
       }
@@ -19079,7 +19080,8 @@
     <Script DEF="Choice2">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 2;
       }
@@ -19116,7 +19118,8 @@
     <Script DEF="Choice3">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 3;
       }
@@ -19153,7 +19156,8 @@
     <Script DEF="Choice4">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 4;
       }
@@ -19190,7 +19194,8 @@
     <Script DEF="Choice5">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 5;
       }
@@ -19227,7 +19232,8 @@
     <Script DEF="Choice6">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 6;
       }
@@ -19264,7 +19270,8 @@
     <Script DEF="Choice7">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 7;
       }
@@ -19301,7 +19308,8 @@
     <Script DEF="Choice8">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 8;
       }
@@ -19338,7 +19346,8 @@
     <Script DEF="Choice9">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 9;
       }
@@ -19375,7 +19384,8 @@
     <Script DEF="Choice10">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 10;
       }
@@ -19412,7 +19422,8 @@
     <Script DEF="Choice11">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 11;
       }
@@ -19449,7 +19460,8 @@
     <Script DEF="Choice12">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 12;
       }
@@ -19486,7 +19498,8 @@
     <Script DEF="Choice13">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 13;
       }
@@ -19523,7 +19536,8 @@
     <Script DEF="Choice14">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 14;
       }
@@ -19560,7 +19574,8 @@
     <Script DEF="Choice15">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 15;
       }
@@ -19597,7 +19612,8 @@
     <Script DEF="Choice16">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 16;
       }
@@ -19634,7 +19650,8 @@
     <Script DEF="Choice17">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 17;
       }
@@ -19671,7 +19688,8 @@
     <Script DEF="Choice18">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 18;
       }
@@ -19708,7 +19726,8 @@
     <Script DEF="Choice19">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 19;
       }
@@ -19745,7 +19764,8 @@
     <Script DEF="Choice20">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 20;
       }
@@ -19782,7 +19802,8 @@
     <Script DEF="Choice21">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 21;
       }
@@ -19819,7 +19840,8 @@
     <Script DEF="Choice22">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 22;
       }
@@ -19856,7 +19878,8 @@
     <Script DEF="Choice23">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 23;
       }
@@ -19893,7 +19916,8 @@
     <Script DEF="Choice24">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 24;
       }
@@ -19930,7 +19954,8 @@
     <Script DEF="Choice25">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 25;
       }
@@ -19967,7 +19992,8 @@
     <Script DEF="Choice26">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 26;
       }
@@ -20004,7 +20030,8 @@
     <Script DEF="Choice27">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 27;
       }
@@ -20041,7 +20068,8 @@
     <Script DEF="Choice28">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 28;
       }
@@ -20078,7 +20106,8 @@
     <Script DEF="Choice29">
       <field name="touchTime" type="SFTime" accessType="inputOnly"/>
       <field name="choice" type="SFInt32" accessType="outputOnly"/>
-      <![CDATA[ecmascript:
+      <![CDATA[
+      ecmascript:
       function set_touchTime(value) {
           choice = 29;
       }

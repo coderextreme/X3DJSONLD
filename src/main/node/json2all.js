@@ -33,6 +33,12 @@ convertJSON([
 	codeOutput : "../"
 	},
 	{ 
+	serializer : "JavaDividedSerializer",
+	folder : "../java/net/divided/",
+	extension : ".java",
+	codeOutput : "../"
+	},
+	{ 
 	serializer : "DartSerializer",
 	folder : "../dart/net/coderextreme/",
 	extension : ".dart",

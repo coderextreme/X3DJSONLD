@@ -21,7 +21,7 @@
             "@content":"Min Joo Lee"
           },
           {
-            "@name":"one-mesh model creator",
+            "@name":"one_mesh_model_creator",
             "@content":"Yujin Jung"
           },
           {
@@ -78,7 +78,7 @@
           },
           {
             "@name":"translated",
-            "@content":"29 December 2026"
+            "@content":"30 December 2026"
           },
           {
             "@name":"generator",

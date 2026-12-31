@@ -18,6 +18,9 @@
         "meta": [
           {
             "@name":"title",
+            "@content":"Jin LOA1 One-Mesh Stand — Physics Ragdoll Experiment"
+          },
+          {
             "@content":"C:\\X3D_LB_CS\\X3D_CS_LB_DEV\\Assets\\StreamingAssets\\Jin_LOA1_OneMesh.x3d"
           },
           {
@@ -25,7 +28,7 @@
             "@content":"Min Joo Lee"
           },
           {
-            "@name":"one-mesh model creator",
+            "@name":"one_mesh_model_creator",
             "@content":"Yujin Jung"
           },
           {
@@ -43,6 +46,9 @@
           {
             "@name":"modified",
             "@content":"2026-11-11"
+          },
+          {
+            "@content":"Original Jin LOA1 skinned HAnim humanoid and stand pose, with an experimental RigidBodyPhysics ragdoll. Click the figure to toggle physics and reset."
           },
           {
             "@name":"description",
@@ -81,16 +87,8 @@
             "@content":"../license.html"
           },
           {
-            "@name":"title",
-            "@content":"Jin LOA1 One-Mesh Stand — Physics Ragdoll Experiment"
-          },
-          {
-            "@name":"description",
-            "@content":"Original Jin LOA1 skinned HAnim humanoid and stand pose, with an experimental RigidBodyPhysics ragdoll. Click the figure to toggle physics and reset."
-          },
-          {
             "@name":"translated",
-            "@content":"29 December 2026"
+            "@content":"30 December 2026"
           },
           {
             "@name":"generator",
