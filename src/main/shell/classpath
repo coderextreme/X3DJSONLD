@@ -10,6 +10,7 @@ if [ -z "${X3DJSONLD_ENV+x}" ]; then
 	  export USERNAME=yottzumm
 	  export OUTPUTFOLDER=net/coderextreme
 	  export X3DJSAILPATH=net/x3djsail
+	  export DIVIDEDPATH=net/divided
 	  export NODE=node
 	  export DOWNLOADS=${HOMESFOLDER}/$USERNAME/Downloads
 	  export X3DJSONLD=${HOMESFOLDER}/$USERNAME/X3DJSONLD
