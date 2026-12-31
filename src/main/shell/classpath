@@ -45,7 +45,7 @@ if [ -z "${X3DJSONLD_ENV+x}" ]; then
 
     export PIP=pip3
     #export PIP=pipx
-    export PYTHON=python
+    export PYTHON=python3
     echo install python
     . ../shell/pipinstall.sh
 

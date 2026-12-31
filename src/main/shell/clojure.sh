@@ -43,7 +43,7 @@ echo Running Clojure
 OLDCLASSPATH=${CLASSPATH}
 unset CLASSPATH
 FILES=($(ls -1d "$@" | grep -v intermediate | grep -v "\.new" | sed -e 's/\.x3d[jv]*$/.clj/' | sed -e "$EXTOCLOJURE" -e "$DATATOCLOJURE" -e "$ROOTTOCLOJURE" -e "$PERSONALTOCLOJURE" | sed -e 's/\(data\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e 's/\(personal\)\/\(.*\).clj/\1\/\2\/\1\/\2.clj/' | sed -e "$MAINTODOTDOT" ))
-for DIVIDEDFOLDER in net/divided "${OUTPUTFOLDER}"
+for DIVIDEDFOLDER in "${DIVIDEDPATH}" "${OUTPUTFOLDER}"
 do
 	echo "${FILES[@]}"
 	for i in "${FILES[@]}"

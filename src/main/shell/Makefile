@@ -2,11 +2,40 @@
 RUN_bash ?= bash
 RUN_sh ?= sh
 
+# Rule to generate config.mk from your shell script
+config.mk: setup.sh
+	./setup.sh > $@
+
+all: config.mk
+
+# Include the generated file (the '-' suppresses the initial missing-file warning)
+include config.mk
+
+export
+
 .DEFAULT_GOAL := help
 .DELETE_ON_ERROR:
 .PHONY: all help ant2html clojure createjson make pascal runcastle rungraaljs rungraalpy runjava runjruby runpython runruby runsaxon runtidy translate x3djsail x3djsonld
 
-all: ant2html createjson make pascal runcastle rungraaljs rungraalpy runjava runjruby runpython runruby runsaxon runtidy translate x3djsail x3djsonld
+# all: ant2html createjson make pascal runcastle rungraaljs rungraalpy runjava runjruby runpython runruby runsaxon runtidy translate x3djsail x3djsonld
+
+.SECONDEXPANSION:
+
+X3D_DIR  := ../data
+JAVA_DIR := ../java
+
+ALL_X3D   := $(wildcard $(X3D_DIR)/*.x3d)
+CLEAN_X3D := $(foreach f,$(ALL_X3D),$(if $(findstring new,$(notdir $(f))),,$(f)))
+X3D_NAMES := $(basename $(notdir $(CLEAN_X3D)))
+
+JAVA_SUBDIRS := $(wildcard $(JAVA_DIR)/net/*/data)
+JAVA_FILES   := $(foreach dir,$(JAVA_SUBDIRS),$(addprefix $(dir)/,$(addsuffix .java,$(X3D_NAMES))))
+
+all: $(JAVA_FILES)
+
+$(JAVA_DIR)/%.java: $(X3D_DIR)/$$(notdir $$*).x3d
+	@mkdir -p $(@D)
+	$(RUN_bash) ./runjava.sh $<
 
 help:
 	@echo 'Targets: all, or any of:'

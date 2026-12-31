@@ -4,7 +4,6 @@
 IFS=$'\n\t'
 # set -euo pipefail
 
-
 # Run the Test Suite
 
 # accepts files with .x3d extension
@@ -20,7 +19,7 @@ export BATCH_SIZE=1
 . ../shell/x3d2json
 
 
-for JAVAFOLDER in net/divided "${OUTPUTFOLDER}"
+for JAVAFOLDER in "${DIVIDEDPATH}" "${OUTPUTFOLDER}"
 do
 	for FILE in "${X3DJFILES[@]}"; do
 		echo "$FILE"
