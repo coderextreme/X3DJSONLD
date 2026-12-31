@@ -1,6 +1,6 @@
 #!/bin/bash
 # translate .x3d files to Java files, and run the Java files to produce output
-# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, ${OUTPUTFOLDER}/RunSaxon.java, ${OUTPUTFOLDER}/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail
 
@@ -11,9 +11,7 @@ IFS=$'\n\t'
 
 . ../shell/classpath
 
-pushd ../java
-"${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
-popd
+
 export X3DJSAIL_JSONEXT=json
 export OVERWRITE=---overwrite
 export STYLESHEETDIR=../lib/stylesheets

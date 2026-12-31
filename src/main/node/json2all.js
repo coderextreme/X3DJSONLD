@@ -104,6 +104,11 @@ convertJSON([
 	codeOutput : "../"
 	},
 	{ 
+	serializer : 'ClojureDividedSerializer',
+	folder : "../clojure/net/divided/",
+	extension : ".clj",
+	codeOutput : "../"
+	{ 
 	serializer : 'JavaScriptSerializerNew',
 	folder : "../graaljs/net/remove/",
 	extension : ".js",

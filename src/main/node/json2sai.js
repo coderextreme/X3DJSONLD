@@ -74,6 +74,12 @@ convertJSON([
 	codeOutput : "../"
 	},
 	{ 
+	serializer : 'ClojureDividedSerializer',
+	folder : "./",
+	extension : ".clj",
+	codeOutput : "../"
+	},
+	{ 
 	serializer : 'GraalPySerializer',
 	folder : "../graalpy/net/coderextreme/",
 	extension : ".py",

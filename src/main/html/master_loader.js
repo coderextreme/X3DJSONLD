@@ -3,8 +3,8 @@
 import X3DJSONLD from '../node/X3DJSONLD.js';
 import JavaScriptSerializer from '../node/JavaScriptSerializer.js';
 import CppFunctionBodySerializer from '../node/CppFunctionBodySerializer.js';
-import ClojureSerializer from '../node/ClojureSerializer.js';
-import JavaSerializer from '../node/JavaSerializer.js';
+import ClojureDividedSerializer from '../node/ClojureDividedSerializer.js';
+import JavaDividedSerializer from '../node/JavaDividedSerializer.js';
 import GraalPySerializer from '../node/GraalPySerializer.js';
 import JRubySerializer from '../node/JRubySerializer.js';
 import TruffleRubySerializer from '../node/TruffleRubySerializer.js';
@@ -82,7 +82,7 @@ async function updateOthersFromJsonObj(jsonObj, element, mapToMethod, fieldTypes
     } catch (e) { $('#python').val("Error generating GraalPy: " + e.message); }
 
     try {
-        let javaSerializer = new JavaSerializer();
+        let javaSerializer = new JavaDividedSerializer();
         $('#java').val(javaSerializer.serializeToString(jsonObj, element, baseFileName, mapToMethod, fieldTypes));
     } catch (e) { $('#java').val("Error generating Java: " + e.message); }
 
@@ -92,7 +92,7 @@ async function updateOthersFromJsonObj(jsonObj, element, mapToMethod, fieldTypes
     } catch (e) { $('#cpp').val("Error generating C++: " + e.message); }
 
     try {
-        let clojureSerializer = new ClojureSerializer();
+        let clojureSerializer = new ClojureDividedSerializer();
         $('#clojure').val(clojureSerializer.serializeToString(jsonObj, element, baseFileName, mapToMethod, fieldTypes));
     } catch (e) { $('#clojure').val("Error generating Clojure: " + e.message); }
 

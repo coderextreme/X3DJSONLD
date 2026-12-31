@@ -7,7 +7,7 @@ import convertJSON from "./convertJSON.js";
 process.argv.shift();
 process.argv.shift();
 
-let serializers = "TruffleRuby,JRuby,Gura,Java,JavaDivided,Dart,ECMAScript,DOM,VRMLScript,Node,C,Cpp,CppFunctionBody,Quarter,GraalJS,Clojure,GraalJSNew,Python,GraalPy,Pascal,Go";
+let serializers = "TruffleRuby,JRuby,Gura,Java,JavaDivided,Dart,ECMAScript,DOM,VRMLScript,Node,C,Cpp,CppFunctionBody,Quarter,GraalJS,Clojure,ClojureDivided,GraalJSNew,Python,GraalPy,Pascal,Go";
 if (process.argv.length > 0 && process.argv[0] === "-serializers") {
 	if (process.argv.length > 1) {
 		serializers = process.argv[1];
@@ -130,6 +130,13 @@ const serializer_choices = {
 	{ 
 	serializer : 'ClojureSerializer',
 	folder : "../clojure/net/coderextreme/",
+	extension : ".clj",
+	codeOutput : "../../../../"
+	},
+"ClojureDivided":
+	{ 
+	serializer : 'ClojureDividedSerializer',
+	folder : "../clojure/net/divided/",
 	extension : ".clj",
 	codeOutput : "../../../../"
 	},

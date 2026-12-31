@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run graalall.sh against a GraalPy file to produce XML and JSON outputs
-# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java
+# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, ${OUTPUTFOLDER}/RunSaxon.java, ${OUTPUTFOLDER}/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail
 
@@ -11,9 +11,6 @@ IFS=$'\n\t'
 
 . ../shell/classpath
 
-pushd ../java
-"${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
-popd
 export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
 export X3DJSAIL_JSONEXT=json
 export OVERWRITE=---overwrite
@@ -54,6 +51,6 @@ if [ $# -gt 0 ]
 then
 	pushd ../graalpy
 	echo "Running GraalPy..."
-	printf '%s\n' "${GRAALPYNAMES[@]}" | sed -e "$EXTOGRAALPY" -e "$DATATOGRAALPY" -e "$ROOTTOGRAALPY" -e "$PERSONALTOGRAALJS" -e "$PHYSICSTOGRAALPY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALPY}"
+	printf '%s\n' "${GRAALPYNAMES[@]}" | sed -e "$EXTOGRAALPY" -e "$DATATOGRAALPY" -e "$ROOTTOGRAALPY" -e "$PERSONALTOGRAALPY" -e "$PHYSICSTOGRAALPY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALPY}"
 	popd
 fi
