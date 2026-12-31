@@ -116,6 +116,10 @@ with open("../clojure/net/coderextreme/data/X3Dautoclass.clj", "w") as f:
     f.write(code)
     f.close()
 
+with open("../clojure/net/divided/data/X3Dautoclass.clj", "w") as f:
+    f.write(code)
+    f.close()
+
 with open("../clojure/net/coderextreme/personal/X3Dautoclass.clj", "w") as f:
     f.write(code)
     f.close()

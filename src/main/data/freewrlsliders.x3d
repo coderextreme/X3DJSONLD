@@ -9,12 +9,12 @@
 	      <!--<component name='Shape' level='4'></component>-->
 	      <component name='Grouping' level='3'></component>
 	      <component name='Core' level='1'></component>
-    <meta content='x_itesliders.x3d' name='title'/>
+    <meta content='freewrlsliders.x3d' name='title'/>
     <meta content='8 August 2025' name='created'/>
     <meta content='29 December 2026' name='modified'/>
     <meta content='Bumpy flower with prototype sliders' name='description'/>
     <meta content='Doug Sanden, Christoph Valentin, John Carlson' name='creator'/>
-    <meta content='https://www.coderextreme.net/X3DJSONLD/src/main/data/x_itesliders.x3d' name='identifier'/>
+    <meta content='https://www.coderextreme.net/X3DJSONLD/src/main/data/freewrlsliders.x3d' name='identifier'/>
     <meta content='license.html' name='license'/>
     <meta name='generator' content='Vim, VI Improved'/>
 </head>
