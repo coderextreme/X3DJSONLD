@@ -2,7 +2,7 @@
 
 # Convert X3D JSON to DOM and a host of X3D binding files
 
-Version 12
+Version 15:  New, Linux quickstart: https://github.com/coderextreme/X3DJSONLD/blob/main/QUICKSTART.md
 
 
 * Download and install git
