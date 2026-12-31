@@ -11,6 +11,7 @@ rm ./src/main/graalpy/net/coderextreme/${folder}/*
 rm ./src/main/gura/net/coderextreme/${folder}/*
 rm ./src/main/java/net/coderextreme/${folder}/*
 rm ./src/main/java/net/x3djsail/${folder}/*
+rm ./src/main/java/net/divided/${folder}/*
 rm ./src/main/jruby/net/coderextreme/${folder}/*
 rm ./src/main/node/net/coderextreme/${folder}/*
 rm ./src/main/node/net/ecma/${folder}/*
