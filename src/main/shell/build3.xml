@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Put this in src/main/shell/ and run ant from there. Needs Ant 1.8+ and bash.
+  New models are found on every run.
+
+    ant                                  json, diff and all translations (like "make")
+    ant java -Dfiles="a*.x3d"            one stage; patterns are relative to data.dir
+    ant test -Dfiles="*.x3dj"
+    ant translate-Pascal
+  Override any property with -Dname=value (x3djsonld, node, java, javac, python, lein, ...).
+-->
+<project name="x3djsonld" default="all" basedir=".">
+  <property environment="env"/>
+  <condition property="home" value="${env.HOME}"><isset property="env.HOME"/></condition>
+  <property name="home" value="${user.home}"/>
+  <condition property="x3djsonld" value="${env.X3DJSONLD}"><isset property="env.X3DJSONLD"/></condition>
+  <property name="x3djsonld" value="${home}/X3DJSONLD"/>
+  <property name="data.dir" value="../data"/>
+  <property name="files" value="*.x3d *.x3dj"/>
+  <property name="bash" value="bash"/>
+
+  <condition property="sep" value=";" else=":"><os family="windows"/></condition>
+  <condition property="node" value="node.exe"><os family="windows"/></condition>
+  <condition property="java" value="java"><os family="windows"/></condition>
+  <condition property="javac" value="javac"><os family="windows"/></condition>
+  <condition property="venvpy" value="../python/venv/Scripts/python.exe"><os family="windows"/></condition>
+  <property name="node" value="node"/>
+  <property name="java.dir" value="${x3djsonld}/tools/graalvm"/>
+  <property name="java" value="${java.dir}/bin/java"/>
+  <property name="javac" value="${java.dir}/bin/javac"/>
+  <property name="venvpy" value="../python/venv/bin/python"/>
+  <property name="python" value="python3"/>
+  <property name="lein" value="lein"/>
+  <property name="jruby.jar" value="${x3djsonld}/jruby-complete-10.1.3.1.jar"/>
+  <property name="castle" value="${home}/Downloads/castle-model-viewer/castle-model-converter"/>
+
+  <fileset id="models" dir="${data.dir}" includes="${files}" excludes="**/*.new.*,**/*intermediate*"/>
+
+  <!-- shell settings and helpers shared by every step -->
+  <target name="-init">
+    <mkdir dir=".make"/>
+    <echo file=".make/lib.sh"><![CDATA[set -eo pipefail
+export NODE_OPTIONS="$${NODE_OPTIONS:---max-old-space-size=8192}" LEIN_BREAK_CONVENTION=true
+X='${x3djsonld}' SEP='${sep}' DATA='${data.dir}'
+NODE='${node}' JAVA='${java}' JAVAC='${javac}' PYTHON='${python}' VENVPY='${venvpy}' LEIN='${lein}'
+JRUBY_JAR='${jruby.jar}' CASTLE='${castle}'
+JSAIL="$X/X3DJSAIL.4.0.full.jar" CPTXT="$X/cp.txt"
+CP=".$SEP$JSAIL$SEP../../..$SEP../java$SEP$X/target/X3DJSONLD-14.0-SNAPSHOT.jar"
+JFLAGS='-Xss1g -Xmx4g'
+XERCES=com.sun.org.apache.xerces.internal.jaxp
+GRAALFLAGS=(-Djdk.xml.totalEntitySizeLimit=50000000 -Djdk.xml.entityExpansionLimit=0 -Xss1g -Xmx4g
+  --enable-native-access=ALL-UNNAMED -Dpolyglot.engine.WarnInterpreterOnly=false
+  -Djavax.xml.parsers.SAXParserFactory=$XERCES.SAXParserFactoryImpl
+  -Djavax.xml.parsers.DocumentBuilderFactory=$XERCES.DocumentBuilderFactoryImpl)
+graalcp() { echo "../java$SEP$JSAIL$SEP$(cat "$CPTXT")"; }
+# same renaming convertJSON.js applies to output names
+safe() { printf '%s\n' "$1" | sed -E -e 's,^\.\./,,' -e 's/[- ]/_/g' -e 's,^(.*/)([0-9].*|default|switch|for)$,\1_\2,'; }
+# true if $1 is missing or older than any input; a missing input is an error
+stale() {
+  local out=$1 d r=1; shift
+  [ -e "$out" ] || r=0
+  for d; do
+    [ -e "$d" ] || { echo "missing input: $d (needed by $out)" >&2; exit 2; }
+    if [ "$d" -nt "$out" ]; then r=0; fi
+  done
+  return $r
+}
+# remove the old output now, and a partial one if the step fails
+guard() {
+  case $1 in /*|?:*) PARTIAL=$1 ;; *) PARTIAL=$PWD/$1 ;; esac
+  mkdir -p "$(dirname "$1")"; rm -f "$1"
+  trap 'rc=$?; [ $rc = 0 ] || rm -f "$PARTIAL"; exit $rc' EXIT
+}
+# set per model: $stem as on disk, $s renamed, $model base name
+if [ -n "$1" ]; then stem="$DATA/$${1%.*}"; s=$(safe "$stem"); model=$(basename "$s"); fi
+]]></echo>
+  </target>
+
+  <!-- run a bash script once for each model -->
+  <macrodef name="each">
+    <attribute name="out" default=""/>
+    <attribute name="lang" default=""/>
+    <attribute name="serializers" default=""/>
+    <text name="script"/>
+    <sequential>
+      <apply executable="${bash}" dir="${basedir}" relative="true" parallel="false" failonerror="true">
+        <env key="OUT" value="@{out}"/>
+        <env key="LANGNAME" value="@{lang}"/>
+        <env key="SERIALIZERS" value="@{serializers}"/>
+        <arg value="-c"/>
+        <arg value=". .make/lib.sh&#10;@{script}"/>
+        <arg value="each"/>
+        <srcfile/>
+        <fileset refid="models"/>
+      </apply>
+    </sequential>
+  </macrodef>
+
+  <macrodef name="serialize">
+    <attribute name="lang"/>
+    <attribute name="out"/>
+    <attribute name="serializers"/>
+    <sequential>
+      <each lang="@{lang}" out="@{out}" serializers="@{serializers}"><![CDATA[
+out=$${OUT//@/$s}
+deps=("$stem.x3dj" ../schema/x3d-4.1-JSONSchema.json)
+for f in json2several convertJSON loadValidateServer X3DJSONLD DOMSerializer Script config \
+    mapToMethod mapToMethod2 fieldTypes $SERIALIZERS; do deps+=("../node/$f.js"); done
+stale "$out" "$${deps[@]}" || exit 0
+guard "$out"
+"$NODE" ../node/json2several.js -serializers $LANGNAME "$stem.x3dj"
+test -s "$out"
+      ]]></each>
+    </sequential>
+  </macrodef>
+
+  <macrodef name="compile">
+    <attribute name="class"/>
+    <attribute name="cp" default='"$CP"'/>
+    <sequential>
+      <exec executable="${bash}" failonerror="true">
+        <arg value="-c"/>
+        <arg value='. .make/lib.sh&#10;stale ../java/@{class}.class ../java/@{class}.java "$JSAIL" || exit 0&#10;cd ../java &amp;&amp; "$JAVAC" -cp @{cp} -proc:full @{class}.java'/>
+      </exec>
+    </sequential>
+  </macrodef>
+
+  <target name="helpers" depends="-init" description="compile the Java helpers">
+    <compile class="net/coderextreme/RunSaxon"/>
+    <compile class="net/coderextreme/X3DRoots"/>
+    <compile class="net/claude/RunScript" cp='"$(graalcp)"'/>
+  </target>
+
+  <target name="venv" depends="-init" description="create the Python venv">
+    <exec executable="${bash}" failonerror="true">
+      <arg value="-c"/>
+      <arg value='. .make/lib.sh&#10;[ -e .make/venv ] &amp;&amp; exit 0&#10;"$PYTHON" -m venv ../python/venv&#10;"$VENVPY" -m pip install --upgrade pip&#10;"$VENVPY" -m pip install x3d xmlschema&#10;touch .make/venv'/>
+    </exec>
+  </target>
+
+  <!-- XML -> X3D JSON; a .x3dj with no .x3d beside it is used as it is -->
+  <target name="json" depends="helpers" description="x3d to x3dj">
+    <each><![CDATA[
+[ -e "$stem.x3d" ] || exit 0
+stale "$stem.x3dj" "$stem.x3d" ../lib/stylesheets/X3dToJson.xslt || exit 0
+guard "$stem.x3dj"
+"$JAVA" -cp "$CP" net.coderextreme.RunSaxon ---overwrite --../lib/stylesheets/X3dToJson.xslt -x3dj "$stem.x3d"
+test -s "$stem.x3dj"
+    ]]></each>
+  </target>
+
+  <target name="translate-DOM" depends="json">
+    <serialize lang="DOM" out="../@.x3d.new" serializers="DOMSerializer"/>
+  </target>
+  <target name="translate-Java" depends="json">
+    <serialize lang="Java" out="../java/net/whole/@.java" serializers="JavaSerializer"/>
+  </target>
+  <target name="translate-JavaDivided" depends="json">
+    <serialize lang="JavaDivided" out="../java/net/divided/@.java" serializers="JavaDividedSerializer"/>
+  </target>
+  <target name="translate-Python" depends="json">
+    <serialize lang="Python" out="../python/net/whole/@.py" serializers="PythonSerializer"/>
+  </target>
+  <target name="translate-GraalPy" depends="json">
+    <serialize lang="GraalPy" out="../graalpy/net/whole/@.py" serializers="GraalPySerializer"/>
+  </target>
+  <target name="translate-GraalJS" depends="json">
+    <serialize lang="GraalJS" out="../graaljs/net/whole/@.js" serializers="JavaScriptSerializer"/>
+  </target>
+  <target name="translate-GraalJSNew" depends="json">
+    <serialize lang="GraalJSNew" out="../graaljs/net/remove/@.js" serializers="JavaScriptSerializerNew"/>
+  </target>
+  <target name="translate-TruffleRuby" depends="json">
+    <serialize lang="TruffleRuby" out="../truffleruby/net/whole/@.rb" serializers="TruffleRubySerializer"/>
+  </target>
+  <target name="translate-JRuby" depends="json">
+    <serialize lang="JRuby" out="../jruby/net/whole/@.rb" serializers="JRubySerializer"/>
+  </target>
+  <target name="translate-Node" depends="json">
+    <serialize lang="Node" out="../node/net/whole/@.js" serializers="NodeSerializer"/>
+  </target>
+  <target name="translate-ECMAScript" depends="json">
+    <serialize lang="ECMAScript" out="../node/net/ecma/@.mjs" serializers="ECMAScriptSerializer"/>
+  </target>
+  <target name="translate-VRMLScript" depends="json">
+    <serialize lang="VRMLScript" out="../vrml/net/whole/@.mjs" serializers="VRMLScriptSerializer"/>
+  </target>
+  <target name="translate-Dart" depends="json">
+    <serialize lang="Dart" out="../dart/net/whole/@.dart" serializers="DartSerializer"/>
+  </target>
+  <target name="translate-Gura" depends="json">
+    <serialize lang="Gura" out="../gura/net/whole/@.ura" serializers="GuraSerializer"/>
+  </target>
+  <target name="translate-C" depends="json">
+    <serialize lang="C" out="../c/net/whole/@.c" serializers="CSerializer"/>
+  </target>
+  <target name="translate-Cpp" depends="json">
+    <serialize lang="Cpp" out="../cplusplus/net/whole/@.cpp" serializers="CppSerializer"/>
+  </target>
+  <target name="translate-CppFunctionBody" depends="json">
+    <serialize lang="CppFunctionBody" out="../cplusplus/net/whole/@.h" serializers="CppFunctionBodySerializer"/>
+  </target>
+  <target name="translate-Quarter" depends="json">
+    <serialize lang="Quarter" out="../quarter/net/whole/@.cpp" serializers="QuarterSerializer"/>
+  </target>
+  <target name="translate-Pascal" depends="json">
+    <serialize lang="Pascal" out="../pascal/net/divided/@.pas" serializers="PascalSerializer JS2Pas"/>
+  </target>
+  <target name="translate-Go" depends="json">
+    <serialize lang="Go" out="../go/net/whole/@.go" serializers="GoSerializer"/>
+  </target>
+  <target name="translate-Clojure" depends="json">
+    <serialize lang="Clojure" out="../clojure/net/whole/@/@.clj" serializers="ClojureSerializer"/>
+  </target>
+  <target name="translate-ClojureDivided" depends="json">
+    <serialize lang="ClojureDivided" out="../clojure/net/divided/@/@.clj" serializers="ClojureDividedSerializer"/>
+  </target>
+
+  <target name="translate" depends="translate-DOM,translate-Java,translate-JavaDivided,translate-Python,translate-GraalPy,translate-GraalJS,translate-GraalJSNew,translate-TruffleRuby,translate-JRuby,translate-Node,translate-ECMAScript,translate-VRMLScript,translate-Dart,translate-Gura,translate-C,translate-Cpp,translate-CppFunctionBody,translate-Quarter,translate-Pascal,translate-Go,translate-Clojure,translate-ClojureDivided" description="all translations"/>
+  <target name="new" depends="translate-DOM" description="DOM round trip"/>
+
+  <target name="diff" depends="new" description="compare XML with the round trip">
+    <each><![CDATA[
+[ -e "$stem.x3d" ] || exit 0
+out=.make/diff/$s.txt
+stale "$out" "$stem.x3d" ../$s.x3d.new ../node/xmldiff.js || exit 0
+guard "$out"
+"$NODE" --trace-warnings ../node/xmldiff.js "$stem.x3d" ../$s.x3d.new > "$out"
+cat "$out"
+    ]]></each>
+  </target>
+
+  <!-- run the generated programs -->
+  <target name="java" depends="translate-Java,helpers">
+    <each><![CDATA[
+out=../$s.new.java.x3d
+src=../java/net/whole/$s.java
+stale "$out" "$src" || exit 0
+guard "$out"
+(cd ../java && "$JAVA" -cp "$CP" $JFLAGS net/whole/$s.java)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="java-divided" depends="translate-JavaDivided,helpers">
+    <each><![CDATA[
+out=../$s.new.java.divided.x3d
+src=../java/net/divided/$s.java
+stale "$out" "$src" || exit 0
+guard "$out"
+(cd ../java && "$JAVA" -cp "$CP" $JFLAGS net/divided/$s.java)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="python" depends="translate-Python,helpers,venv">
+    <each><![CDATA[
+out=../$s.new.python.x3d
+src=../python/net/whole/$s.py
+stale "$out" "$src" || exit 0
+guard "$out"
+(cd ../python && "$VENVPY" net/whole/$s.py)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="graalpy" depends="translate-GraalPy,helpers">
+    <each><![CDATA[
+out=../$s.new.graalpy.x3d
+src=../graalpy/net/whole/$s.py
+stale "$out" "$src" || exit 0
+guard "$out"
+(cd ../graalpy && "$JAVA" "$${GRAALFLAGS[@]}" -cp "$(graalcp)" net.claude.RunScript net/whole/$s.py)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="graaljs" depends="translate-GraalJS,helpers">
+    <each><![CDATA[
+out=../$s.new.graaljs.x3d
+src=../graaljs/net/whole/$s.js
+stale "$out" "$src" || exit 0
+guard "$out"
+(cd ../graaljs && "$JAVA" "$${GRAALFLAGS[@]}" -cp "$(graalcp)" net.claude.RunScript net/whole/$s.js)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="truffleruby" depends="translate-TruffleRuby,helpers">
+    <each><![CDATA[
+out=../$s.new.truffleruby.x3d
+src=../truffleruby/net/whole/$s.rb
+stale "$out" "$src" || exit 0
+guard "$out"
+(cd ../truffleruby && "$JAVA" "$${GRAALFLAGS[@]}" -cp "$(graalcp)" net.claude.RunScript net/whole/$s.rb)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="jruby" depends="translate-JRuby,helpers">
+    <each><![CDATA[
+out=../$s.new.jruby.x3d
+src=../jruby/net/whole/$s.rb
+stale "$out" "$src" "$JRUBY_JAR" || exit 0
+guard "$out"
+(cd ../jruby && "$JAVA" $JFLAGS -cp "$JSAIL$SEP$JRUBY_JAR" org.jruby.Main net/whole/$s.rb)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="clojure" depends="translate-Clojure">
+    <each><![CDATA[
+out=../$s.new.clojure.x3d
+src=../clojure/net/whole/$s/$s.clj
+stale "$out" "$src" ../resources/project.clj.template || exit 0
+guard "$out"
+(cd ../clojure/net/whole/$(dirname $s) && env -u CLASSPATH $LEIN new app $model --force)
+p=../clojure/net/whole/$s
+sed "s/{{MODEL}}/$model/g" ../resources/project.clj.template > $p/project.clj
+cp $src $p/src/$model/$model.clj
+(cd $p && env -u CLASSPATH $LEIN run)
+test -s "$out"
+    ]]></each>
+  </target>
+  <target name="clojure-divided" depends="translate-ClojureDivided">
+    <each><![CDATA[
+out=../$s.new.clojure.divided.x3d
+src=../clojure/net/divided/$s/$s.clj
+stale "$out" "$src" ../resources/project.clj.template || exit 0
+guard "$out"
+(cd ../clojure/net/divided/$(dirname $s) && env -u CLASSPATH $LEIN new app $model --force)
+p=../clojure/net/divided/$s
+sed "s/{{MODEL}}/$model/g" ../resources/project.clj.template > $p/project.clj
+cp $src $p/src/$model/$model.clj
+(cd $p && env -u CLASSPATH $LEIN run)
+test -s "$out"
+    ]]></each>
+  </target>
+
+  <target name="createjson" depends="-init" description="X3DJSAIL JSON">
+    <each><![CDATA[
+[ -e "$stem.x3d" ] || exit 0
+stale "$stem.json" "$stem.x3d" "$JSAIL" || exit 0
+guard "$stem.json"
+"$JAVA" -cp "$CP" org.web3d.x3d.jsail.CommandLine "$stem.x3d" -toJSON -tofile "$stem.json"
+test -s "$stem.json"
+    ]]></each>
+  </target>
+
+  <target name="x3djsail" depends="createjson,venv" description="X3DJSAIL Java and Python">
+    <each><![CDATA[
+[ -e "$stem.x3d" ] || exit 0
+stamp=.make/x3djsail/$s
+stale "$stamp" "$stem.x3d" "$stem.json" "$JSAIL" || exit 0
+d=$(dirname "$s"); n=$(basename "$stem"); j="net/x3djsail/$d/$n"
+mkdir -p "$(dirname "$stamp")" "../java/net/x3djsail/$d" "../python/net/x3djsail/$d"
+"$JAVA" -cp "$CP" org.web3d.x3d.jsail.CommandLine "$stem.x3d" -toJava -tofile "../java/$j.java"
+(cd "../java/net/x3djsail/$d" && { printf 'package net.x3djsail.%s;\n\n' "$d"; cat "$n.java"; } > "$n.tmp" && mv "$n.tmp" "$n.java")
+"$JAVA" -cp "$CP" org.web3d.x3d.jsail.CommandLine "$stem.x3d" -toPython -tofile "../python/$j.py"
+(cd ../java && "$JAVAC" -cp "$CP" -proc:full -J-Xss1g -J-Xmx4g "$j.java")
+(cd ../java && "$JAVA" -cp "$CP" $JFLAGS "$j.java")
+(cd ../python && "$VENVPY" "$j.py")
+touch "$stamp"
+    ]]></each>
+  </target>
+
+  <target name="castle" depends="-init" description="validate with Castle">
+    <each><![CDATA[
+f="$DATA/$1"
+"$CASTLE" --validate "$f" 2>&1 || echo "$f"
+    ]]></each>
+  </target>
+
+  <target name="list" depends="-init" description="show the input files">
+    <each>echo "$DATA/$1"</each>
+  </target>
+
+  <target name="clean" description="remove stamps and compiled helpers only">
+    <delete dir=".make"/>
+    <delete>
+      <fileset dir="../java/net" erroronmissingdir="false"
+               includes="coderextreme/RunSaxon*.class,coderextreme/X3DRoots.class,claude/RunScript*.class"/>
+    </delete>
+  </target>
+
+  <target name="all" depends="json,diff,translate" description="default"/>
+  <target name="test" depends="java,python,clojure,clojure-divided,diff,graaljs,graalpy,truffleruby,jruby"
+          description="run the generated programs"/>
+</project>
