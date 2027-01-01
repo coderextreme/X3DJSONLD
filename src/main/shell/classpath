@@ -8,7 +8,7 @@ if [ -z "${X3DJSONLD_ENV+x}" ]; then
 	  echo "Running on Linux"
 	  export HOMESFOLDER=/home
 	  export USERNAME=yottzumm
-	  export OUTPUTFOLDER=net/coderextreme
+	  export OUTPUTFOLDER=net/whole
 	  export X3DJSAILPATH=net/x3djsail
 	  export DIVIDEDPATH=net/divided
 	  export NODE=node

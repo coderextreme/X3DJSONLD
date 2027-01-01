@@ -23,19 +23,42 @@ export
 
 X3D_DIR  := ../data
 JAVA_DIR := ../java
+CLJ_DIR := ../clojure
 
 ALL_X3D   := $(wildcard $(X3D_DIR)/*.x3d)
 CLEAN_X3D := $(foreach f,$(ALL_X3D),$(if $(findstring new,$(notdir $(f))),,$(f)))
 X3D_NAMES := $(basename $(notdir $(CLEAN_X3D)))
 
+ALL_X3DJ   := $(wildcard $(X3D_DIR)/*.x3dj)
+CLEAN_X3DJ := $(foreach f,$(ALL_X3DJ),$(if $(findstring new,$(notdir $(f))),,$(f)))
+X3DJ_NAMES := $(basename $(notdir $(CLEAN_X3DJ)))
+
 JAVA_SUBDIRS := $(wildcard $(JAVA_DIR)/net/*/data)
-JAVA_FILES   := $(foreach dir,$(JAVA_SUBDIRS),$(addprefix $(dir)/,$(addsuffix .java,$(X3D_NAMES))))
+JAVA_FILES   := $(foreach dir,$(JAVA_SUBDIRS),$(addprefix $(dir)/,$(addsuffix .java,$(X3DJ_NAMES))))
 
-all: $(JAVA_FILES)
+CLJ_PKG_DIRS := $(wildcard $(CLJ_DIR)/net/*/data)
+CLJ_FILES := $(foreach dir,$(CLJ_PKG_DIRS),\
+               $(foreach name,$(X3DJ_NAMES),$(dir)/$(name)/data/$(name).clj))
 
-$(JAVA_DIR)/%.java: $(X3D_DIR)/$$(notdir $$*).x3d
+
+all: x3dj java clj
+
+x3dj: $(ALL_X3DJ) 
+
+java: $(JAVA_FILES) 
+
+clj: $(CLJ_FILES)
+
+$(X3D_DIR)/%.x3dj: $(X3D_DIR)/%.x3d
+	$(RUN_bash) ./runsaxon.sh $<
+
+$(JAVA_DIR)/%.java: $(X3D_DIR)/$$(notdir $$*).x3dj
 	@mkdir -p $(@D)
 	$(RUN_bash) ./runjava.sh $<
+
+$(CLJ_DIR)/%.clj: $(X3D_DIR)/$$(notdir $$*).x3dj
+	@mkdir -p $(@D)
+	$(RUN_bash) ./clojure.sh $<
 
 help:
 	@echo 'Targets: all, or any of:'

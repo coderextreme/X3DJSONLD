@@ -1,7 +1,7 @@
 X3DJSONLD_ENV=true
 HOMESFOLDER=/home
 USERNAME=yottzumm
-OUTPUTFOLDER=net/coderextreme
+OUTPUTFOLDER=net/whole
 X3DJSAILPATH=net/x3djsail
 DIVIDEDPATH=net/divided
 NODE=node
@@ -22,7 +22,7 @@ JRUBY=/home/yottzumm/X3DJSONLD/jruby-complete-10.1.3.1.jar
 CLOJURE=clojure
 PIP=pip3
 PYTHON=python3
-PYTHONPATH=.:net/coderextreme/data:net/coderextreme/personal:net/coderextreme/physics
+PYTHONPATH=.:net/whole/data:net/coderextreme/personal:net/whole/physics
 PATH=/home/yottzumm/bin:/home/yottzumm/X3DJSONLD/tools/graalvm/bin:/home/yottzumm/X3DJSONLD/tools/graalvm/jre/bin/server:/home/yottzumm/X3DJSONLD/src/main/python/venv/bin:/home/yottzumm/.config/nvm/versions/node/v26.15.1/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/yottzumm/castle-engine/bin
 JSONEXT=x3dj
 PROCESSORS=1
