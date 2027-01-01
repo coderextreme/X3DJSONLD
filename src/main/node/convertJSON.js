@@ -13,6 +13,7 @@ import { loadX3DJS } from "./loadValidateServer.js";
 import { DOMParser, XMLSerializer, DOMImplementation } from '@xmldom/xmldom';
 import AframeSerializer from './AframeSerializer.js';
 import ClojureSerializer from './ClojureSerializer.js';
+import ClojureDividedSerializer from './ClojureDividedSerializer.js';
 import CppFunctionBodySerializer from './CppFunctionBodySerializer.js';
 import CppSerializer from './CppSerializer.js';
 import CSerializer from './CSerializer.js';
@@ -137,13 +138,15 @@ export default function convertJSON(options) {
 							// console.log("outfile", outfile);
 						}
 						try {
-							fs.mkdirSync(outfile.substr(0, outfile.lastIndexOf("/")), { recursive: true });
+							let actualFolder = outfile.substr(0, outfile.lastIndexOf("/"));
+							// console.log("actual Folder", actualFolder);
+							fs.mkdirSync(actualFolder, { recursive: true });
 							// console.log("Writing", outfile);
 							if (typeof fs === 'object') {
 								fs.writeFileSync(outfile, str);
 							}
 						} catch (e) {
-							console.error("Problems creating folder or writing file for", outfile);
+							console.error("Problems creating folder or writing file for", outfile, e, str);
 						}
 					} else {
 						throw("Wrote nothing, serializer returned nothing");

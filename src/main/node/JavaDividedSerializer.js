@@ -1198,7 +1198,9 @@ JavaDividedSerializer.prototype = {
 	_buildNodeRepresentation : function (element, mapToMethod, fieldTypes, depth, isRoot) {
 		var nodeType = element.nodeName;
 		var DEFpar = "";
-		if (!isRoot && (nodeType.startsWith("HAnim") || nodeType === "ProtoDeclare")) {
+		if (!isRoot && ((nodeType.startsWith("HAnim") &&
+			getAttribute(node, "DEF") != null)
+			|| nodeType === "ProtoDeclare")) {
 			DEFpar = '"' + getAttribute(element, "DEF") + '"';
 		}
 

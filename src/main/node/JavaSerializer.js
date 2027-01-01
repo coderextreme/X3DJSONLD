@@ -559,7 +559,9 @@ JavaSerializer.prototype = {
 				}
 
 				var DEFpar = "";
-				if (node.nodeName.startsWith("HAnim") || node.nodeName === "ProtoDeclare") {
+				if ((node.nodeName.startsWith("HAnim") &&
+					getAttribute(node, "DEF") != null)
+					|| node.nodeName === "ProtoDeclare") {
 					DEFpar = '"'+getAttribute(node, "DEF")+'"';
 				}
 				let construct = "new "+node.nodeName+"("+DEFpar+")";

@@ -179,12 +179,98 @@ ClojureSerializer.prototype = {
 			method = "Segments"
 			addpre = "add";
 		}
+		if (addpre+method === "setBack") {
+			method = "BackTexture";
+			addpre = "set";
+		}
+		if (addpre+method === "setFront") {
+			method = "FrontTexture";
+			addpre = "set";
+		}
+		if (addpre+method === "setLeft") {
+			method = "LeftTexture";
+			addpre = "set";
+		}
+		if (addpre+method === "setRight") {
+			method = "RightTexture";
+			addpre = "set";
+		}
+		if (addpre+method === "setTop") {
+			method = "TopTexture";
+			addpre = "set";
+		}
+		if (addpre+method === "setBottom") {
+			method = "BottomTexture";
+			addpre = "set";
+		}
 		if (element.nodeName === 'Scene' && addpre+method === "setMetadata") {
-			method = "Metadata"
+			method = "Metadata";
 			addpre = "add";
 		}
+		if (element.nodeName === 'HAnimHumanoid' && addpre+method === "addValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'HAnimHumanoid' && addpre+method === "addMetadata") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Text' && addpre+method === "addValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Shape' && addpre+method === "setValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Shape' && addpre+method === "addValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Shape' && addpre+method === "addMetadata") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (node.nodeName.startsWith("Metadata") && !element.nodeName.startsWith("Metadata") && addpre+method === "addChild") {
+			method = "Metadata";
+			addpre = "add";
+		}
+		/*
+		if (element.nodeName === 'Scene' && addpre + method === "setMetadata") {
+			method = "Metadata";
+			addpre = "add";
+		}
+		if (element.nodeName === 'HAnimHumanoid' && addpre + method === "addValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'HAnimHumanoid' && addpre + method === "addMetadata") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Text' && addpre + method === "addValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Shape' && addpre + method === "addValue") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (element.nodeName === 'Shape' && addpre + method === "addMetadata") {
+			method = "Metadata";
+			addpre = "set";
+		}
+		if (node.nodeName.startsWith("Metadata") && !element.nodeName.startsWith("Metadata") && addpre + method === "addChild") {
+			method = "Metadata";
+			addpre = "add";
+		}
+		*/
 		if (node.nodeName === 'LayerSet' && addpre+method === "addChild") {
 			method = "LayerSet"
+			addpre = "add";
+		}
+		if (element.nodeName === "field" && addpre + method === "addJoints") {
+			method = "Child";
 			addpre = "add";
 		}
 		return prepre+addpre+method;
@@ -357,6 +443,9 @@ ClojureSerializer.prototype = {
 					var strval = this.stringValue(attrsa, attr, attrType, element);
 					var method = attr;
 					method = method.charAt(0).toUpperCase() + method.slice(1);
+					if (attr === "style" && element.nodeName != "FontStyle" ) {
+						method = "CssStyle";
+					}
 					if (attr === "class") {
 						method = "CssClass";
 					}
