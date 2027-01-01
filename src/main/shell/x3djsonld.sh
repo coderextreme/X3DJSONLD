@@ -1,6 +1,5 @@
 #!/bin/bash
 # Run a X3DJSONLD Serializer test suite.  Compares input XML to X3DJSONLD .x3d.new files, Generates many outputs, runs them
-# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, ${OUTPUTFOLDER}/RunSaxon.java, ${OUTPUTFOLDER}/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail
 
@@ -84,7 +83,7 @@ if [ $# -gt 0 ]
 then
 	pushd ../graalpy
 	echo "Running GraalPy..."
-	printf '%s\n' "${GRAALPYNAMES[@]}" | sed -e "$EXTOGRAALPY" -e "$DATATOGRAALPY" -e "$ROOTTOGRAALPY" -e "$PERSONALTOGRAALJS" -e "$PHYSICSTOGRAALPY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALPY}"
+	printf '%s\n' "${GRAALPYNAMES[@]}" | sed -e "$EXTOGRAALPY" -e "$DATATOGRAALPY" -e "$ROOTTOGRAALPY" -e "$PERSONALTOGRAALPY" -e "$PHYSICSTOGRAALPY" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALPY}"
 	popd
 fi
 
@@ -98,7 +97,7 @@ if [ $# -gt 0 ]
 then
 	pushd ../truffleruby
 	echo "Running TruffleRuby..."
-	printf '%s\n' "${GRAALRBNAMES[@]}" | sed -e "$EXTOGRAALRB" -e "$DATATOGRAALRB" -e "$ROOTTOGRAALRB" -e "$PERSONALTOGRAALJS" -e "$PHYSICSTOGRAALRB" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALRB}"
+	printf '%s\n' "${GRAALRBNAMES[@]}" | sed -e "$EXTOGRAALRB" -e "$DATATOGRAALRB" -e "$ROOTTOGRAALRB" -e "$PERSONALTOGRAALRB" -e "$PHYSICSTOGRAALRB" | xargs -L "${BATCH_SIZE}" -P "$PROCESSORS" "${GRAALRB}"
 	popd
 fi
 

@@ -1,6 +1,5 @@
 #!/bin/bash
 # Run run pascal to convert .x3d to .x3dj and then run a serializer to create Pascal
-# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ../node/json2several.js, net/claude/RunScript.java, ${OUTPUTFOLDER}/RunSaxon.java, ${OUTPUTFOLDER}/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail
 
@@ -9,7 +8,7 @@ IFS=$'\n\t'
 
 . ../shell/classpath
 
-export QUOTEOUTPUTFOLDER=$(echo "${OUTPUTFOLDER}" | sed 's/\//\\\//g')
+export QUOTEOUTPUTFOLDER=$(echo "${DIVIDEDPATH}" | sed 's/\//\\\//g')
 export X3DJSAIL_JSONEXT=json
 export OVERWRITE=---overwrite
 export STYLESHEETDIR=../lib/stylesheets

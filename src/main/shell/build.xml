@@ -161,7 +161,7 @@ absolute paths. Paths are relative to this folder.
   </target>
 
   <target name="ask-target" unless="target">
-    <input message="Target to run:" addproperty="target" validargs="ant2html,checkmissing,clojure,compilehelpers,createjson,graalall,make,pascal,pipinstall,runcastle,rungraaljs,rungraalpy,runjava,runjruby,runpython,runruby,runsaxon,runtidy,setup,translate,x3djsail,x3djsonld"/>
+    <input message="Target to run:" addproperty="target" validargs="ant2html,checkmissing,checkpresent,clojure,compilehelpers,createjson,graalall,make,pascal,pipinstall,runcastle,rungraaljs,rungraalpy,runjava,runjruby,runpython,runruby,runsaxon,runtidy,setup,translate,x3djsail,x3djsonld"/>
   </target>
   <target name="run-target" depends="ask-target" description="Run -Dtarget=NAME (prompts if unset) on the selected files">
     <antcall target="${target}" inheritall="true" inheritrefs="true"/>
@@ -171,7 +171,7 @@ absolute paths. Paths are relative to this folder.
        depends=   : none
        calls      : none
        tools      : none
-       files      : ../java/${OUTPUTFOLDER}/RunSaxon.java, build.xml -->
+       files      : ../java/net/coderextreme/RunSaxon.java, build.xml -->
   <target name="ant2html" depends="init-selection" description="Shell script for ant2html (convert build.xml to build.html)  [-Dinput=PATTERN ...]">
     <run-script script="ant2html.sh"/>
   </target>
@@ -183,6 +183,15 @@ absolute paths. Paths are relative to this folder.
        files      : new.clojure.divided.x3d, new.java.divided.x3d -->
   <target name="checkmissing" depends="init-selection" description="Runs checkmissing.sh  [-Dinput=PATTERN ...]">
     <run-script script="checkmissing.sh"/>
+  </target>
+
+  <!-- checkpresent.sh
+       depends=   : none
+       calls      : none
+       tools      : grep, ls, sed, uniq
+       files      : new.clojure.divided.x3d, new.java.divided.x3d -->
+  <target name="checkpresent" depends="init-selection" description="Runs checkpresent.sh  [-Dinput=PATTERN ...]">
+    <run-script script="checkpresent.sh"/>
   </target>
 
   <!-- clojure.sh
@@ -198,7 +207,7 @@ absolute paths. Paths are relative to this folder.
        depends=   : none
        calls      : none
        tools      : none
-       files      : ${OUTPUTFOLDER}/RunSaxon.java, ${OUTPUTFOLDER}/X3DRoots.java, net/claude/RunScript.java -->
+       files      : net/claude/RunScript.java, net/coderextreme/RunSaxon.java, net/coderextreme/X3DRoots.java -->
   <target name="compilehelpers" depends="init-selection" description="Run a X3DJSONLD Serializer test suite.  Compares input XML to X3DJSONLD .x3d.new files, Generates many outputs, runs them  [-Dinput=PATTERN ...]">
     <run-script script="compilehelpers.sh"/>
   </target>
@@ -279,7 +288,7 @@ absolute paths. Paths are relative to this folder.
        depends=   : none
        calls      : none
        tools      : basename, dirname, java
-       files      : ${BASE}.java, ${PACKAGE}/${BASE}.java, ../data/${BASE}.x3d -->
+       files      : ${BASE}.java, ${PACKAGE}/${BASE}.java -->
   <target name="runjava" depends="init-selection" description="translate .x3d files to Java files, and run the Java files to produce output  [-Dinput=PATTERN ...]">
     <run-script script="runjava.sh"/>
   </target>
@@ -365,5 +374,5 @@ absolute paths. Paths are relative to this folder.
     <run-script script="x3djsonld.sh"/>
   </target>
 
-  <target name="all" depends="ant2html,checkmissing,clojure,compilehelpers,createjson,graalall,make,pascal,pipinstall,runcastle,rungraaljs,rungraalpy,runjava,runjruby,runpython,runruby,runsaxon,runtidy,setup,translate,x3djsail,x3djsonld" description="Run every script in dependency order"/>
+  <target name="all" depends="ant2html,checkmissing,checkpresent,clojure,compilehelpers,createjson,graalall,make,pascal,pipinstall,runcastle,rungraaljs,rungraalpy,runjava,runjruby,runpython,runruby,runsaxon,runtidy,setup,translate,x3djsail,x3djsonld" description="Run every script in dependency order"/>
 </project>

@@ -1,6 +1,5 @@
 #!/bin/bash
 # Run graalall.sh against a GraalPy file to produce XML and JSON outputs
-# requires: 1, basename, cat, cp, dirname, find, grep, java, javac, lein, ls, mkdir, sed, tr, ${BASE}.java, ${BASE}.js, ${BASE}.py, ../node/json2several.js, net/claude/RunScript.java, ${OUTPUTFOLDER}/RunSaxon.java, ${OUTPUTFOLDER}/X3DRoots.java
 IFS=$'\n\t'
 # set -euo pipefail
 

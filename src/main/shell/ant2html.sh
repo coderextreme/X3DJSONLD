@@ -5,5 +5,5 @@
 
 export OVERWRITE=---overwrite
 
-echo "${JAVA} -cp ${CLASSPATH} ../java/${OUTPUTFOLDER}/RunSaxon.java ${OVERWRITE} --../xslt/ant2html.xsl -html build.xml"
-"${JAVA}" -cp "${CLASSPATH}" ../java/${OUTPUTFOLDER}/RunSaxon.java "${OVERWRITE}" --../xslt/ant2html.xsl -html build.xml
+echo "${JAVA} -cp ${CLASSPATH} ../java/net/coderextreme/RunSaxon.java ${OVERWRITE} --../xslt/ant2html.xsl -html build.xml"
+"${JAVA}" -cp "${CLASSPATH}" ../java/net/coderextreme/RunSaxon.java "${OVERWRITE}" --../xslt/ant2html.xsl -html build.xml

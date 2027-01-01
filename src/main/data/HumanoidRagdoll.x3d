@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<X3D profile="Full" version="4.0">
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D xmlns:xsd="https://www.w3.org/2001/XMLSchema-instance" profile="Full" version="4.0" xsd:noNamespaceSchemaLocation="https://www.web3d.org/specifications/x3d-4.0.xsd">
   <head>
+    <component level='1' name='HAnim'/>
+    <component level='2' name='RigidBodyPhysics'/>
     <meta name="title" content="HumanoidRagdoll.x3d"/>
+    <meta name='identifier' content='https://coderextreme.net/X3DJSONLD/src/main/data/HumanoidRagdoll.x3d'/>
     <meta name="description" content="HAnim humanoid: joint-rotation wave animation, click to switch to RigidBodyPhysics ragdoll that drives the HAnimJoint rotations; click again to reset."/>
+    <meta name='generator' content="NeoVim"/>
   </head>
   <Scene>
     <NavigationInfo type='"EXAMINE" "ANY"'/>
@@ -23,47 +28,47 @@
          so joint rotation is about that center and inherited by children. -->
     <Group>
       <TouchSensor DEF="Click" description="Click the figure: ragdoll / reset"/>
-      <HAnimHumanoid DEF="Hum" name="Ragdoll" version="2.0">
-        <HAnimJoint containerField="skeleton" DEF="Root" name="humanoid_root" center="0 1.2 0">
-          <HAnimSegment name="torso" center="0 1.2 0">
+      <HAnimHumanoid DEF="Hum_ragdoll" name="ragdoll" loa="-1" version="2.0">
+        <HAnimJoint containerField="skeleton" DEF="Hum_humanoid_root" name="humanoid_root" center="0 1.2 0">
+          <HAnimSegment containerField="children" name="torso">
             <Shape>
               <Appearance DEF="Skin"><Material diffuseColor="0.9 0.7 0.55"/></Appearance>
               <Box size="0.4 0.56 0.2"/>
             </Shape>
           </HAnimSegment>
 
-          <HAnimJoint DEF="Neck" name="skullbase" center="0 1.49 0">
-            <HAnimSegment name="skull" center="0 1.6 0">
+          <HAnimJoint containerField="children" DEF="Hum_skullbase" name="skullbase" center="0 1.49 0">
+            <HAnimSegment containerField="children" name="skull">
               <Transform translation="0 1.6 0">
                 <Shape><Appearance USE="Skin"/><Sphere radius="0.1"/></Shape>
               </Transform>
             </HAnimSegment>
           </HAnimJoint>
 
-          <HAnimJoint DEF="LShoulder" name="l_shoulder" center="0.33 1.43 0">
-            <HAnimSegment name="l_upperarm" center="0.33 1.2 0">
+          <HAnimJoint containerField="children" DEF="Hum_l_shoulder" name="l_shoulder" center="0.33 1.43 0">
+            <HAnimSegment containerField="children" name="l_upperarm">
               <Transform translation="0.33 1.2 0">
                 <Shape><Appearance USE="Skin"/><Box size="0.1 0.46 0.1"/></Shape>
               </Transform>
             </HAnimSegment>
           </HAnimJoint>
 
-          <HAnimJoint DEF="RShoulder" name="r_shoulder" center="-0.33 1.43 0">
-            <HAnimSegment name="r_upperarm" center="-0.33 1.2 0">
+          <HAnimJoint containerField="children" DEF="Hum_r_shoulder" name="r_shoulder" center="-0.33 1.43 0">
+            <HAnimSegment containerField="children" name="r_upperarm">
               <Transform translation="-0.33 1.2 0">
                 <Shape><Appearance USE="Skin"/><Box size="0.1 0.46 0.1"/></Shape>
               </Transform>
             </HAnimSegment>
           </HAnimJoint>
 
-          <HAnimJoint DEF="LHip" name="l_hip" center="0.1 0.9 0">
-            <HAnimSegment name="l_thigh" center="0.1 0.65 0">
+          <HAnimJoint containerField="children" DEF="Hum_l_hip" name="l_hip" center="0.1 0.9 0">
+            <HAnimSegment containerField="children" name="l_thigh">
               <Transform translation="0.1 0.65 0">
                 <Shape><Appearance USE="Skin"/><Box size="0.15 0.46 0.15"/></Shape>
               </Transform>
             </HAnimSegment>
-            <HAnimJoint DEF="LKnee" name="l_knee" center="0.1 0.4 0">
-              <HAnimSegment name="l_calf" center="0.1 0.2 0">
+            <HAnimJoint containerField="children" DEF="Hum_l_knee" name="l_knee" center="0.1 0.4 0">
+              <HAnimSegment containerField="children" name="l_calf">
                 <Transform translation="0.1 0.2 0">
                   <Shape><Appearance USE="Skin"/><Box size="0.12 0.38 0.12"/></Shape>
                 </Transform>
@@ -71,14 +76,14 @@
             </HAnimJoint>
           </HAnimJoint>
 
-          <HAnimJoint DEF="RHip" name="r_hip" center="-0.1 0.9 0">
-            <HAnimSegment name="r_thigh" center="-0.1 0.65 0">
+          <HAnimJoint containerField="children" DEF="Hum_r_hip" name="r_hip" center="-0.1 0.9 0">
+            <HAnimSegment containerField="children" name="r_thigh">
               <Transform translation="-0.1 0.65 0">
                 <Shape><Appearance USE="Skin"/><Box size="0.15 0.46 0.15"/></Shape>
               </Transform>
             </HAnimSegment>
-            <HAnimJoint DEF="RKnee" name="r_knee" center="-0.1 0.4 0">
-              <HAnimSegment name="r_calf" center="-0.1 0.2 0">
+            <HAnimJoint containerField="children" DEF="Hum_r_knee" name="r_knee" center="-0.1 0.4 0">
+              <HAnimSegment containerField="children" name="r_calf">
                 <Transform translation="-0.1 0.2 0">
                   <Shape><Appearance USE="Skin"/><Box size="0.12 0.38 0.12"/></Shape>
                 </Transform>
@@ -86,6 +91,14 @@
             </HAnimJoint>
           </HAnimJoint>
         </HAnimJoint>
+	<HAnimJoint containerField="joints" USE="Hum_humanoid_root"/>
+	<HAnimJoint containerField="joints" USE="Hum_skullbase"/>
+	<HAnimJoint containerField="joints" USE="Hum_l_shoulder"/>
+	<HAnimJoint containerField="joints" USE="Hum_r_shoulder"/>
+	<HAnimJoint containerField="joints" USE="Hum_l_hip"/>
+	<HAnimJoint containerField="joints" USE="Hum_l_knee"/>
+	<HAnimJoint containerField="joints" USE="Hum_r_hip"/>
+	<HAnimJoint containerField="joints" USE="Hum_r_knee"/>
       </HAnimHumanoid>
     </Group>
 
@@ -94,7 +107,7 @@
     <OrientationInterpolator DEF="Wave" key="0 0.25 0.5 0.75 1"
       keyValue="0 0 1 -2.0  0 0 1 -2.6  0 0 1 -2.0  0 0 1 -2.6  0 0 1 -2.0"/>
     <ROUTE fromNode="WaveClock" fromField="fraction_changed" toNode="Wave" toField="set_fraction"/>
-    <ROUTE fromNode="Wave" fromField="value_changed" toNode="RShoulder" toField="set_rotation"/>
+    <ROUTE fromNode="Wave" fromField="value_changed" toNode="Hum_r_shoulder" toField="set_rotation"/>
 
     <!-- ===================== Rigid body physics ===================== -->
     <!-- Disabled until the figure is clicked. Body positions = segment centers. -->
@@ -168,10 +181,10 @@
         <RigidBody USE="LShankBody"/><RigidBody USE="RShankBody"/>
       </field>
       <field name="joints" type="MFNode" accessType="initializeOnly">
-        <HAnimJoint USE="Root"/><HAnimJoint USE="Neck"/>
-        <HAnimJoint USE="LShoulder"/><HAnimJoint USE="RShoulder"/>
-        <HAnimJoint USE="LHip"/><HAnimJoint USE="RHip"/>
-        <HAnimJoint USE="LKnee"/><HAnimJoint USE="RKnee"/>
+        <HAnimJoint USE="Hum_humanoid_root"/><HAnimJoint USE="Hum_skullbase"/>
+        <HAnimJoint USE="Hum_l_shoulder"/><HAnimJoint USE="Hum_r_shoulder"/>
+        <HAnimJoint USE="Hum_l_hip"/><HAnimJoint USE="Hum_r_hip"/>
+        <HAnimJoint USE="Hum_l_knee"/><HAnimJoint USE="Hum_r_knee"/>
       </field>
       <field name="world" type="SFNode" accessType="initializeOnly"><RigidBodyCollection USE="World"/></field>
       <field name="waveClock" type="SFNode" accessType="initializeOnly"><TimeSensor USE="WaveClock"/></field>
