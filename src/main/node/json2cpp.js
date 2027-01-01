@@ -9,13 +9,13 @@ import convertJSON from "./convertJSON.js";
 
 convertJSON([{ 
 	serializer : 'CppSerializer',
-	folder : "../cplusplus/net/coderextreme/",
+	folder : "../cplusplus/net/whole/",
 	extension : ".cpp",
 	codeOutput : "../",
 	},
 	{ 
 	serializer : 'CppFunctionBodySerializer',
-	folder : "../cplusplus/net/coderextreme/",
+	folder : "../cplusplus/net/whole/",
 	extension : ".h",
 	codeOutput : "../"
 	}

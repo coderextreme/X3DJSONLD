@@ -9,7 +9,7 @@ import convertJSON from "./convertJSON.js";
 
 convertJSON([{ 
 	serializer : 'JavaSerializer',
-	folder : "../java/net/coderextreme/",
+	folder : "../java/net/whole/",
 	extension : ".java",
 	codeOutput : "../",
 	}]);

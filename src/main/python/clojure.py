@@ -112,7 +112,7 @@ for key,value in packages.items():
 # code += "(def EXPORT org.web3d.x3d.jsail.Networking.EXPORT)\n"
 # code += "(def IMPORT org.web3d.x3d.jsail.Networking.IMPORT)\n"
 
-with open("../clojure/net/coderextreme/data/X3Dautoclass.clj", "w") as f:
+with open("../clojure/net/whole/data/X3Dautoclass.clj", "w") as f:
     f.write(code)
     f.close()
 
@@ -124,6 +124,6 @@ with open("../clojure/net/coderextreme/personal/X3Dautoclass.clj", "w") as f:
     f.write(code)
     f.close()
 
-with open("../clojure/net/coderextreme/physics/X3Dautoclass.clj", "w") as f:
+with open("../clojure/net/whole/physics/X3Dautoclass.clj", "w") as f:
     f.write(code)
     f.close()

@@ -10,25 +10,25 @@ import convertJSON from "./convertJSON.js";
 convertJSON([
 	{ 
 	serializer : "TruffleRubySerializer",
-	folder : "../truffleruby/net/coderextreme/",
+	folder : "../truffleruby/net/whole/",
 	extension : ".rb",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : "JRubySerializer",
-	folder : "../jruby/net/coderextreme/",
+	folder : "../jruby/net/whole/",
 	extension : ".rb",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : "GuraSerializer",
-	folder : "../gura/net/coderextreme/",
+	folder : "../gura/net/whole/",
 	extension : ".ura",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : "JavaSerializer",
-	folder : "../java/net/coderextreme/",
+	folder : "../java/net/whole/",
 	extension : ".java",
 	codeOutput : "../"
 	},
@@ -40,7 +40,7 @@ convertJSON([
 	},
 	{ 
 	serializer : "DartSerializer",
-	folder : "../dart/net/coderextreme/",
+	folder : "../dart/net/whole/",
 	extension : ".dart",
 	codeOutput : "../"
 	},
@@ -57,49 +57,49 @@ convertJSON([
 	},
 	{ 
 	serializer : 'VRMLScriptSerializer',
-	folder : "../vrml/net/coderextreme/",
+	folder : "../vrml/net/whole/",
 	extension : ".mjs",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'NodeSerializer',
-	folder : "../node/net/coderextreme/",
+	folder : "../node/net/whole/",
 	extension : ".js",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'CSerializer',
-	folder : "../c/net/coderextreme/",
+	folder : "../c/net/whole/",
 	extension : ".c",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'CppSerializer',
-	folder : "../cplusplus/net/coderextreme/",
+	folder : "../cplusplus/net/whole/",
 	extension : ".cpp",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'CppFunctionBodySerializer',
-	folder : "../cplusplus/net/coderextreme/",
+	folder : "../cplusplus/net/whole/",
 	extension : ".h",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'QuarterSerializer',
-	folder : "../quarter/net/coderextreme/",
+	folder : "../quarter/net/whole/",
 	extension : ".cpp",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'JavaScriptSerializer',
-	folder : "../graaljs/net/coderextreme/",
+	folder : "../graaljs/net/whole/",
 	extension : ".js",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'ClojureSerializer',
-	folder : "../clojure/net/coderextreme/",
+	folder : "../clojure/net/whole/",
 	extension : ".clj",
 	codeOutput : "../"
 	},
@@ -116,25 +116,25 @@ convertJSON([
 	},
 	{ 
 	serializer : 'PythonSerializer',
-	folder : "../python/net/coderextreme/",
+	folder : "../python/net/whole/",
 	extension : ".py",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'GraalPySerializer',
-	folder : "../graalpy/net/coderextreme/",
+	folder : "../graalpy/net/whole/",
 	extension : ".py",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'PascalSerializer',
-	folder : "../pascal/net/coderextreme/",
+	folder : "../pascal/net/divided/",
 	extension : ".pas",
 	codeOutput : "../"
 	},
 	{ 
 	serializer : 'GoSerializer',
-	folder : "../go/net/coderextreme/",
+	folder : "../go/net/whole/",
 	extension : ".go",
 	codeOutput : "../"
 	}

@@ -85,7 +85,29 @@ for v in classes.values():
     if cls != None:
         code +=  cls
 
-for datafolder in [ "data", "physics", "personal" ]:
+for datafolder in [ "data", "physics" ]:
+    with open("../graalpy/net/whole/"+datafolder+"/x3dpsail.py", "w") as f:
+        f.write("import java\n")
+        f.write('FloatArray = java.type("float[]")\n')
+        f.write('DoubleArray = java.type("double[]")\n')
+        f.write('JavaFloat = java.type("java.lang.Float")\n')
+        f.write('JavaDouble = java.type("java.lang.Double")\n')
+        f.write('\n')
+        f.write('def doubleToFloat(d):\n')
+        f.write('    arr = FloatArray(len(d))\n')
+        f.write('    for i, value in enumerate(d):\n')
+        f.write('        arr[i] = JavaFloat(value)  # Use Java Float wrapper\n')
+        f.write('    return arr\n')
+        f.write('\n')
+        f.write('def doubleToDouble(d):\n')
+        f.write('    arr = DoubleArray(len(d))\n')
+        f.write('    for i, value in enumerate(d):\n')
+        f.write('        arr[i] = JavaDouble(value)  # Use Java Double wrapper\n')
+        f.write('    return arr\n')
+        f.write(code)
+        f.close()
+
+for datafolder in [ "personal" ]:
     with open("../graalpy/net/coderextreme/"+datafolder+"/x3dpsail.py", "w") as f:
         f.write("import java\n")
         f.write('FloatArray = java.type("float[]")\n')

@@ -81,7 +81,7 @@ convertJSON([
 	},
 	{ 
 	serializer : 'GraalPySerializer',
-	folder : "../graalpy/net/coderextreme/",
+	folder : "../graalpy/net/whole/",
 	extension : ".py",
 	codeOutput : "../"
 	}

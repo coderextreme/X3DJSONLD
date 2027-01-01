@@ -9,7 +9,7 @@ import convertJSON from "./convertJSON.js";
 
 convertJSON([{ 
 	serializer : 'AframeSerializer',
-	folder : "../aframe/net/coderextreme/",
+	folder : "../aframe/net/whole/",
 	extension : ".aframe",
 	codeOutput : "../"
 	}]);

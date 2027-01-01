@@ -1,7 +1,9 @@
 #rm ../main/python/net/x3djsail/{data,physics,personal/X3dUnifiedObjectModel-4.1.xml
-#rm ../main/python/net/coderextreme/{data,physics,personal}/X3dUnifiedObjectModel-4.1.xml
-#rm ../main/graalpy/net/x3dpail/{data,physics,personal}/X3dUnifiedObjectModel-4.1.xml
-#rm ../main/graalpy/net/coderextreme/{data,physics,personal}/X3dUnifiedObjectModel-4.1.xml
+#rm ../main/python/net/whole/{data,physics}/X3dUnifiedObjectModel-4.1.xml
+#rm ../main/python/net/coderextreme/{personal}/X3dUnifiedObjectModel-4.1.xml
+#rm ../main/graalpy/net/x3dpsail/{data,physics,personal}/X3dUnifiedObjectModel-4.1.xml
+#rm ../main/graalpy/net/whole/{data,physics}/X3dUnifiedObjectModel-4.1.xml
+#rm ../main/graalpy/net/coderextreme/{personal}/X3dUnifiedObjectModel-4.1.xml
 #rm ../main/python/X3dUnifiedObjectModel-4.1.xml
 #rm ../main/graalpy/X3dUnifiedObjectModel-4.1.xml
 #rm ../main/shell/X3dUnifiedObjectModel-4.1.xml
@@ -14,14 +16,14 @@ cp ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/x3djsail/p
 
 cp ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/x3djsail/personal/X3dUnifiedObjectModel-4.1.xml
 
-cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/coderextreme/data/X3dUnifiedObjectModel-4.1.xml
+cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/whole/data/X3dUnifiedObjectModel-4.1.xml
 
-cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/coderextreme/physics/X3dUnifiedObjectModel-4.1.xml
+cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/whole/physics/X3dUnifiedObjectModel-4.1.xml
 
 cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/python/net/coderextreme/personal/X3dUnifiedObjectModel-4.1.xml
 
-cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/graalpy/net/coderextreme/data/X3dUnifiedObjectModel-4.1.xml
-cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/graalpy/net/coderextreme/physics/X3dUnifiedObjectModel-4.1.xml
+cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/graalpy/net/whole/data/X3dUnifiedObjectModel-4.1.xml
+cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/graalpy/net/whole/physics/X3dUnifiedObjectModel-4.1.xml
 
 cp  ../specifications/X3dUnifiedObjectModel-4.1.xml ../main/graalpy/net/coderextreme/personal/X3dUnifiedObjectModel-4.1.xml
 

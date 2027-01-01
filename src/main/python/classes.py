@@ -89,11 +89,11 @@ for ft in fts:
 for v in classes.values():
     code += v.printClass()
 
-with open("../graaljs/net/coderextreme/data/X3Dautoclass.js", "w") as f:
+with open("../graaljs/net/whole/data/X3Dautoclass.js", "w") as f:
     f.write(code)
     f.close()
 
-with open("../graaljs/net/coderextreme/physics/X3Dautoclass.js", "w") as f:
+with open("../graaljs/net/whole/physics/X3Dautoclass.js", "w") as f:
     f.write(code)
     f.close()
 
