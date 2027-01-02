@@ -37,7 +37,7 @@
    <Group DEF="Joe_Humanoid">
       <HAnimHumanoid version="2.0" DEF="JoeHuman" name="JoeHuman">
          <HAnimJoint DEF="hanim_humanoid_root" containerField="joints" stiffness="0 0 0" name="humanoid_root" center="0 0.875 0">
-	    <HAnimSegment>
+	    <HAnimSegment DEF="Joe_NotNamed" name="NotNamed">
             <HAnimSite DEF="Joe_RootView1" name="RootFront">
                <Transform DEF="HAnimCoordSys" scale="0.17 0.17 0.17">
                   <Inline url="&quot;JointCoordinateAxes.x3dv&quot;" />

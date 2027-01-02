@@ -28,7 +28,7 @@
           },
           {
             "@name":"modified",
-            "@content":"5 December 2021"
+            "@content":"22 August 2025"
           },
           {
             "@name":"reference",
@@ -43,12 +43,16 @@
             "@content":"https://www.medialab.hmu.gr/minipages/x3domAudio"
           },
           {
+            "@name":"reference",
+            "@content":"https://medialab.hmu.gr/minipages/x3domAudio/SpatialSoundFilter.xhtml"
+          },
+          {
             "@name":"identifier",
-            "@content":"https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/Filters.x3d"
+            "@content":"https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/Filters.x3d"
           },
           {
             "@name":"generator",
-            "@content":"X3D-Edit 4.0, https://savage.nps.edu/X3D-Edit"
+            "@content":"X3D-Edit 4.0, https://www.web3d.org/x3d/tools/X3D-Edit"
           },
           {
             "@name":"license",
@@ -56,7 +60,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"31 December 2026"
           },
           {
             "@name":"generator",
@@ -288,8 +292,9 @@
                                                     { "AudioClip":
                                                       {
                                                         "@description":"Techno beat",
+                                                        "@enabled":false,
                                                         "@loop":true,
-                                                        "@url":["sound/techno_beat.mp3","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/techno_beat.mp3"]
+                                                        "@url":["sound/techno_beat.mp3","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/techno_beat.mp3","sound/techno_beat.wav","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/techno_beat.wav"]
                                                       }
                                                     }
                                                   ]
@@ -325,7 +330,7 @@
                                                       {
                                                         "@description":"Simple beat",
                                                         "@loop":true,
-                                                        "@url":["sound/beat.mp3","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/beat.mp3"]
+                                                        "@url":["sound/beat.mp3","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/beat.mp3"]
                                                       }
                                                     }
                                                   ]
@@ -360,7 +365,7 @@
                                                       {
                                                         "@description":"Wobble loop",
                                                         "@loop":true,
-                                                        "@url":["sound/wobble_loop.mp3","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/wobble_loop.mp3"]
+                                                        "@url":["sound/wobble_loop.mp3","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/wobble_loop.mp3"]
                                                       }
                                                     }
                                                   ]

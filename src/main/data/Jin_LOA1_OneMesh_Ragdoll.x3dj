@@ -21,7 +21,12 @@
             "@content":"Jin LOA1 One-Mesh Stand — Physics Ragdoll Experiment"
           },
           {
-            "@content":"C:\\X3D_LB_CS\\X3D_CS_LB_DEV\\Assets\\StreamingAssets\\Jin_LOA1_OneMesh.x3d"
+            "@name":"identifier",
+            "@content":"C:\\X3D_LB_CS\\X3D_CS_LB_DEV\\Assets\\StreamingAssets\\Jin_LOA1_OneMesh_Ragdoll.x3d"
+          },
+          {
+            "@name":"identifier2",
+            "@content":"http://www.web3d.org/x3d/content/examples/Basic/HumanoidAnimation/C:\\X3D_LB_CS\\X3D_CS_LB_DEV\\Assets\\StreamingAssets\\Jin_LOA1_OneMesh_Ragdoll.x3d"
           },
           {
             "@name":"creator",
@@ -48,11 +53,8 @@
             "@content":"2026-11-11"
           },
           {
-            "@content":"Original Jin LOA1 skinned HAnim humanoid and stand pose, with an experimental RigidBodyPhysics ragdoll. Click the figure to toggle physics and reset."
-          },
-          {
             "@name":"description",
-            "@content":"Articulated 3D game character designed with a general graphics tool, then converted into an X3D HAnim model."
+            "@content":"Original Jin LOA1 skinned HAnim humanoid and stand pose, with an experimental RigidBodyPhysics ragdoll. Click the figure to toggle physics and reset; Articulated 3D game character designed with a general graphics tool, then converted into an X3D HAnim model."
           },
           {
             "@name":"reference",
@@ -61,10 +63,6 @@
           {
             "@name":"reference",
             "@content":"KoreanCharacterHumanMotion_Infotech2014_140706.pdf"
-          },
-          {
-            "@name":"identifier",
-            "@content":"http://www.web3d.org/x3d/content/examples/Basic/HumanoidAnimation/C:\\X3D_LB_CS\\X3D_CS_LB_DEV\\Assets\\StreamingAssets\\Jin_LOA1_OneMesh.x3d"
           },
           {
             "@name":"generator",
@@ -88,7 +86,7 @@
           },
           {
             "@name":"translated",
-            "@content":"30 December 2026"
+            "@content":"01 January 2027"
           },
           {
             "@name":"generator",

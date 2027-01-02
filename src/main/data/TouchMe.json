@@ -42,7 +42,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"31 December 2026"
           },
           {
             "@name":"generator",
@@ -58,7 +58,6 @@
         "-children":[
           { "Viewpoint":
             {
-              "@position":[0,20,110]
             }
           },
           { "ScalarInterpolator":
@@ -236,7 +235,7 @@
                                 },
                                 { "Transform":
                                   {
-                                    "@translation":[0,0,-0.01],
+                                    "@translation":[0,0,-0.02],
                                     "-children":[
                                       { "Switch":
                                         {
@@ -461,7 +460,7 @@
               "fieldValue": [
                 {
                   "@name":"translation",
-                  "@value":[65,39.39999999999999,0]
+                  "@value":[0,0,0]
                 },
                 {
                   "@name":"textTranslation",

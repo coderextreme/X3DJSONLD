@@ -28,7 +28,7 @@
           },
           {
             "@name":"modified",
-            "@content":"5 December 2021"
+            "@content":"30 June 2026"
           },
           {
             "@name":"reference",
@@ -43,12 +43,16 @@
             "@content":"https://www.medialab.hmu.gr/minipages/x3domAudio"
           },
           {
+            "@name":"reference",
+            "@content":"https://medialab.hmu.gr/minipages/x3domAudio/SpatialAudioCameraAnimation.xhtml"
+          },
+          {
             "@name":"identifier",
-            "@content":"https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/SpatialAudioCameraAnimation.x3d"
+            "@content":"https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/SpatialAudioCameraAnimation.x3d"
           },
           {
             "@name":"generator",
-            "@content":"X3D-Edit 4.0, https://savage.nps.edu/X3D-Edit"
+            "@content":"X3D-Edit 4.0, https://www.web3d.org/x3d/tools/X3D-Edit"
           },
           {
             "@name":"license",
@@ -56,7 +60,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"31 December 2026"
           },
           {
             "@name":"generator",
@@ -81,12 +85,12 @@
           },
           { "Background":
             {
-              "@backUrl":["images/generic/BK1.png","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/BK1.png"],
-              "@bottomUrl":["images/generic/DN1.png","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/DN1.png"],
-              "@frontUrl":["images/generic/FR1.png","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/FR1.png"],
-              "@leftUrl":["images/generic/LF1.png","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/LF1.png"],
-              "@rightUrl":["images/generic/RT1.png","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/RT1.png"],
-              "@topUrl":["images/generic/UP1.png","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/UP1.png"]
+              "@backUrl":["images/generic/BK1.png","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/BK1.png"],
+              "@bottomUrl":["images/generic/DN1.png","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/DN1.png"],
+              "@frontUrl":["images/generic/FR1.png","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/FR1.png"],
+              "@leftUrl":["images/generic/LF1.png","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/LF1.png"],
+              "@rightUrl":["images/generic/RT1.png","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/RT1.png"],
+              "@topUrl":["images/generic/UP1.png","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/images/generic/UP1.png"]
             }
           },
           { "Viewpoint":
@@ -106,14 +110,14 @@
           },
           { "PositionInterpolator":
             {
-              "@DEF":"Camera001-POS-INTERP",
+              "@DEF":"Camera001_POS_INTERP",
               "@key":[0,0.25,0.5,0.75,1],
               "@keyValue":[0,2000,3500,0,2000,0,0,2000,-3500,0,2000,0,0,2000,3500]
             }
           },
           { "OrientationInterpolator":
             {
-              "@DEF":"Camera001-ROT-INTERP",
+              "@DEF":"Camera001_ROT_INTERP",
               "@key":[0,0.25,0.5,0.75,1],
               "@keyValue":[1,0,0,-0.523599,0.999990,0.003554,0.002727,-1.309007,0,-0.965926,-0.258819,-3.141593,0.002282,-0.793351,-0.608760,-3.135645,1,-0.000001,-0,-0.523599]
             }
@@ -123,13 +127,13 @@
               "@fromField":"fraction_changed",
               "@fromNode":"TIMER",
               "@toField":"set_fraction",
-              "@toNode":"Camera001-POS-INTERP"
+              "@toNode":"Camera001_POS_INTERP"
             }
           },
           { "ROUTE":
             {
               "@fromField":"value_changed",
-              "@fromNode":"Camera001-POS-INTERP",
+              "@fromNode":"Camera001_POS_INTERP",
               "@toField":"set_position",
               "@toNode":"Camera001"
             }
@@ -139,13 +143,13 @@
               "@fromField":"fraction_changed",
               "@fromNode":"TIMER",
               "@toField":"set_fraction",
-              "@toNode":"Camera001-ROT-INTERP"
+              "@toNode":"Camera001_ROT_INTERP"
             }
           },
           { "ROUTE":
             {
               "@fromField":"value_changed",
-              "@fromNode":"Camera001-ROT-INTERP",
+              "@fromNode":"Camera001_ROT_INTERP",
               "@toField":"set_orientation",
               "@toNode":"Camera001"
             }
@@ -241,6 +245,7 @@
                                         { "FontStyle":
                                           {
                                             "@DEF":"ModelFontStyle",
+                                            "@family":["SANS"],
                                             "@style":"BOLD"
                                           }
                                         }
@@ -351,8 +356,8 @@
                             { "AudioClip":
                               {
                                 "@description":"Violin",
-                                "@loop":true,
-                                "@url":["sound/violin.mp3","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/violin.mp3"]
+                                "@enabled":false,
+                                "@url":["sound/violin.ogg","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/violin.ogg","sound/violin.mp3","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/violin.mp3","sound/violin.wav","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/violin.wav"]
                               }
                             }
                           ]
@@ -372,7 +377,7 @@
                               {
                                 "@description":"Saxophone",
                                 "@loop":true,
-                                "@url":["sound/saxophone.mp3","https://x3dgraphics.com/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/saxophone.mp3"]
+                                "@url":["sound/saxophone.mp3","https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/AudioSpatialSound/sound/saxophone.mp3"]
                               }
                             }
                           ]

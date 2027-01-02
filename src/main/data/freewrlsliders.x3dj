@@ -39,7 +39,7 @@
         "meta": [
           {
             "@name":"title",
-            "@content":"x_itesliders.x3d"
+            "@content":"freewrlsliders.x3d"
           },
           {
             "@name":"created",
@@ -59,7 +59,7 @@
           },
           {
             "@name":"identifier",
-            "@content":"https://www.coderextreme.net/X3DJSONLD/src/main/data/x_itesliders.x3d"
+            "@content":"https://www.coderextreme.net/X3DJSONLD/src/main/data/freewrlsliders.x3d"
           },
           {
             "@name":"license",
@@ -71,7 +71,7 @@
           },
           {
             "@name":"translated",
-            "@content":"30 December 2026"
+            "@content":"31 December 2026"
           },
           {
             "@name":"generator",

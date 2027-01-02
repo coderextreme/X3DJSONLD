@@ -30,11 +30,11 @@
         "meta": [
           {
             "@name":"title",
-            "@content":"ManyClocks.x3d"
+            "@content":"BackToCoordinate.x3d"
           },
           {
             "@name":"identifier",
-            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/ManyClocks.x3d"
+            "@content":"https://coderextreme.net/X3DJSONLD/src/main/data/BackToCoordinate.x3d"
           },
           {
             "@name":"description",
@@ -54,7 +54,7 @@
           },
           {
             "@name":"translated",
-            "@content":"13 December 2026"
+            "@content":"01 January 2027"
           },
           {
             "@name":"generator",
