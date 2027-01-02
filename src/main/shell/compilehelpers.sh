@@ -9,5 +9,11 @@ IFS=$'\n\t'
 . ../shell/classpath
 
 pushd ../java
-"${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full net/coderextreme/RunSaxon.java net/coderextreme/X3DRoots.java net/claude/RunScript.java
+	for f in net/coderextreme/RunSaxon net/coderextreme/X3DRoots net/claude/RunScript; do
+	  if [ "$f.java" -nt "$f.class" ]; then
+		"${JAVAC}" -cp "${GRAAL_CLASSPATH}" -proc:full "$f.java" 
+	    break
+	  fi
+	done
 popd
+

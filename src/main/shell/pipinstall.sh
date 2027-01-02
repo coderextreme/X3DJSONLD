@@ -5,8 +5,13 @@ IFS=$'\n\t'
 
 . ../shell/classpath
 
-${PYTHON} -m venv ../python/venv
-. ../python/venv/*/activate
-${PYTHON} -m pip install --upgrade pip
-${PIP} install x3d
-${PIP} install xmlschema
+if [ -d ../python/venv ]
+then
+	. ../python/venv/*/activate
+else 
+	${PYTHON} -m venv ../python/venv
+	. ../python/venv/*/activate
+	${PYTHON} -m pip install --upgrade pip
+	${PIP} install x3d
+	${PIP} install xmlschema
+fi
